@@ -1,0 +1,14 @@
+{
+  "export": "Sheet",
+  "source": "packages/ui/src/components/sheet.tsx",
+  "slug": "sheet",
+  "parts": [
+    "Root",
+    "Trigger",
+    "Content",
+    "Header",
+    "Footer",
+    "Title",
+    "Description"
+  ]
+}

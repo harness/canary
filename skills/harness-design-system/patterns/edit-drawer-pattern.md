@@ -8,14 +8,28 @@ structure and components, not wording.
 
 # Create / edit drawer
 
-**Use when:** the user creates or edits one entity from a list without leaving the page.
-Use a `Dialog` instead for a short confirmation or a single field; use a full page for a
-multi-step flow.
+**Contents**
 
-**Anatomy:** the drawer always has these four parts, in this order. A file that builds
-`Drawer.Root` must also build `Drawer.Content`, `Drawer.Header`, `Drawer.Body` and
-`Drawer.Footer`. Contract details are in `drawer/references/props.json` and
-`drawer/references/pattern.md`.
+- [Anatomy](#anatomy)
+- [Fields](#fields)
+- [Form state](#form-state)
+- [Submitting](#submitting)
+- [Example](#example)
+- [Do's and Don'ts](#dos-and-donts)
+- [Accessibility](#accessibility)
+- [Known gaps](#known-gaps)
+
+**Use when:** the user creates or edits one entity from a list without leaving the page.
+
+**Do not use when:** the user confirms something short or fills a single field (use a `Dialog`),
+the flow has several steps (use a full page), or the action is a delete (use the
+[destructive-confirm-pattern](./destructive-confirm-pattern.md)).
+
+## Anatomy
+
+The drawer always has these five parts, in this order. A file that builds `Drawer.Root` must
+also build `Drawer.Content`, `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`. Contract details
+are in `drawer/references/props.json` and `drawer/references/pattern.md`.
 
 1. `Drawer.Root` — controlled with `open` and `onOpenChange`. Opens from the right by default;
    do not change `direction` for a form drawer.
@@ -30,23 +44,29 @@ multi-step flow.
    cancel button appears is the app's convention; the header close button already
    dismisses the drawer.
 
-**Fields:** use the `FormInput` wrappers so labels, errors, and required markers come from
-the form state: `FormInput.Text`, `FormInput.Textarea`, `FormInput.Select`,
-`FormInput.MultiSelect`, `FormInput.Checkbox`, `FormInput.Radio`, `FormInput.Number`. Each
-takes `name` and `label`. Mark fields that may be left empty with `optional`; required-ness
-and validation messages come from the form's schema (zod or yup resolver), not from the
-HTML `required` attribute. Do not hand-build a label and an input from primitives.
+## Fields
 
-**Form state:** the exception to "every name is an export of `@harnessio/ui/components`".
-`useForm` comes from `react-hook-form`, `zodResolver` from `@hookform/resolvers/zod`, and `z`
-from `zod`. `@harnessio/ui` depends on these but does not re-export them, so the app installs
-them itself: `react-hook-form` 7, `@hookform/resolvers` 5, `zod` 4, the majors
-`@harnessio/ui` uses. If they are not installed, say so rather than writing a validator by
-hand.
+Use the `FormInput` wrappers so labels, errors, and required markers come from the form state:
+`FormInput.Text`, `FormInput.Textarea`, `FormInput.Select`, `FormInput.MultiSelect`,
+`FormInput.Checkbox`, `FormInput.Radio`, `FormInput.Number`. Each takes `name` and `label`. Mark
+fields that may be left empty with `optional`; required-ness and validation messages come from
+the form's schema (zod or yup resolver), not from the HTML `required` attribute.
 
-**Submitting:** the footer sits outside the `<form>` element. Either give the form an `id`
-and set `type="submit" form={id}` on the primary button, or call `handleSubmit(onSubmit)`
-from the button's `onClick`.
+## Form state
+
+The exception to "every name is an export of `@harnessio/ui/components`". `useForm` comes from
+`react-hook-form`, `zodResolver` from `@hookform/resolvers/zod`, and `z` from `zod`.
+`@harnessio/ui` depends on these but does not re-export them, so the app installs them itself:
+`react-hook-form` 7, `@hookform/resolvers` 5, `zod` 4, the majors `@harnessio/ui` uses. If they
+are not installed, say so rather than writing a validator by hand.
+
+## Submitting
+
+The footer sits outside the `<form>` element. Either give the form an `id` and set
+`type="submit" form={id}` on the primary button, or call `handleSubmit(onSubmit)` from the
+button's `onClick`.
+
+## Example
 
 ```tsx
 import { useForm } from 'react-hook-form'
@@ -86,4 +106,40 @@ const { isSubmitting } = formMethods.formState
 </Drawer.Root>
 ```
 
-Both patterns inherit everything in [rules.md](../rules.md).
+## Do's and Don'ts
+
+### ✅ Do
+
+- Build all of `Drawer.Root`, `Drawer.Content`, `Drawer.Header`, `Drawer.Body` and
+  `Drawer.Footer` whenever you build one.
+- Use `size` `sm` or `md` for a form.
+- Use the `FormInput` wrappers so labels, errors and required markers come from the form state.
+- Mark fields that may be left empty with `optional`.
+- Show `loading` on the primary button while the request is in flight.
+- Say so when `react-hook-form`, `@hookform/resolvers` or `zod` is not installed.
+
+### ❌ Don't
+
+- Don't change `direction` for a form drawer.
+- Don't add a second close button. The header renders one.
+- Don't use `lg` or larger unless the body holds a table or side-by-side content.
+- Don't hand-build a label and an input from primitives.
+- Don't use the HTML `required` attribute. Required-ness comes from the schema.
+- Don't write a validator by hand.
+
+## Accessibility
+
+- Labels, errors and required markers come from the `FormInput` wrappers and the form state, so
+  every field has a label. Do not replace them with hand-built inputs.
+- The header's own close button dismisses the drawer. Do not add another.
+- Keyboard and focus behaviour of the drawer itself is owned by the Drawer component.
+
+## Known gaps
+
+- **Cancel button.** Whether a secondary cancel button appears is the app's convention.
+- **Accessibility is not verified here.** Drawer focus handling and error announcement are not
+  checked by this pattern. Test them in your page.
+- Loading: not defined by this pattern beyond the primary button's `loading`.
+- Empty: not applicable.
+
+Inherits everything in [rules.md](../rules.md).

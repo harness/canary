@@ -1,0 +1,9 @@
+{
+  "export": "Radio",
+  "source": "packages/ui/src/components/radio.tsx",
+  "slug": "radio",
+  "parts": [
+    "Root",
+    "Item"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "export": "Breadcrumb",
+  "source": "packages/ui/src/components/breadcrumb.tsx",
+  "slug": "breadcrumb",
+  "parts": [
+    "Root",
+    "RootInteractive",
+    "List",
+    "Item",
+    "Link",
+    "Page",
+    "Separator",
+    "Ellipsis",
+    "Copy",
+    "HeaderLink"
+  ]
+}

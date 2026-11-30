@@ -15,8 +15,38 @@ Before writing code, read [rules.md](./rules.md). Then:
 
 ### Patterns
 
-- [page-layout](./patterns/page-layout.md): settings list page
+- [settings-list-pattern](./patterns/settings-list-pattern.md): list of entities inside a settings page
+- [standard-page-pattern](./patterns/page-layouts/standard-page-pattern.md): standard page with header, tabs and content
+- [section-menu-page-pattern](./patterns/page-layouts/section-menu-page-pattern.md): page with a section menu
+- [main-and-side-columns-pattern](./patterns/page-layouts/main-and-side-columns-pattern.md): main column beside a side column
+- [resizable-split-pattern](./patterns/page-layouts/resizable-split-pattern.md): two resizable panels
+- [dashboard-card-layout-pattern](./patterns/page-layouts/dashboard-card-layout-pattern.md): cards on a 12-column grid
 - [edit-drawer-pattern](./patterns/edit-drawer-pattern.md): create and edit drawer
+- [destructive-confirm-pattern](./patterns/destructive-confirm-pattern.md): confirmation dialog before a delete or other irreversible action
+- [ai-chat-pattern](./patterns/ai-chat/ai-chat-pattern.md): AI chat panel with header, conversation and composer
+- [ai-entry-points-pattern](./patterns/ai-chat/ai-entry-points-pattern.md): header toggle, scope tags and other ways into the AI chat
+- [ai-suggestions-pattern](./patterns/ai-chat/ai-suggestions-pattern.md): AI-proposed changes reviewed as a diff with Apply, Edit and Discard
+
+Choosing an AI chat pattern:
+
+- AI chat: the panel itself, with header, conversation and composer.
+- AI entry points: how the user gets into the chat, scoped to a page or item.
+- AI suggestions: the AI proposes a change to something saved and the user reviews it.
+
+Choosing a page layout:
+
+- Standard page: the baseline, with header tabs to switch between views of the same subject.
+- Section menu: the page moves between different areas that each have their own content.
+- Main and side columns: one task is primary and supporting information stays visible beside it.
+- Dashboard card layout: the page is a set of cards or widgets that are independent of each other.
+- Resizable split: people should be able to drag the boundary between two areas to give one more room.
+
+### Modules
+
+Pages that differ from the page layouts in one product. Each builds on the layouts above and states only the differences.
+
+- [pipelines](./modules/pipelines/overview.md): execution detail, executions list and Pipeline Studio
+- [code-repository](./modules/code-repository/overview.md): repository summary and pull request pages
 
 ### Foundations
 

@@ -1,0 +1,5 @@
+{
+  "export": "Progress",
+  "source": "packages/ui/src/components/progress.tsx",
+  "slug": "progress"
+}

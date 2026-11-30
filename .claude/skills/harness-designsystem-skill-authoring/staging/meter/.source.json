@@ -1,0 +1,5 @@
+{
+  "export": "Meter",
+  "source": "packages/ui/src/components/meter.tsx",
+  "slug": "meter"
+}

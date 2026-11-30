@@ -1,0 +1,15 @@
+{
+  "export": "Skeleton",
+  "source": "packages/ui/src/components/skeletons/index.ts",
+  "slug": "skeleton",
+  "parts": [
+    "Box",
+    "Avatar",
+    "Logo",
+    "List",
+    "Table",
+    "Typography",
+    "Form",
+    "Icon"
+  ]
+}

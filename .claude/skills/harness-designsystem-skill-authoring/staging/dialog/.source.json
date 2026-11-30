@@ -1,0 +1,16 @@
+{
+  "export": "Dialog",
+  "source": "packages/ui/src/components/dialog.tsx",
+  "slug": "dialog",
+  "parts": [
+    "Root",
+    "Trigger",
+    "Content",
+    "Header",
+    "Title",
+    "Description",
+    "Body",
+    "Footer",
+    "Close"
+  ]
+}

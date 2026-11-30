@@ -1,0 +1,5 @@
+{
+  "export": "Switch",
+  "source": "packages/ui/src/components/switch.tsx",
+  "slug": "switch"
+}

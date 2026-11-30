@@ -1,0 +1,5 @@
+{
+  "export": "Avatar",
+  "source": "packages/ui/src/components/avatar.tsx",
+  "slug": "avatar"
+}

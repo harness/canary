@@ -1,0 +1,22 @@
+{
+  "export": "Sidebar",
+  "source": "packages/ui/src/components/sidebar/index.ts",
+  "slug": "sidebar",
+  "parts": [
+    "Root",
+    "Content",
+    "Footer",
+    "Group",
+    "Header",
+    "Inset",
+    "Item",
+    "MenuSkeleton",
+    "MenuSubItem",
+    "Provider",
+    "Rail",
+    "Separator",
+    "Trigger",
+    "Popover",
+    "ToggleMenuButton"
+  ]
+}

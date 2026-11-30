@@ -1,0 +1,5 @@
+{
+  "export": "Toaster",
+  "source": "packages/ui/src/components/toast/toaster.tsx",
+  "slug": "toaster"
+}

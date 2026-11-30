@@ -1,0 +1,12 @@
+{
+  "export": "Carousel",
+  "source": "packages/ui/src/components/carousel.tsx",
+  "slug": "carousel",
+  "parts": [
+    "Root",
+    "Content",
+    "Item",
+    "Previous",
+    "Next"
+  ]
+}

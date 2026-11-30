@@ -1,0 +1,5 @@
+{
+  "export": "TimeInput",
+  "source": "packages/ui/src/components/time-input.tsx",
+  "slug": "time-input"
+}

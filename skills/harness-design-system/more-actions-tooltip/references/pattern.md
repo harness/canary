@@ -49,6 +49,7 @@ TODO(designer): what MoreActionsTooltip is, in one or two sentences.
 
 ### ✅ Do
 
+- Follow the item rules in the [DropdownMenu guide](../../dropdown-menu/references/pattern.md#dos-and-donts): icons on all items or none, unfilled icons, and Delete, Remove and Revoke last and neutral.
 - TODO(designer)
 
 ### ❌ Don't

@@ -49,10 +49,17 @@ TODO(designer): what DropdownMenu is, in one or two sentences.
 
 ### ✅ Do
 
+- Give every item an icon, or none: if one item in a menu has an icon, all of them do.
+- Let the icon match the item's text color. Do not set a different color on an icon.
+- Choose unfilled (outline-style) icons over filled ones.
+- Anchor Delete, Remove, Revoke and similar functions at the bottom of the menu, in the neutral color.
 - TODO(designer)
 
 ### ❌ Don't
 
+- Don't put icons on a table filter dropdown menu. Every other menu type, and its trigger, can have icons.
+- Don't color Delete, Remove, Revoke or similar items red or any other danger color. They stay neutral. A delete still opens its confirmation (see [destructive-confirm-pattern](../../patterns/destructive-confirm-pattern.md)).
+- Don't mix items with icons and items without in one menu.
 - TODO(designer)
 
 ---

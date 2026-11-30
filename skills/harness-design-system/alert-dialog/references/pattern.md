@@ -49,10 +49,12 @@ TODO(designer): what AlertDialog is, in one or two sentences.
 
 ### ✅ Do
 
+- Put `AlertDialog.Cancel` and `AlertDialog.Confirm` inside `AlertDialog.Content`, as children after the body text. `Content` moves them into the footer.
 - TODO(designer)
 
 ### ❌ Don't
 
+- Don't place `AlertDialog.Cancel` or `AlertDialog.Confirm` next to `AlertDialog.Content` inside `Root`. They render outside the dialog, as loose buttons on the page, even while it is closed.
 - TODO(designer)
 
 ---

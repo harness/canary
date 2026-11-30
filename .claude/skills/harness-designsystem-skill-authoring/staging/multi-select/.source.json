@@ -1,5 +1,0 @@
-{
-  "export": "MultiSelect",
-  "source": "packages/ui/src/components/multi-select.tsx",
-  "slug": "multi-select"
-}

@@ -50,7 +50,7 @@
         },
         {
           "name": "danger",
-          "whenToUse": "Failed, broken or critical."
+          "whenToUse": "Failed, broken or critical. Also removed, deleted or revoked."
         },
         {
           "name": "info",

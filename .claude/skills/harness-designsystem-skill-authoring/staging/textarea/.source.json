@@ -1,5 +1,0 @@
-{
-  "export": "Textarea",
-  "source": "packages/ui/src/components/form-primitives/textarea.tsx",
-  "slug": "textarea"
-}

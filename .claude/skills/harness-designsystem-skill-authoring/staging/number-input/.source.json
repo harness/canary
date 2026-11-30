@@ -1,5 +1,0 @@
-{
-  "export": "NumberInput",
-  "source": "packages/ui/src/components/inputs/number-input.tsx",
-  "slug": "number-input"
-}

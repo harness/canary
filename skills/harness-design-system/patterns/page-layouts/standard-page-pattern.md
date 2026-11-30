@@ -32,7 +32,8 @@ Use header tabs on the standard page to switch between views of the same subject
 The app shell (the navigation sidebar and the collapsed AI chat rail) is provided by the host
 app. A page does not build it.
 
-Every page uses `Page.HeaderV2`. There is no page without it.
+Every page uses `Page.HeaderV2`. The older `Page.Header` is still exported, but do not choose it
+for new pages: use it only when the user asks for it or the page already uses it, and say so.
 
 ## Anatomy
 

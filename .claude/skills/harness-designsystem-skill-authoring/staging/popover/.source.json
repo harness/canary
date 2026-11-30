@@ -1,9 +1,0 @@
-{
-  "export": "Popover",
-  "source": "packages/ui/src/components/popover.tsx",
-  "slug": "popover",
-  "parts": [
-    ".",
-    "Content"
-  ]
-}

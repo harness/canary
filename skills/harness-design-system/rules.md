@@ -36,6 +36,10 @@ follow the no-arbitrary-values and no-inline-style rules above.
 `<button>`, `<table>` or `<dialog>`. Use `FormInput.*`, `Button`, `Table.*` and `Drawer` or
 `Dialog`. (`no-raw-elements`)
 
+**Page header.** Start every page with `Page.HeaderV2`. The older `Page.Header` is still
+exported, so use it only when the user asks for it or the page you are editing already uses
+it, and say so in your reply. This is a strong default, not a hard rule.
+
 **Text and wrapping.** Text style comes from `Text variant`, not font or color utilities.
 See `typography.md`. Do not wrap components in a styled `div` to restyle them; if a
 component cannot do what the design needs, report the gap instead of overriding it.

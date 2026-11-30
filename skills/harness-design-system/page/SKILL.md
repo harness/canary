@@ -10,6 +10,8 @@ metadata:
 
 Import: `import { Page } from '@harnessio/ui/components'`
 
+Build the page header with `Page.HeaderV2`. `Page.Header` is the older header: use it only when the user asks for it or the page already uses it, and say so.
+
 Read in this order:
 
 1. [references/props.json](./references/props.json): the contract. Props, values, rules. If a prop or value is not here, it does not exist.

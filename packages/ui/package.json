@@ -42,7 +42,7 @@
   "scripts": {
     "dev": "vite",
     "build": "NODE_OPTIONS=--max-old-space-size=8192 vite build && pnpm contracts && pnpm extract",
-    "build:ci": "NODE_OPTIONS=--max-old-space-size=8192 vite build --config ./vite-base.config.ts",
+    "build:ci": "NODE_OPTIONS=--max-old-space-size=8192 vite build --config ./vite-base.config.ts && pnpm contracts",
     "build:analyse": "NODE_OPTIONS=--max-old-space-size=8192 vite build --config ./vite-analyse.config.ts",
     "build:watch": "NODE_OPTIONS=--max-old-space-size=8192 vite build --watch --emptyOutDir=false",
     "lint": "eslint ./src --quiet",

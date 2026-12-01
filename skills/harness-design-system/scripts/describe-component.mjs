@@ -37,6 +37,7 @@ if (name && !audit && !emitFile && !forceTs && !all) {
   try { prebuilt = JSON.parse(fs.readFileSync(req.resolve('@harnessio/ui/component-contracts.json'), 'utf8')) } catch { /* older package or not installed: use the types */ }
   const hit = prebuilt?.components?.[name]
   if (hit) { print(name, hit); process.exit(0) }
+  if (prebuilt?.unresolved?.includes(name)) { console.error(`${name}: the package's types don't resolve its props (they are any), so there is no contract to print. Read the component's source or .d.ts directly.`); process.exit(1) }
 }
 
 // 2. Read the types with the project's TypeScript.
@@ -198,7 +199,7 @@ if (emitFile) {
     components[labels[i]] = propsOf(checker, pt, decl)
   })
   fs.mkdirSync(path.dirname(path.resolve(emitFile)), { recursive: true })
-  fs.writeFileSync(emitFile, JSON.stringify({ components }) + '\n')
+  fs.writeFileSync(emitFile, JSON.stringify({ components, unresolved: skipped }) + '\n')
   console.log(`wrote ${Object.keys(components).length} component contracts to ${emitFile}${skipped.length ? `; skipped (props are any): ${skipped.join(', ')}` : ''}`)
   process.exit(0)
 }

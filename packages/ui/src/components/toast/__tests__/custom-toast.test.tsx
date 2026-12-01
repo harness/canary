@@ -3,6 +3,7 @@ import * as React from 'react'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import toastStyles from '../../../../tailwind-utils-config/components/toast'
 import { CustomToast } from '../custom-toast'
 import type { InfoToastSeverity } from '../types'
 
@@ -92,6 +93,10 @@ afterEach(() => {
 })
 
 describe('CustomToast', () => {
+  it('allows toast text to be selected and copied', () => {
+    expect(toastStyles['.cn-toast'].userSelect).toBe('text')
+  })
+
   it.each`
     severity      | className
     ${'Critical'} | ${'cn-toast-severity-critical'}

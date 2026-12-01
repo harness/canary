@@ -53,7 +53,7 @@ const truthByName = new Map<string, any[]>()
 for (const p of truth.props) truthByName.set(p.name, [...(truthByName.get(p.name) ?? []), p])
 // Without a props.json the source is the contract: examples are checked against it, and missing JSDoc is flagged.
 const docByName = new Map<string, any>((hasProps ? doc.props : truth.props).map((p: any) => [p.name, p]))
-if (!hasProps) for (const p of truth.props) if (!p.description) warn('source', `prop "${p.name}" has no JSDoc description`)
+if (!hasProps) for (const p of truth.props) if (!p.description || /TODO\(designer\)/.test(p.description)) warn('source', `prop "${p.name}" has no JSDoc description`)
 // The same name can be a different prop on different parts (Tabs value). Match a documented entry to the source entry whose parts its description names.
 const matched = new Set<any>()
 const pickTruth = (p: any) => {

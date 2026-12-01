@@ -80,9 +80,9 @@ const extractOne = (spec: string): any[] => {
   // on cva `variants: { <prop>: { <value>: '...' } }` keys, and on members of inline string-literal unions in
   // interface/type properties. Prop key doc = prop description; value key/member doc = per-value guidance.
   type Doc = { description?: string; whenToUse?: string; whenToNotUse?: string }
-  const docFor = (n: import('typescript').Node, startNode: import('typescript').Node = n): Doc | undefined => {
+  const docFor = (n: import('typescript').Node, from: number = n.getFullStart()): Doc | undefined => {
     const full = n.getSourceFile().getFullText()
-    const block = (ts.getLeadingCommentRanges(full, startNode.getFullStart()) ?? []).filter(r => full.startsWith('/**', r.pos)).pop()
+    const block = (ts.getLeadingCommentRanges(full, from) ?? []).filter(r => full.startsWith('/**', r.pos)).pop()
     if (!block) return undefined
     const body = full.slice(block.pos + 3, block.end - 2).split('\n').map(l => l.replace(/^\s*\*? ?/, '')).join('\n')
     const out: Doc = {}
@@ -118,7 +118,7 @@ const extractOne = (spec: string): any[] => {
       const vals = valueDocs.get(pn) ?? new Map<string, Doc>()
       for (const [i, m] of n.type.types.entries())
         if (ts.isLiteralTypeNode(m) && ts.isStringLiteral(m.literal)) {
-          const vd = docFor(m, i ? undefined : n.type)
+          const vd = docFor(m, i ? n.type.types[i - 1].end : n.type.getFullStart())
           if (vd && !vals.has(m.literal.text)) vals.set(m.literal.text, vd)
         }
       valueDocs.set(pn, vals)

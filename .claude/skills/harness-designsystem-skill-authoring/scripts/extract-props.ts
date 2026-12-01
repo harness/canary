@@ -104,6 +104,20 @@ const extractOne = (spec: string): any[] => {
     if (!prev) vals.set(value, vd)
     else if (prev.whenToUse !== vd.whenToUse || prev.whenToNotUse !== vd.whenToNotUse) console.warn(`warn: "${prop}" value "${value}" is documented differently on another declaration; keeping the first`)
   }
+  // Collect per-value docs from a prop's type node: inline unions, and exported aliases (e.g. `theme?: StatusBadgeTheme`) resolved to their declaration.
+  const walkValues = (pn: string, vals: Map<string, Doc>, t: import('typescript').TypeNode, from: number): void => {
+    if (ts.isUnionTypeNode(t)) return t.types.forEach((m, i) => walkValues(pn, vals, m, i ? t.types[i - 1].end : t.getFullStart()))
+    if (ts.isParenthesizedTypeNode(t)) return walkValues(pn, vals, t.type, from)
+    if (ts.isLiteralTypeNode(t) && ts.isStringLiteral(t.literal)) {
+      const vd = docFor(t, from)
+      if (vd) setVal(pn, vals, t.literal.text, vd)
+    } else if (ts.isTypeReferenceNode(t)) {
+      const sym = checker.getSymbolAtLocation(t.typeName)
+      const real = sym && (sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym)
+      const alias = real?.declarations?.find(ts.isTypeAliasDeclaration)
+      if (alias) walkValues(pn, vals, alias.type, alias.type.getFullStart())
+    }
+  }
   const harvest = (n: import('typescript').Node) => {
     if (ts.isPropertyAssignment(n) && keyName(n.name) === 'variants' && ts.isObjectLiteralExpression(n.initializer)) {
       for (const p of n.initializer.properties) {
@@ -119,14 +133,10 @@ const extractOne = (spec: string): any[] => {
         valueDocs.set(pn, vals)
       }
     }
-    if (ts.isPropertySignature(n) && n.type && ts.isUnionTypeNode(n.type)) {
+    if (ts.isPropertySignature(n) && n.type) {
       const pn = keyName(n.name)
       const vals = valueDocs.get(pn) ?? new Map<string, Doc>()
-      for (const [i, m] of n.type.types.entries())
-        if (ts.isLiteralTypeNode(m) && ts.isStringLiteral(m.literal)) {
-          const vd = docFor(m, i ? n.type.types[i - 1].end : n.type.getFullStart())
-          if (vd) setVal(pn, vals, m.literal.text, vd)
-        }
+      walkValues(pn, vals, n.type, n.type.getFullStart())
       valueDocs.set(pn, vals)
     }
     ts.forEachChild(n, harvest)

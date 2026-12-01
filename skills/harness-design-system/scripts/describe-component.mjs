@@ -69,6 +69,7 @@ const programFor = (entryName, src) => {
 }
 
 // Every component export (and sub-part such as Drawer.Content) whose first parameter is a props object.
+const REACT_STATICS = new Set(['render', 'displayName', 'defaultProps', 'propTypes', '$$typeof', 'contextTypes', 'prototype', 'name', 'length'])
 const enumerate = () => {
   const { checker: ac, sf: asf } = programFor('__audit__.ts', `import * as DS from '@harnessio/ui/components'\nexport { DS }\n`)
   const ds = ac.getExportsOfModule(ac.getSymbolAtLocation(asf)).find(e => e.name === 'DS')
@@ -84,8 +85,8 @@ const enumerate = () => {
     consider(e.name, e)
     if (/NameMap(V2)?$/.test(e.name)) continue // icon/logo/illustration lookup tables
     const t = ac.getTypeOfSymbolAtLocation(e, asf)
-    if (!t.getCallSignatures().length && !t.getConstructSignatures().length || e.name === 'Drawer')
-      for (const m of t.getProperties()) consider(`${e.name}.${m.name}`, m)
+    // Parts hang off the export as statics (Drawer.Content, DataTable.ColumnFilter via Object.assign), callable or not.
+    for (const m of t.getProperties()) if (!REACT_STATICS.has(m.name)) consider(`${e.name}.${m.name}`, m)
   }
   return { ac, asf, found }
 }

@@ -204,7 +204,7 @@ if (emitFile) {
   process.exit(0)
 }
 
-const isType = /Props$/.test(name) // e.g. DrawerContentProps: describe an exported props type directly
+const isType = /Props$/.test(name) && !enumerate().found.some(f => f.label === name) // e.g. DrawerContentProps: describe an exported props type directly
 const src = isType ? `import type * as DS from '@harnessio/ui/components'\nexport type __c = DS.${name}\n` : `import * as DS from '@harnessio/ui/components'\nexport const __c = DS.${name}\n`
 const { program, checker, sf } = programFor('__describe__.ts', src)
 if (process.env.DBG) console.error(ts.getPreEmitDiagnostics(program, sf).map(d => ts.flattenDiagnosticMessageText(d.messageText, ' ')).slice(0, 5))

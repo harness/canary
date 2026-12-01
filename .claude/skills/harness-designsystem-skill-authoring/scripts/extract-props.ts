@@ -98,6 +98,12 @@ const extractOne = (spec: string): any[] => {
   const propDocs = new Map<string, Doc>()
   const valueDocs = new Map<string, Map<string, Doc>>()
   const keyName = (n: import('typescript').PropertyName) => (ts.isIdentifier(n) || ts.isStringLiteral(n) ? n.text : n.getText())
+  // Docs are keyed by prop name for the whole file. First wins; warn when a same-named prop elsewhere documents the value differently.
+  const setVal = (prop: string, vals: Map<string, Doc>, value: string, vd: Doc) => {
+    const prev = vals.get(value)
+    if (!prev) vals.set(value, vd)
+    else if (prev.whenToUse !== vd.whenToUse || prev.whenToNotUse !== vd.whenToNotUse) console.warn(`warn: "${prop}" value "${value}" is documented differently on another declaration; keeping the first`)
+  }
   const harvest = (n: import('typescript').Node) => {
     if (ts.isPropertyAssignment(n) && keyName(n.name) === 'variants' && ts.isObjectLiteralExpression(n.initializer)) {
       for (const p of n.initializer.properties) {
@@ -108,7 +114,7 @@ const extractOne = (spec: string): any[] => {
         const vals = valueDocs.get(pn) ?? new Map<string, Doc>()
         for (const v of p.initializer.properties) {
           const vd = ts.isPropertyAssignment(v) ? docFor(v) : undefined
-          if (vd && !vals.has(keyName(v.name!))) vals.set(keyName(v.name!), vd)
+          if (vd) setVal(pn, vals, keyName(v.name!), vd)
         }
         valueDocs.set(pn, vals)
       }
@@ -119,7 +125,7 @@ const extractOne = (spec: string): any[] => {
       for (const [i, m] of n.type.types.entries())
         if (ts.isLiteralTypeNode(m) && ts.isStringLiteral(m.literal)) {
           const vd = docFor(m, i ? n.type.types[i - 1].end : n.type.getFullStart())
-          if (vd && !vals.has(m.literal.text)) vals.set(m.literal.text, vd)
+          if (vd) setVal(pn, vals, m.literal.text, vd)
         }
       valueDocs.set(pn, vals)
     }

@@ -17,6 +17,7 @@ const strict = argv.includes('--strict')
 const errors: string[] = []
 const warns: string[] = []
 const err = (f: string, m: string) => errors.push(`${f}: ${m}`)
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const warn = (f: string, m: string) => warns.push(`${f}: ${m}`)
 
 const srcMeta = argv.includes('--export')
@@ -41,7 +42,7 @@ for (const s of [...(hasProps ? ['references/props.json'] : []), 'scripts/descri
   if (!skill.includes(s)) err('SKILL.md', `boilerplate missing "${s}"`)
 if (!doc.code.import) err('SKILL.md', 'no "Import: `...`" line')
 else if (!skill.includes(doc.code.import)) err('SKILL.md', `import line does not match props.json (${doc.code.import})`)
-else if (!hasProps && !new RegExp(`\\b${srcMeta.export}\\b`).test(doc.code.import)) err('SKILL.md', `import line does not name the source export ${srcMeta.export}`)
+else if (!hasProps && !new RegExp(`\\b${esc(srcMeta.export)}\\b`).test(doc.code.import)) err('SKILL.md', `import line does not name the source export ${srcMeta.export}`)
 if (!hasProps && skill.includes('props.json')) err('SKILL.md', 'mentions props.json but the guide has none')
 
 // 2. props.json vs source (the cross-exam)
@@ -104,7 +105,7 @@ const rules: [RegExp, string][] = [
   [/from ['"][^'"]*(\/src\/|\/dist\/)/, 'public-imports']
 ]
 for (const [re, id] of rules) if (re.test(good)) err('pattern.md', `✅ example violates rules.md (${id})`)
-const tagRe = new RegExp(`<${srcMeta.export}\\b([^>]*)>`, 'g')
+const tagRe = new RegExp(`<${esc(srcMeta.export)}\\b([^>]*)>`, 'g')
 for (const m of good.matchAll(tagRe))
   for (const a of m[1].matchAll(/\b([a-zA-Z][\w-]*)=(?:"([^"]*)"|\{'([^']*)'\})/g)) {
     const p = docByName.get(a[1]); const val = a[2] ?? a[3]

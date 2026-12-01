@@ -41,6 +41,7 @@ for (const s of [...(hasProps ? ['references/props.json'] : []), 'scripts/descri
   if (!skill.includes(s)) err('SKILL.md', `boilerplate missing "${s}"`)
 if (!doc.code.import) err('SKILL.md', 'no "Import: `...`" line')
 else if (!skill.includes(doc.code.import)) err('SKILL.md', `import line does not match props.json (${doc.code.import})`)
+else if (!hasProps && !new RegExp(`\\b${srcMeta.export}\\b`).test(doc.code.import)) err('SKILL.md', `import line does not name the source export ${srcMeta.export}`)
 if (!hasProps && skill.includes('props.json')) err('SKILL.md', 'mentions props.json but the guide has none')
 
 // 2. props.json vs source (the cross-exam)

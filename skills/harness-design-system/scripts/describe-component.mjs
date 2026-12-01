@@ -137,7 +137,7 @@ const propsOf = (checker, propsType, decl) => {
     const out = []
     const walk = (t, from) => {
       if (!t) return
-      if (ts.isUnionTypeNode(t)) return t.types.forEach((m, i) => walk(m, i ? t.types[i - 1].end : m.getFullStart()))
+      if (ts.isUnionTypeNode(t)) return t.types.forEach((m, i) => walk(m, i ? t.types[i - 1].end : t.getFullStart()))
       if (ts.isParenthesizedTypeNode(t)) return walk(t.type)
       if (ts.isLiteralTypeNode(t) && ts.isStringLiteral(t.literal)) { out.push({ name: t.literal.text, ...docOf(t, from) }); return }
       if (ts.isTypeReferenceNode(t)) { const al = aliasOf(t); if (al) walk(al.type) }
@@ -179,7 +179,7 @@ const propsOf = (checker, propsType, decl) => {
 const propsTypeOfValue = (checker, decl) => {
   const compType = checker.getTypeAtLocation(decl.name)
   const sig = compType.getCallSignatures()[0] ?? compType.getConstructSignatures()[0]
-  return sig ? checker.getTypeOfSymbolAtLocation(sig.parameters[0], decl) : undefined
+  return sig?.parameters[0] ? checker.getTypeOfSymbolAtLocation(sig.parameters[0], decl) : undefined
 }
 
 if (emitFile) {
@@ -212,7 +212,7 @@ if (isType) {
 } else {
   decl = sf.statements.find(s => ts.isVariableStatement(s)).declarationList.declarations[0]
   propsType = propsTypeOfValue(checker, decl)
-  if (!propsType) { console.error(`${name}: no call signature found (not a component?)`); process.exit(1) }
+  if (!propsType) { console.error(`${name}: no props parameter (not a component, or a component that takes no props)`); process.exit(1) }
 }
 if (propsType.flags & ts.TypeFlags.Any) { console.error(`${name}: props resolved to any (an unresolved import in the package types); read the .d.ts directly`); process.exit(1) }
 print(name, propsOf(checker, propsType, decl))

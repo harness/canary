@@ -1,7 +1,7 @@
 import { ElementType, forwardRef, HTMLAttributes, ReactNode } from 'react'
 
 import { cn } from '@utils/cn'
-import { cva, type VariantProps } from 'class-variance-authority'
+import { cva } from 'class-variance-authority'
 
 const gridVariants = cva('grid', {
   variants: {
@@ -124,22 +124,84 @@ const gapVariants = cva('', {
  */
 export type GapSize = 'none' | '4xs' | '3xs' | '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl'
 
+/** Flow direction of Layout.Flex. */
+export type LayoutDirection =
+  /** @whenToNotUse Use Layout.Horizontal instead. Flex row has no default gap. */
+  | 'row'
+  /** @whenToNotUse Use Layout.Vertical instead. Flex column has no default gap. */
+  | 'column'
+  /** @whenToUse A reversed row. The reason to use Layout.Flex. */
+  | 'row-reverse'
+  /** @whenToUse A reversed column. The reason to use Layout.Flex. */
+  | 'column-reverse'
+
+/** Cross-axis alignment, on Flex and Grid. */
+export type LayoutAlign = 'start' | 'center' | 'end' | 'baseline' | 'stretch'
+
+/** Main-axis distribution, on Flex and Grid. */
+export type LayoutJustify = 'start' | 'center' | 'end' | 'between'
+
+/** Wrapping for Layout.Flex, Horizontal and Vertical. */
+export type LayoutWrap = 'nowrap' | 'wrap' | 'wrap-reverse'
+
 interface LayoutProps {
+  /** The elements being arranged. */
   children?: ReactNode
+  /** Positioning, sizing and overflow only. Layout emits none of these. Never a gap. */
   className?: string
+  /**
+   * Space between children on both axes. Horizontal and Vertical default to md. Flex and Grid default to none, so always pass it. Use gap or gapX/gapY, never both. Don't put a gap in className.
+   *
+   * `none` is flush on purpose. Pass it explicitly on Flex and Grid so the intent is visible.
+   */
   gap?: GapSize
+  /**
+   * Horizontal gap only. Use instead of gap, never with it.
+   *
+   * `none` is flush on purpose. Pass it explicitly on Flex and Grid so the intent is visible.
+   */
   gapX?: GapSize
+  /**
+   * Vertical gap only. Use instead of gap, never with it. Required on a wrapping row.
+   *
+   * `none` is flush on purpose. Pass it explicitly on Flex and Grid so the intent is visible.
+   */
   gapY?: GapSize
+  /**
+   * The element to render, such as 'section' or 'ul', or a component.
+   * @default 'div'
+   */
   as?: ElementType
 }
 
-interface FlexProps extends LayoutProps, HTMLAttributes<HTMLDivElement>, VariantProps<typeof flexVariants> {
+interface FlexProps extends LayoutProps, HTMLAttributes<HTMLDivElement> {
+  /**
+   * Flow direction. Layout.Flex only. Use Horizontal or Vertical unless you need a reversed direction.
+   * @default 'row'
+   */
+  direction?: LayoutDirection | null
+  /** Cross-axis alignment, on Flex and Grid. Pass center on a row of mixed-height items, such as a label beside a control. */
+  align?: LayoutAlign | null
+  /** Main-axis distribution, on Flex and Grid. Use between to push two groups apart in a toolbar. */
+  justify?: LayoutJustify | null
+  /** Wrapping. Layout.Flex, Horizontal and Vertical only. A wrapping row also needs gapY, or the wrapped lines touch. */
+  wrap?: LayoutWrap | null
+  /** Lets the container fill remaining space. Layout.Flex, Horizontal and Vertical only. */
   grow?: boolean
 }
 
-interface GridProps extends LayoutProps, HTMLAttributes<HTMLDivElement>, VariantProps<typeof gridVariants> {
+interface GridProps extends LayoutProps, HTMLAttributes<HTMLDivElement> {
+  /** Cross-axis alignment, on Flex and Grid. Pass center on a row of mixed-height items, such as a label beside a control. */
+  align?: LayoutAlign | null
+  /** Main-axis distribution, on Flex and Grid. Use between to push two groups apart in a toolbar. */
+  justify?: LayoutJustify | null
+  /**
+   * Grid column template. Layout.Grid only. A number gives that many equal columns. For a string, use rem or fr, not px. For a responsive gallery use repeat(auto-fit, minmax(16rem, 1fr)).
+   */
   columns?: string | number
+  /** Grid row template. Layout.Grid only. Same rules as columns. */
   rows?: string | number
+  /** Grid auto-flow. Layout.Grid only. */
   flow?: 'row' | 'column' | 'dense' | 'row dense' | 'column dense'
 }
 

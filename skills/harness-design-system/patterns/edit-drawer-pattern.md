@@ -1,7 +1,5 @@
 Page-level patterns compose existing components. They add no new components and no new
-tokens. Every name below is a real export from `@harnessio/ui/components`; check its props in
-the component's `references/props.json` where one exists, otherwise in the installed
-package's `dist/components.d.ts`.
+tokens. Every name below is a real export from `@harnessio/ui/components`; run `node <skill folder>/scripts/describe-component.mjs <Export>` for its props (it reads the installed package types).
 
 Labels, copy, routing, and data fetching are the consuming app's decision. This file fixes
 structure and components, not wording.
@@ -29,7 +27,7 @@ the flow has several steps (use a full page), or the action is a delete (use the
 
 The drawer always has these five parts, in this order. A file that builds `Drawer.Root` must
 also build `Drawer.Content`, `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`. Contract details
-are in `drawer/references/props.json` and `drawer/references/pattern.md`.
+are in `describe-component.mjs Drawer.Content` (and the other parts) and `drawer/references/pattern.md`.
 
 1. `Drawer.Root` — controlled with `open` and `onOpenChange`. Opens from the right by default;
    do not change `direction` for a form drawer.

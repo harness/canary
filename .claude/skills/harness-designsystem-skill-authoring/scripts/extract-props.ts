@@ -76,6 +76,57 @@ const extractOne = (spec: string): any[] => {
     else ts.forEachChild(n, find)
   })
 
+  // JSDoc harvest (tsx-as-source experiment). Reads /** ... @whenToUse ... @whenToNotUse ... */ blocks written
+  // on cva `variants: { <prop>: { <value>: '...' } }` keys, and on members of inline string-literal unions in
+  // interface/type properties. Prop key doc = prop description; value key/member doc = per-value guidance.
+  type Doc = { description?: string; whenToUse?: string; whenToNotUse?: string }
+  const docFor = (n: import('typescript').Node): Doc | undefined => {
+    const full = n.getSourceFile().getFullText()
+    const block = (ts.getLeadingCommentRanges(full, n.getFullStart()) ?? []).filter(r => full.startsWith('/**', r.pos)).pop()
+    if (!block) return undefined
+    const body = full.slice(block.pos + 3, block.end - 2).split('\n').map(l => l.replace(/^\s*\*? ?/, '')).join('\n')
+    const out: Doc = {}
+    for (const part of body.split(/^(?=@)/m)) {
+      const m = part.match(/^@(whenToUse|whenToNotUse)\s+([\s\S]*)$/)
+      const text = (m ? m[2] : part).replace(/\s+/g, ' ').trim()
+      if (!text) continue
+      if (m) out[m[1] as 'whenToUse' | 'whenToNotUse'] = text
+      else if (!part.startsWith('@')) out.description = text
+    }
+    return out
+  }
+  const propDocs = new Map<string, Doc>()
+  const valueDocs = new Map<string, Map<string, Doc>>()
+  const keyName = (n: import('typescript').PropertyName) => (ts.isIdentifier(n) || ts.isStringLiteral(n) ? n.text : n.getText())
+  const harvest = (n: import('typescript').Node) => {
+    if (ts.isPropertyAssignment(n) && keyName(n.name) === 'variants' && ts.isObjectLiteralExpression(n.initializer)) {
+      for (const p of n.initializer.properties) {
+        if (!ts.isPropertyAssignment(p) || !ts.isObjectLiteralExpression(p.initializer)) continue
+        const pn = keyName(p.name)
+        const pd = docFor(p)
+        if (pd?.description && !propDocs.has(pn)) propDocs.set(pn, pd)
+        const vals = valueDocs.get(pn) ?? new Map<string, Doc>()
+        for (const v of p.initializer.properties) {
+          const vd = ts.isPropertyAssignment(v) ? docFor(v) : undefined
+          if (vd && !vals.has(keyName(v.name!))) vals.set(keyName(v.name!), vd)
+        }
+        valueDocs.set(pn, vals)
+      }
+    }
+    if (ts.isPropertySignature(n) && n.type && ts.isUnionTypeNode(n.type)) {
+      const pn = keyName(n.name)
+      const vals = valueDocs.get(pn) ?? new Map<string, Doc>()
+      for (const m of n.type.types)
+        if (ts.isLiteralTypeNode(m) && ts.isStringLiteral(m.literal)) {
+          const vd = docFor(m)
+          if (vd && !vals.has(m.literal.text)) vals.set(m.literal.text, vd)
+        }
+      valueDocs.set(pn, vals)
+    }
+    ts.forEachChild(n, harvest)
+  }
+  harvest(dsf)
+
   const isOwn = (s: import('typescript').Symbol) =>
     (s.declarations ?? []).some(d => {
       const f = d.getSourceFile().fileName
@@ -90,7 +141,7 @@ const extractOne = (spec: string): any[] => {
     const t = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(s, sf))
     const optional = !!(s.flags & ts.SymbolFlags.Optional)
     const doc = ts.displayPartsToString(s.getDocumentationComment(checker)).replace(/\s+/g, ' ').trim()
-    const prop: any = { name: s.name, type: 'string', description: doc || 'TODO(designer): describe what this prop is for and how to choose its value.' }
+    const prop: any = { name: s.name, type: 'string', description: doc || propDocs.get(s.name)?.description || 'TODO(designer): describe what this prop is for and how to choose its value.' }
     const members = t.isUnion() ? t.types : [t]
     const lits = members.filter(m => m.isStringLiteral() || m.isNumberLiteral()) as any[]
     const bool = members.some(m => m.flags & ts.TypeFlags.BooleanLiteral)
@@ -100,7 +151,15 @@ const extractOne = (spec: string): any[] => {
     else if (/\bReact(Node|Element)\b/.test(declared)) prop.type = 'node'
     else if (lits.length && lits.length === nonFalse.length) {
       prop.type = 'enum'
-      prop.values = lits.map(l => ({ name: String(l.value), whenToUse: 'TODO(designer): when to pick this value.' }))
+      prop.values = lits.map(l => {
+        const vd = valueDocs.get(s.name)?.get(String(l.value))
+        // With JSDoc present the author owns the guidance: emit only the tags they wrote (no TODO for omitted ones).
+        if (vd && (vd.whenToUse || vd.whenToNotUse)) return { name: String(l.value), ...(vd.whenToUse && { whenToUse: vd.whenToUse }), ...(vd.whenToNotUse && { whenToNotUse: vd.whenToNotUse }) }
+        // Siblings are documented but this one is not: the author left it bare on purpose (e.g. a plain default).
+        const authored = [...(valueDocs.get(s.name)?.values() ?? [])].some(d => d.whenToUse || d.whenToNotUse)
+        if (authored) return { name: String(l.value) }
+        return { name: String(l.value), whenToUse: 'TODO(designer): when to pick this value.' }
+      })
     } else if (bool && nonFalse.every(m => m.flags & ts.TypeFlags.BooleanLiteral)) prop.type = 'boolean'
     else if (t.getCallSignatures().length) prop.type = 'function'
     else if (t.flags & ts.TypeFlags.Number) prop.type = 'number'

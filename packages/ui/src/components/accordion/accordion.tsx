@@ -59,6 +59,20 @@ const accordionContentVariants = cva('cn-accordion-content-container', {
   }
 })
 
+/** The visual style of the sections. Use the default unless there is a reason not to. */
+type AccordionVariant =
+  /** @whenToUse The default. Use it unless there is a reason not to. */
+  | 'default'
+  /** @whenToUse Not the default. Use it only when the default does not work; otherwise keep the default variant. */
+  | 'card'
+
+/** Which side of the trigger the expand indicator sits on. Prefer the right side; it is the default. */
+type AccordionIndicatorPosition =
+  /** @whenToUse The default and the preferred position. Use it unless there is a reason not to. */
+  | 'right'
+  /** @whenToUse Not the default. Use it only when the right side is not workable; otherwise keep the indicator on the right. */
+  | 'left'
+
 interface AccordionContextType {
   indicatorPosition: 'left' | 'right'
   variant: 'default' | 'card'
@@ -72,9 +86,12 @@ const AccordionContext = createContext<AccordionContextType>({
 
 type AccordionRootProps = ComponentPropsWithoutRef<typeof AccordionPrimitive.Root> &
   VariantProps<typeof accordionVariants> & {
+    /** The callback that fires when the state of the accordion changes. */
     onValueChange?: (value: string | string[]) => void
-    indicatorPosition?: 'right' | 'left'
-    variant?: 'default' | 'card'
+    /** Which side of the trigger the expand indicator sits on. Prefer the right side; it is the default. */
+    indicatorPosition?: AccordionIndicatorPosition
+    /** The visual style of the sections. Use the default unless there is a reason not to. */
+    variant?: AccordionVariant
     cardSize?: VariantProps<typeof Card.Root>['size']
   }
 const AccordionRoot = forwardRef<ElementRef<typeof AccordionPrimitive.Root>, AccordionRootProps>(

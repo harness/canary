@@ -1,6 +1,6 @@
 # Tag Pattern Guide
 
-> Props, values and defaults are in [props.json](./props.json). This file is judgment only:
+> Props, values and defaults are in the component types (`node ../../scripts/describe-component.mjs`). This file is judgment only:
 > when to use it, how to compose it, and known gaps.
 
 ## Contents

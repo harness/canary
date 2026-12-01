@@ -20,16 +20,23 @@ export interface HeaderV2TabItem {
 type HeaderV2TabsVariant = 'underlined' | 'ghost'
 
 export interface PageHeaderV2Props {
+  /** A Breadcrumb.Root, shown above the title. */
   breadcrumbs?: ReactNode
+  /** Set on Page.Header and Page.HeaderV2. A string renders as the page's h1. */
   title: string | ReactNode
+  /** Set on Page.Header and Page.HeaderV2. */
   iconName?: IconV2NamesType
+  /** Set on Page.Header and Page.HeaderV2. A string only. One short line under the title. */
   description?: string
+  /** Set on Page.Header and Page.HeaderV2. The page's actions, at the end of the title row. See the standard page pattern for the accepted sets. */
   actions?: ReactNode
+  /** Tab items to switch between views of the same subject. Each takes `label` and `value`, and optionally `icon`, `counter`, `badge`, `disabled` and `exact`. */
   tabs?: HeaderV2TabItem[]
-  /** `ghost` renders tabs inline in the title row; `underlined` (default) renders below. */
+  /** Where the header tabs render. Keep the default except on Pipeline Studio. `underlined` (default): tabs below the title row. `ghost`: tabs inline in the title row, only on Pipeline Studio. */
   tabsVariant?: HeaderV2TabsVariant
-  /** Optional className passed to the `Tabs.List` element. */
+  /** className passed to the `Tabs.List` element. Layout only. */
   tabsClassName?: string
+  /** Without it the tabs navigate between routes. With it they switch content on the same page and the header sits inside Tabs.Root. */
   contentTabs?: boolean
   children?: ReactNode
   className?: string
@@ -68,7 +75,7 @@ const TitleSection: FC<TitleSectionProps> = ({ title, iconName, description, act
         justify={inlineTabs ? 'between' : undefined}
         className={cn('min-w-0', inlineTabs ? 'h-[var(--cn-btn-size-sm)]' : 'h-[var(--cn-btn-size-md)]')}
       >
-        <Layout.Horizontal gap="xs" align="center" className="text-cn-1 min-w-0 flex-1">
+        <Layout.Horizontal gap="xs" align="center" className="min-w-0 flex-1 text-cn-1">
           {iconName && <IconV2 name={iconName} size="xl" className="shrink-0" />}
           {titleElement}
         </Layout.Horizontal>

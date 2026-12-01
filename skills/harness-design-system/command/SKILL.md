@@ -12,7 +12,7 @@ Import: `import { Command } from '@harnessio/ui/components'`
 
 Read in this order:
 
-1. [references/props.json](./references/props.json): the contract. Props, values, rules. If a prop or value is not here, it does not exist.
+1. Run `node <this skill folder>/scripts/describe-component.mjs Command` from the project root ([script](../scripts/describe-component.mjs)): the contract, read from the installed `@harnessio/ui` types. If a prop or value is not printed, it does not exist.
 2. [references/pattern.md](./references/pattern.md): when to use it, composition, judgment calls.
 
 Before writing code, read [rules.md](../rules.md). If you cannot, these still apply:

@@ -1,6 +1,6 @@
 # Text Pattern Guide
 
-> Props, values and defaults are in [props.json](./props.json). This file is judgment only:
+> Props, values and defaults are in the component types (`node ../../scripts/describe-component.mjs`). This file is judgment only:
 > when to use it, how to compose it, and known gaps.
 >
 > **Draft.** Derived from code, docs and usage counts, not designer intent. `TODO(review)` marks
@@ -196,6 +196,6 @@ default. Until this is settled, always pass `as="h1"` to `as="h6"` for a real he
 - There is no mobile type scale. A variant renders at the same size at every viewport width.
 - Deprecated font-weight tokens (300, 500, 700) still resolve, so using them fails silently. Lint does not catch it.
 - There is no `caption-single-line-strong` variant.
-- The `color` default depends on the variant. `props.json` states `foreground-2`, which is only the default for non-heading variants.
+- The `color` default depends on the variant. the types state `foreground-2`, which is only the default for non-heading variants.
 - A variant that has been removed falls back silently to `body-normal`.
 - `TODO(review)`: **Upstream docs to fix, not this guide.** `foundations/typography.md` omits `body-code-strong` and `caption-code-strong`, which exist in the component.

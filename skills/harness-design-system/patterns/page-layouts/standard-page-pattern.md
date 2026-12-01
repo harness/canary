@@ -1,7 +1,5 @@
 Page-level patterns compose existing components. They add no new components and no new
-tokens. Every name below is a real export from `@harnessio/ui/components`; check its props in
-the component's `references/props.json` where one exists, otherwise in the installed
-package's `dist/components.d.ts`.
+tokens. Every name below is a real export from `@harnessio/ui/components`; run `node <skill folder>/scripts/describe-component.mjs <Export>` for its props (it reads the installed package types).
 
 Labels, copy, routing, and data fetching are the consuming app's decision. This file fixes
 structure and components, not wording.

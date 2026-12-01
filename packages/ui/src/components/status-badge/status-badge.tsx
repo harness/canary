@@ -35,7 +35,18 @@ const statusBadgeVariants = cva('cn-badge inline-flex w-fit items-center transit
   }
 })
 
-export type StatusBadgeTheme = VariantProps<typeof statusBadgeVariants>['theme']
+export type StatusBadgeTheme =
+  | 'muted'
+  | 'success'
+  /** @whenToUse Degraded, unstable or needs attention. */
+  | 'warning'
+  /** @whenToUse Failed, broken or critical. Also removed, deleted or revoked. */
+  | 'danger'
+  | 'info'
+  | 'merged'
+  | 'risk'
+  | null
+  | undefined
 
 // Base props without theme-specific requirements
 type BadgeBaseProps = Omit<

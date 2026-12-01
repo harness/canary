@@ -30,6 +30,7 @@
     "./context": "./dist/context.js",
     "./types": "./dist/types.js",
     "./yaml-output": "./dist/yaml-output.js",
+    "./component-contracts.json": "./dist/component-contracts.json",
     "./.claude/manifest.json": "./.claude/manifest.json"
   },
   "files": [
@@ -40,7 +41,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "NODE_OPTIONS=--max-old-space-size=8192 vite build && pnpm extract",
+    "build": "NODE_OPTIONS=--max-old-space-size=8192 vite build && pnpm contracts && pnpm extract",
     "build:ci": "NODE_OPTIONS=--max-old-space-size=8192 vite build --config ./vite-base.config.ts",
     "build:analyse": "NODE_OPTIONS=--max-old-space-size=8192 vite build --config ./vite-analyse.config.ts",
     "build:watch": "NODE_OPTIONS=--max-old-space-size=8192 vite build --watch --emptyOutDir=false",
@@ -55,6 +56,7 @@
     "test:watch": "vitest",
     "test:changed": "vitest --run --changed=origin/main",
     "typecheck": "tsc -b",
+    "contracts": "node ../../skills/harness-design-system/scripts/describe-component.mjs --emit dist/component-contracts.json --cwd .",
     "extract": "i18next --config './i18n.config.ts'",
     "update:icons": "node scripts/icons.js",
     "update:logos": "node scripts/logos.js"

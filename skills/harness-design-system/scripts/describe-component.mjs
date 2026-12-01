@@ -43,9 +43,11 @@ if (name && !audit && !emitFile && !forceTs && !all) {
 let ts
 try { ts = req('typescript') } catch {
   console.error(
-    prebuilt
-      ? `${name}: not in the package's component-contracts.json (check the export name), and \`typescript\` isn't installed to read its types.`
-      : `This @harnessio/ui version has no component-contracts.json, so the script reads its types with TypeScript, which isn't installed here. Run \`npm i -D typescript\` (or upgrade @harnessio/ui) and retry.`
+    forceTs || all || audit || emitFile
+      ? `This mode reads the package's types with TypeScript, which isn't installed here. Run \`npm i -D typescript\` and retry.`
+      : prebuilt
+        ? `${name}: not in the package's component-contracts.json. Check the export name; it may also be a component that takes no props, or a *Props type. Props types need \`typescript\` (\`npm i -D typescript\`), which isn't installed here.`
+        : `This @harnessio/ui version has no component-contracts.json, so the script reads its types with TypeScript, which isn't installed here. Run \`npm i -D typescript\` (or upgrade @harnessio/ui) and retry.`
   )
   process.exit(1)
 }

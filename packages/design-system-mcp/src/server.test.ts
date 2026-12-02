@@ -2,7 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { describe, expect, it } from 'vitest'
 
-import { componentDocFromRecord, type CatalogComponentRecord } from './catalog'
+import { componentDocFromRecord, guidelineDocFromRecord, type CatalogComponentRecord } from './catalog'
 import type { DesignSystemContent } from './content'
 import { createServer } from './server'
 
@@ -42,6 +42,47 @@ const content: DesignSystemContent = {
       props: [],
       examples: [],
       portalPath: undefined
+    }),
+    Button: componentDocFromRecord({
+      ...baseRecord,
+      exportName: 'Button',
+      aliases: [],
+      members: [],
+      summary: 'The only guaranteed-actionable control.',
+      confidence: 'guided',
+      useWhen: ['A person activates something.'],
+      avoidWhen: ['The target is a route → **Link**'],
+      related: ['Link'],
+      do: ['Label the action.'],
+      dont: ['Do not navigate with a Button.'],
+      props: [
+        {
+          name: 'variant',
+          type: "'primary' | 'outline'",
+          required: false,
+          default: 'primary',
+          values: [{ name: 'primary', whenToUse: 'The one action the view exists for.' }, { name: 'outline' }]
+        },
+        { name: 'tagline', type: 'node', required: false, source: 'guide' }
+      ],
+      guidePath: '../../skills/harness-design-system/button',
+      guide: '## Decision Framework\n\nVariant is emphasis.',
+      portalPath: undefined
+    })
+  },
+  guidelines: {
+    rules: guidelineDocFromRecord({
+      id: 'rules',
+      kind: 'rules',
+      title: 'Shared Rules',
+      summary: 'Rules every page follows',
+      body: 'No hex colours.'
+    }),
+    installation: guidelineDocFromRecord({
+      id: 'installation',
+      title: 'Installation',
+      summary: 'Install the package',
+      rules: ['Import styles.css once.']
     })
   }
 }
@@ -64,6 +105,45 @@ describe('componentDocFromRecord', () => {
     expect(doc.sections[0].body).toContain("- `size` (required): `'sm' | 'md'`")
     expect(doc.intro).toContain('Confidence: fallback')
     expect(doc.intro).toContain('Source: apps/portal/src/content/docs/components/feedback/dialog.mdx')
+  })
+})
+
+describe('guided components', () => {
+  it('puts guidance first, adds value guidance, labels guide-only props, and serves the usage guide', () => {
+    const doc = content.components.Button
+    expect(doc.sections.map(section => section.id)).toEqual(['guidance', 'props', 'examples', 'guide'])
+    const props = doc.sections.find(section => section.id === 'props')?.body ?? ''
+    expect(props).toContain("  - `primary`: The one action the view exists for.")
+    expect(props).not.toContain('`outline`:')
+    expect(props).toContain('### Listed in the usage guide only')
+    expect(doc.intro).toContain('Confidence: guided')
+    expect(doc.intro).toContain('Guide: skills/harness-design-system/button')
+  })
+})
+
+describe('get_guideline', () => {
+  it('lists guidelines grouped by kind', async () => {
+    const client = await connect()
+    const result = await client.callTool({ name: 'get_guideline', arguments: {} })
+    expect(textOf(result)).toContain('Rules\n- rules: Rules every page follows')
+    expect(textOf(result)).toContain('Foundations\n- installation: Install the package')
+  })
+
+  it('returns one guideline body, including rule lists', async () => {
+    const client = await connect()
+    expect(textOf(await client.callTool({ name: 'get_guideline', arguments: { id: 'rules' } }))).toBe(
+      '# Shared Rules\n\nNo hex colours.'
+    )
+    expect(textOf(await client.callTool({ name: 'get_guideline', arguments: { id: 'installation' } }))).toContain(
+      '- Import styles.css once.'
+    )
+  })
+
+  it('reports unknown ids with the available list', async () => {
+    const client = await connect()
+    const result = await client.callTool({ name: 'get_guideline', arguments: { id: 'motion' } })
+    expect(result.isError).toBe(true)
+    expect(textOf(result)).toContain('Available: rules, installation')
   })
 })
 

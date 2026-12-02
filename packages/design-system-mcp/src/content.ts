@@ -1,4 +1,6 @@
-export type Confidence = 'stable' | 'fallback' | 'unreviewed'
+export type Confidence = 'stable' | 'guided' | 'fallback' | 'unreviewed'
+
+export type GuidelineKind = 'rules' | 'foundation' | 'pattern'
 
 export interface ComponentSection {
   id: string
@@ -15,10 +17,19 @@ export interface ComponentDoc {
   sections: ComponentSection[]
 }
 
+export interface GuidelineDoc {
+  id: string
+  kind: GuidelineKind
+  title: string
+  summary: string
+  body: string
+}
+
 export interface DesignSystemContent {
   package: string
   version: string
   components: Record<string, ComponentDoc>
+  guidelines: Record<string, GuidelineDoc>
 }
 
 export function findComponent(content: DesignSystemContent, name: string): ComponentDoc | undefined {

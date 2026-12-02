@@ -1,14 +1,22 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 
-import { findComponent, searchComponents, type ComponentDoc, type DesignSystemContent } from './content'
+import {
+  findComponent,
+  searchComponents,
+  type ComponentDoc,
+  type DesignSystemContent,
+  type GuidelineDoc,
+  type GuidelineKind
+} from './content'
 
 export const SERVER_NAME = 'harness-design-system'
 
 const INSTRUCTIONS = [
   'Serves documentation for the Harness design system (package @harnessio/ui).',
+  'Before writing UI code, call get_guideline with id "rules" for the rules every page must follow.',
   'Call list_components to find a component, then get_component for its overview and section ids, then get_component with `sections` to read only what you need.',
-  'Each component has a confidence level. For fallback and unreviewed components, confirm props against the installed @harnessio/ui type declarations instead of guessing.'
+  'Each component has a confidence level. Guided components have reviewed usage guidance. For fallback and unreviewed components, confirm props against the installed @harnessio/ui type declarations instead of guessing.'
 ].join(' ')
 
 interface ToolResult {
@@ -45,6 +53,24 @@ function renderSections(doc: ComponentDoc, requested: string[]): ToolResult {
 
 function renderList(docs: ComponentDoc[]): string {
   return docs.map(doc => `- ${doc.name} (${doc.confidence}): ${doc.summary}`).join('\n')
+}
+
+const GUIDELINE_HEADINGS: Record<GuidelineKind, string> = {
+  rules: 'Rules',
+  foundation: 'Foundations',
+  pattern: 'Page patterns'
+}
+
+function renderGuidelineIndex(guidelines: GuidelineDoc[]): string {
+  return (Object.keys(GUIDELINE_HEADINGS) as GuidelineKind[])
+    .map(kind => {
+      const items = guidelines.filter(doc => doc.kind === kind)
+      if (items.length === 0) return ''
+      const lines = items.map(doc => `- ${doc.id}: ${doc.summary || doc.title}`).join('\n')
+      return `${GUIDELINE_HEADINGS[kind]}\n${lines}`
+    })
+    .filter(Boolean)
+    .join('\n\n')
 }
 
 export function createServer(content: DesignSystemContent): McpServer {
@@ -92,6 +118,28 @@ export function createServer(content: DesignSystemContent): McpServer {
       }
       if (!sections || sections.length === 0) return text(renderOverview(doc))
       return renderSections(doc, sections)
+    }
+  )
+
+  server.registerTool(
+    'get_guideline',
+    {
+      title: 'Get design system guideline',
+      description:
+        'Get Harness design system rules, foundations (color, spacing, typography, accessibility, app setup), or page patterns by id. Without `id` lists what exists.',
+      inputSchema: {
+        id: z.string().optional().describe('Guideline id, for example rules, spacing, or page-layout')
+      }
+    },
+    async ({ id }) => {
+      const guidelines = Object.values(content.guidelines ?? {})
+      if (!id) return text(`${content.package}@${content.version}\n\n${renderGuidelineIndex(guidelines)}`)
+      const doc = content.guidelines?.[id.trim().toLowerCase()]
+      if (!doc) {
+        const ids = guidelines.map(guideline => guideline.id).join(', ')
+        return text(`No guideline "${id}". Available: ${ids || 'none'}`, true)
+      }
+      return text(doc.body)
     }
   )
 

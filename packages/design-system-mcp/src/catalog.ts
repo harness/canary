@@ -1,4 +1,4 @@
-import type { ComponentDoc, ComponentSection, Confidence } from './content'
+import type { ComponentDoc, ComponentSection, Confidence, GuidelineDoc, GuidelineKind } from './content'
 
 export interface CatalogProp {
   name: string
@@ -7,6 +7,14 @@ export interface CatalogProp {
   required?: boolean
   default?: string
   description?: string
+  values?: CatalogPropValue[]
+  source?: 'guide'
+}
+
+export interface CatalogPropValue {
+  name: string
+  whenToUse?: string
+  whenToNotUse?: string
 }
 
 export interface CatalogExample {
@@ -31,10 +39,23 @@ export interface CatalogComponentRecord {
   examples: CatalogExample[]
   sourcePath: string
   portalPath?: string
+  guidePath?: string
+  guide?: string
+}
+
+export interface CatalogGuidelineRecord {
+  id: string
+  kind?: GuidelineKind
+  title: string
+  summary: string
+  body?: string
+  rules?: string[]
 }
 
 const CONFIDENCE_NOTES: Record<Confidence, string> = {
   stable: 'Reviewed contract. Props and guidance are authoritative.',
+  guided:
+    'Reviewed usage guide from the design system team. Guidance is authoritative; props combine the guide with the Portal docs table.',
   fallback: 'Harvested from the Portal docs page. Check the installed type declarations before relying on a prop.',
   unreviewed: 'No Portal docs page. Only the import is known; inspect the installed type declarations for props.'
 }
@@ -44,19 +65,32 @@ function formatProp(prop: CatalogProp): string {
   const type = prop.type ? `: \`${prop.type}\`` : ''
   const fallback = prop.default ? `, default \`${prop.default}\`` : ''
   const description = prop.description ? `. ${prop.description}` : ''
-  return `- \`${prop.name}\`${required}${type}${fallback}${description}`
+  const values = (prop.values ?? [])
+    .filter(value => value.whenToUse || value.whenToNotUse)
+    .map(value => {
+      const use = value.whenToUse ? ` ${value.whenToUse}` : ''
+      const avoid = value.whenToNotUse ? ` Not for: ${value.whenToNotUse}` : ''
+      return `\n  - \`${value.name}\`:${use}${avoid}`
+    })
+    .join('')
+  return `- \`${prop.name}\`${required}${type}${fallback}${description}${values}`
 }
+
+const GUIDE_ONLY_GROUP = 'guide'
 
 function propsSection(record: CatalogComponentRecord): ComponentSection | undefined {
   if (record.props.length === 0) return undefined
   const groups = new Map<string, CatalogProp[]>()
   for (const prop of record.props) {
-    const key = prop.member ?? ''
+    const key = prop.source === 'guide' ? GUIDE_ONLY_GROUP : (prop.member ?? '')
     groups.set(key, [...(groups.get(key) ?? []), prop])
   }
   const body = [...groups.entries()]
     .map(([member, props]) => {
       const lines = props.map(formatProp).join('\n')
+      if (member === GUIDE_ONLY_GROUP) {
+        return `### Listed in the usage guide only\n\nNot in the Portal props table. Confirm which part takes each one against the installed type declarations.\n\n${lines}`
+      }
       return member ? `### ${record.exportName}.${member}\n\n${lines}` : lines
     })
     .join('\n\n')
@@ -86,11 +120,19 @@ function guidanceSection(record: CatalogComponentRecord): ComponentSection | und
   return { id: 'guidance', title: 'Guidance', body }
 }
 
+function guideSection(record: CatalogComponentRecord): ComponentSection | undefined {
+  if (!record.guide) return undefined
+  return { id: 'guide', title: 'Usage guide', body: record.guide }
+}
+
+const repoPath = (path: string): string => path.replace(/^(\.\.\/)+/, '')
+
 export function componentDocFromRecord(record: CatalogComponentRecord): ComponentDoc {
   const details = [
     record.members?.length ? `Members: ${record.members.join(', ')}` : '',
     record.aliases.length ? `Also known as: ${record.aliases.join(', ')}` : '',
-    record.portalPath ? `Source: ${record.portalPath.replace(/^(\.\.\/)+/, '')}` : ''
+    record.guidePath ? `Guide: ${repoPath(record.guidePath)}` : '',
+    record.portalPath ? `Source: ${repoPath(record.portalPath)}` : ''
   ].filter(Boolean)
 
   const intro = [
@@ -103,7 +145,7 @@ export function componentDocFromRecord(record: CatalogComponentRecord): Componen
     .filter(Boolean)
     .join('\n\n')
 
-  const sections = [propsSection(record), examplesSection(record), guidanceSection(record)].filter(
+  const sections = [guidanceSection(record), propsSection(record), examplesSection(record), guideSection(record)].filter(
     (section): section is ComponentSection => Boolean(section)
   )
 
@@ -114,5 +156,16 @@ export function componentDocFromRecord(record: CatalogComponentRecord): Componen
     aliases: record.aliases,
     intro,
     sections
+  }
+}
+
+export function guidelineDocFromRecord(record: CatalogGuidelineRecord): GuidelineDoc {
+  const body = record.body ?? (record.rules ?? []).map(rule => `- ${rule}`).join('\n')
+  return {
+    id: record.id,
+    kind: record.kind ?? 'foundation',
+    title: record.title,
+    summary: record.summary,
+    body: `# ${record.title}\n\n${body.replace(/^#\s+.+\n+/, '')}`
   }
 }

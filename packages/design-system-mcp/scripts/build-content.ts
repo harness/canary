@@ -3,7 +3,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { componentDocFromRecord, type CatalogComponentRecord } from '../src/catalog'
+import {
+  componentDocFromRecord,
+  guidelineDocFromRecord,
+  type CatalogComponentRecord,
+  type CatalogGuidelineRecord
+} from '../src/catalog'
 import type { DesignSystemContent } from '../src/content'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -26,10 +31,20 @@ function main(): void {
     components[record.exportName] = componentDocFromRecord(record)
   }
 
-  const content: DesignSystemContent = { package: ui.name, version: ui.version, components }
+  const foundations = JSON.parse(readFileSync(join(uiRoot, 'catalog/generated/agent/foundations.json'), 'utf8')) as {
+    records: CatalogGuidelineRecord[]
+  }
+  const guidelines: DesignSystemContent['guidelines'] = {}
+  for (const record of foundations.records) {
+    guidelines[record.id] = guidelineDocFromRecord(record)
+  }
+
+  const content: DesignSystemContent = { package: ui.name, version: ui.version, components, guidelines }
   mkdirSync(dirname(outFile), { recursive: true })
   writeFileSync(outFile, JSON.stringify(content))
-  console.log(`Wrote ${catalog.records.length} components for ${content.package}@${content.version}`)
+  console.log(
+    `Wrote ${catalog.records.length} components and ${foundations.records.length} guidelines for ${content.package}@${content.version}`
+  )
 }
 
 main()

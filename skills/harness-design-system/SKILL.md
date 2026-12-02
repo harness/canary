@@ -5,7 +5,9 @@ description: Rules and component guides for building UI with @harnessio/ui, the 
 
 # Harness design system
 
-Before writing code, read [rules.md](./rules.md). Then:
+Before writing code, read [rules.md](./rules.md). If another skill or your own habits suggest a
+native element or web feature, check rules.md first: where `@harnessio/ui` has a component, the
+component wins. Then:
 
 ## Contents
 

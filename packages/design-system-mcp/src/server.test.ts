@@ -2,30 +2,48 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { describe, expect, it } from 'vitest'
 
-import { parseComponentDoc, type DesignSystemContent } from './content'
+import { componentDocFromRecord, type CatalogComponentRecord } from './catalog'
+import type { DesignSystemContent } from './content'
 import { createServer } from './server'
 
-const markdown = [
-  '# Button',
-  '',
-  'Package: @harnessio/ui@1.0.0.',
-  '',
-  '## Usage',
-  '',
-  '```tsx',
-  '## not a heading',
-  '<Button>Save</Button>',
-  '```',
-  '',
-  '## Props',
-  '',
-  'variant: primary | secondary'
-].join('\n')
+const baseRecord: CatalogComponentRecord = {
+  exportName: 'Dialog',
+  import: 'import { Dialog } from "@harnessio/ui/components"',
+  aliases: ['modal'],
+  members: ['Root', 'Content'],
+  summary: 'A window overlaid on the page.',
+  confidence: 'fallback',
+  useWhen: [],
+  avoidWhen: [],
+  related: [],
+  props: [
+    { name: 'open', member: 'Root', type: 'boolean', required: false, default: 'false', description: 'Open state.' },
+    { name: 'size', member: 'Content', type: "'sm' | 'md'", required: true }
+  ],
+  do: [],
+  dont: [],
+  examples: [{ id: 'portal-fence-1', code: '<Dialog.Root />' }],
+  sourcePath: 'src/components/dialog/index.ts',
+  portalPath: '../../apps/portal/src/content/docs/components/feedback/dialog.mdx'
+}
 
 const content: DesignSystemContent = {
   package: '@harnessio/ui',
   version: '1.0.0',
-  components: { Button: parseComponentDoc('Button', markdown) }
+  components: {
+    Dialog: componentDocFromRecord(baseRecord),
+    Spacer: componentDocFromRecord({
+      ...baseRecord,
+      exportName: 'Spacer',
+      aliases: [],
+      members: [],
+      summary: 'Spacer in the layout family.',
+      confidence: 'unreviewed',
+      props: [],
+      examples: [],
+      portalPath: undefined
+    })
+  }
 }
 
 async function connect(): Promise<Client> {
@@ -38,32 +56,52 @@ async function connect(): Promise<Client> {
 
 const textOf = (result: unknown): string => (result as { content: { text: string }[] }).content[0].text
 
-describe('parseComponentDoc', () => {
-  it('splits on level-2 headings and ignores headings inside code fences', () => {
-    const doc = parseComponentDoc('Button', markdown)
-    expect(doc.sections.map(section => section.id)).toEqual(['usage', 'props'])
-    expect(doc.sections[0].body).toContain('## not a heading')
+describe('componentDocFromRecord', () => {
+  it('builds props, examples, and no empty guidance section', () => {
+    const doc = componentDocFromRecord(baseRecord)
+    expect(doc.sections.map(section => section.id)).toEqual(['props', 'examples'])
+    expect(doc.sections[0].body).toContain('### Dialog.Root')
+    expect(doc.sections[0].body).toContain("- `size` (required): `'sm' | 'md'`")
+    expect(doc.intro).toContain('Confidence: fallback')
+    expect(doc.intro).toContain('Source: apps/portal/src/content/docs/components/feedback/dialog.mdx')
+  })
+})
+
+describe('list_components', () => {
+  it('filters by alias and shows confidence', async () => {
+    const client = await connect()
+    const result = await client.callTool({ name: 'list_components', arguments: { query: 'modal' } })
+    expect(textOf(result)).toContain('- Dialog (fallback): A window overlaid on the page.')
+    expect(textOf(result)).not.toContain('Spacer')
   })
 })
 
 describe('get_component', () => {
-  it('returns an overview with section ids when no sections are requested', async () => {
+  it('resolves aliases and returns an overview with section ids', async () => {
     const client = await connect()
-    const result = await client.callTool({ name: 'get_component', arguments: { name: 'button' } })
+    const result = await client.callTool({ name: 'get_component', arguments: { name: 'modal' } })
+    expect(textOf(result)).toContain('# Dialog')
     expect(textOf(result)).toContain('- props: Props')
   })
 
   it('returns only the requested sections', async () => {
     const client = await connect()
-    const result = await client.callTool({ name: 'get_component', arguments: { name: 'Button', sections: ['props'] } })
-    expect(textOf(result)).toContain('variant: primary')
-    expect(textOf(result)).not.toContain('<Button>Save</Button>')
+    const result = await client.callTool({ name: 'get_component', arguments: { name: 'Dialog', sections: ['props'] } })
+    expect(textOf(result)).toContain('`open`')
+    expect(textOf(result)).not.toContain('<Dialog.Root />')
   })
 
-  it('reports undocumented components as an error and lists what exists', async () => {
+  it('tells agents to check type declarations for unreviewed components', async () => {
     const client = await connect()
-    const result = await client.callTool({ name: 'get_component', arguments: { name: 'Table' } })
+    const result = await client.callTool({ name: 'get_component', arguments: { name: 'Spacer' } })
+    expect(textOf(result)).toContain('inspect the installed type declarations')
+    expect(textOf(result)).not.toContain('Sections')
+  })
+
+  it('reports unknown components as an error with close matches', async () => {
+    const client = await connect()
+    const result = await client.callTool({ name: 'get_component', arguments: { name: 'Dia' } })
     expect(result.isError).toBe(true)
-    expect(textOf(result)).toContain('Documented components: Button')
+    expect(textOf(result)).toContain('Closest matches: Dialog')
   })
 })

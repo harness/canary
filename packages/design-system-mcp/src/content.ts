@@ -1,3 +1,5 @@
+export type Confidence = 'stable' | 'fallback' | 'unreviewed'
+
 export interface ComponentSection {
   id: string
   title: string
@@ -6,6 +8,9 @@ export interface ComponentSection {
 
 export interface ComponentDoc {
   name: string
+  summary: string
+  confidence: Confidence
+  aliases: string[]
   intro: string
   sections: ComponentSection[]
 }
@@ -16,51 +21,24 @@ export interface DesignSystemContent {
   components: Record<string, ComponentDoc>
 }
 
-const slugify = (title: string): string =>
-  title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-
-export function parseComponentDoc(name: string, markdown: string): ComponentDoc {
-  const introLines: string[] = []
-  const sections: ComponentSection[] = []
-  const usedIds = new Set<string>()
-  let current: { title: string; lines: string[] } | null = null
-  let inFence = false
-
-  const flush = (): void => {
-    if (!current) return
-    const base = slugify(current.title) || 'section'
-    let id = base
-    for (let n = 2; usedIds.has(id); n++) id = `${base}-${n}`
-    usedIds.add(id)
-    sections.push({ id, title: current.title, body: current.lines.join('\n').trim() })
-  }
-
-  for (const line of markdown.split('\n')) {
-    if (line.startsWith('```')) inFence = !inFence
-    const heading = !inFence ? /^## (.+)$/.exec(line) : null
-    if (heading) {
-      flush()
-      current = { title: heading[1].trim(), lines: [] }
-      continue
-    }
-    if (current) current.lines.push(line)
-    else introLines.push(line)
-  }
-  flush()
-
-  return { name, intro: introLines.join('\n').trim(), sections }
-}
-
 export function findComponent(content: DesignSystemContent, name: string): ComponentDoc | undefined {
   const wanted = name.trim().toLowerCase()
-  return Object.values(content.components).find(component => component.name.toLowerCase() === wanted)
+  const components = Object.values(content.components)
+  return (
+    components.find(component => component.name.toLowerCase() === wanted) ??
+    components.find(component => component.aliases.some(alias => alias.toLowerCase() === wanted))
+  )
 }
 
-export function listComponentNames(content: DesignSystemContent): string[] {
+export function searchComponents(content: DesignSystemContent, query?: string): ComponentDoc[] {
+  const wanted = query?.trim().toLowerCase()
   return Object.values(content.components)
-    .map(component => component.name)
-    .sort()
+    .filter(
+      component =>
+        !wanted ||
+        component.name.toLowerCase().includes(wanted) ||
+        component.summary.toLowerCase().includes(wanted) ||
+        component.aliases.some(alias => alias.toLowerCase().includes(wanted))
+    )
+    .sort((left, right) => left.name.localeCompare(right.name))
 }

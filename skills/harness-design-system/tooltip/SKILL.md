@@ -12,7 +12,7 @@ Import: `import { Tooltip } from '@harnessio/ui/components'`
 
 Read in this order:
 
-1. Run `node <this skill folder>/scripts/describe-component.mjs Tooltip` from the project root ([script](../scripts/describe-component.mjs)): the contract, read from the installed `@harnessio/ui` types. If a prop or value is not printed, it does not exist. Inherited HTML and Radix attributes (onClick, title, id, aria-*) are omitted; pass `--all` to list them.
+1. Run `node <this skill folder>/scripts/describe-component.mjs Tooltip` from the project root ([script](../scripts/describe-component.mjs)): the contract, read from the installed `@harnessio/ui` types. Inherited HTML and Radix attributes (onClick, title, id, aria-*) are omitted unless they matter for the component, such as `to` and `href` on a link; pass `--all` to list every one. A prop or value that is missing even from the `--all` output does not exist.
 2. [references/pattern.md](./references/pattern.md): when to use it, composition, judgment calls.
 
 Before writing code, read [rules.md](../rules.md). If you cannot, these still apply:

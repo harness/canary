@@ -123,8 +123,8 @@ const docOf = (n, from = n.getFullStart()) => {
 }
 // not authored in @harnessio/ui: React/DOM types, TypeScript lib, and third-party libs (Radix, vaul)
 const isIntrinsic = d => { const f = d.getSourceFile().fileName; return !/@harnessio\/ui\//.test(f) && (/node_modules\//.test(f) || /typescript\/lib\//.test(f)) }
-// HTML attributes worth keeping even though they are inherited
-const KEEP = new Set(['children', 'className', 'disabled', 'type', 'aria-label', 'open', 'onOpenChange', 'modal'])
+// HTML attributes worth keeping even though they are inherited. to, href, target, rel and replace are how a link is routed.
+const KEEP = new Set(['children', 'className', 'disabled', 'type', 'aria-label', 'open', 'onOpenChange', 'modal', 'to', 'href', 'target', 'rel', 'replace'])
 const typeNodeOf = d => d && (ts.isPropertySignature(d) || ts.isPropertyDeclaration(d)) ? d.type : undefined
 
 // Props (with JSDoc and value guidance) for a props type, as the checker sees it from `decl`.

@@ -270,7 +270,7 @@ export default defineConfig({
                 },
                 {
                   slug: "components/overlays/drawer/header-v2",
-                  label: "HeaderV2",
+                  label: "HeaderV2 (deprecated)",
                 },
                 {
                   slug: "components/overlays/drawer/dual-pane",

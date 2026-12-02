@@ -19,7 +19,7 @@ The `Drawer` component provides a way to display content in a panel that slides 
 
 It is composed of several subcomponents such as `Drawer.Root`, `Drawer.Trigger`, `Drawer.Content`, `Drawer.Header`, `Drawer.HeaderV2`, `Drawer.Tagline`, `Drawer.Title`, `Drawer.Description`, `Drawer.Body`, `Drawer.Footer`, `Drawer.DualPane`, `Drawer.Rail`, `Drawer.Steps`, `Drawer.Step`, `Drawer.SubStep`, `Drawer.DualPaneMain` and `Drawer.Close` to offer a structured and customizable interface.
 
-The [HeaderV2](/components/overlays/drawer/header-v2/) and [Dual Pane](/components/overlays/drawer/dual-pane/) layouts each have their own page.
+The [Dual Pane](/components/overlays/drawer/dual-pane/) layout has its own page. `Drawer.HeaderV2` is deprecated: use `Drawer.Header` with the [structured props](#structured-header-props-api).
 
 <DocsPage.ComponentExample
   client:only
@@ -772,11 +772,11 @@ return (
   code={`
     <Drawer.Root>
       <Drawer.Trigger>
-        <Button>Open Drawer with HeaderV2</Button>
+        <Button>Open Drawer with structured header</Button>
       </Drawer.Trigger>
 
       <Drawer.Content size="md">
-        <Drawer.HeaderV2
+        <Drawer.Header
           title="Pipeline Settings"
           description="Configure your pipeline execution settings"
           icon="settings"
@@ -809,11 +809,11 @@ return (
   code={`
     <Drawer.Root>
       <Drawer.Trigger>
-        <Button>Full Featured HeaderV2</Button>
+        <Button>Full featured header</Button>
       </Drawer.Trigger>
 
       <Drawer.Content size="md">
-        <Drawer.HeaderV2
+        <Drawer.Header
           title="my-service"
           description="Production deployment service"
           icon={{ logo: 'harness' }}
@@ -832,7 +832,7 @@ return (
             <Text variant="body-normal" color="foreground-3">Last deployed: 2 hours ago</Text>
             <Text variant="body-normal" color="foreground-3">Region: us-west-2</Text>
           </Layout.Horizontal>
-        </Drawer.HeaderV2>
+        </Drawer.Header>
         <Drawer.Body>
           <p>Full featured header with logo, actions, and metadata children slot.</p>
         </Drawer.Body>
@@ -844,7 +844,7 @@ return (
 
 ### With tabs
 
-Wrap the drawer content in a `Tabs.Root` to enable tab switching. `Drawer.HeaderV2` renders the tab strip at the bottom of the header when `tabs` is provided.
+Wrap the drawer content in a `Tabs.Root` to enable tab switching. `Drawer.Header` renders the tab strip at the bottom of the header when `tabs` is provided.
 
 <DocsPage.ComponentExample
   client:only
@@ -854,7 +854,7 @@ Wrap the drawer content in a `Tabs.Root` to enable tab switching. `Drawer.Header
     return (
       <Drawer.Root>
         <Drawer.Trigger>
-          <Button>HeaderV2 with Tabs</Button>
+          <Button>Header with tabs</Button>
         </Drawer.Trigger>
 
         <Drawer.Content size="md">
@@ -900,11 +900,11 @@ When `isLoading` is true, actions are hidden and the children (metadata) slot re
   code={`
     <Drawer.Root>
       <Drawer.Trigger>
-        <Button>HeaderV2 Loading State</Button>
+        <Button>Header loading state</Button>
       </Drawer.Trigger>
 
       <Drawer.Content size="md">
-        <Drawer.HeaderV2
+        <Drawer.Header
           title="Loading Resource..."
           description="Fetching details"
           icon="repository"
@@ -912,7 +912,7 @@ When `isLoading` is true, actions are hidden and the children (metadata) slot re
           actions={<Button size="sm">Action</Button>}
         >
           <span>This metadata is hidden while loading</span>
-        </Drawer.HeaderV2>
+        </Drawer.Header>
         <Drawer.Body>
           <p>The header hides actions and shows a skeleton for children while loading.</p>
         </Drawer.Body>
@@ -1509,138 +1509,6 @@ You can override the right pane's floor by setting `--cn-drawer-dual-pane-main-m
 
 ## Properties
 
-### `HeaderV2`
-
-<DocsPage.PropsTable
-  props={[
-    {
-      name: "title",
-      description: "The drawer title displayed as heading text.",
-      required: true,
-      value: "string",
-    },
-    {
-      name: "description",
-      description: "Optional description displayed below the title.",
-      required: false,
-      value: "string",
-      defaultValue: "undefined",
-    },
-    {
-      name: "icon",
-      description:
-        "Icon name (string) or logo object ({ logo: LogoV2NamesType }).",
-      required: false,
-      value: "IconV2NamesType | { logo: LogoV2NamesType }",
-      defaultValue: "undefined",
-    },
-    {
-      name: "actions",
-      description:
-        "ReactNode rendered to the right of the title row. Hidden when isLoading is true.",
-      required: false,
-      value: "ReactNode",
-      defaultValue: "undefined",
-    },
-    {
-      name: "tabs",
-      description:
-        "Array of tab items rendered as an underlined tab strip at the bottom of the header.",
-      required: false,
-      value: "HeaderV2TabItem[]",
-      defaultValue: "undefined",
-    },
-    {
-      name: "hideClose",
-      description: "When true, the close button is not rendered.",
-      required: false,
-      value: "boolean",
-      defaultValue: "false",
-    },
-    {
-      name: "isLoading",
-      description:
-        "When true, hides actions and renders a skeleton in place of children.",
-      required: false,
-      value: "boolean",
-      defaultValue: "false",
-    },
-    {
-      name: "children",
-      description:
-        "Metadata slot rendered between description and tabs. Shows skeleton when isLoading.",
-      required: false,
-      value: "ReactNode",
-      defaultValue: "undefined",
-    },
-    {
-      name: "className",
-      description: "Class to apply to the header wrapper.",
-      required: false,
-      value: "string",
-      defaultValue: "undefined",
-    },
-  ]}
-/>
-
-### `HeaderV2TabItem`
-
-Each entry in the `tabs` array accepts the following fields.
-
-<DocsPage.PropsTable
-  props={[
-    {
-      name: "label",
-      description: "Tab label text.",
-      required: true,
-      value: "string",
-    },
-    {
-      name: "value",
-      description: "Unique identifier for the tab.",
-      required: true,
-      value: "string",
-    },
-    {
-      name: "icon",
-      description: "Name of the icon to display before the label.",
-      required: false,
-      value: "IconV2NamesType",
-      defaultValue: "undefined",
-    },
-    {
-      name: "counter",
-      description: "Counter badge value to display after the label.",
-      required: false,
-      value: "number",
-      defaultValue: "undefined",
-    },
-    {
-      name: "badge",
-      description:
-        "Optional status badge rendered after the label. Pass a string for a simple badge, or StatusBadge props (`variant`, `theme`, `content`, etc.).",
-      required: false,
-      value: "string | TabBadgeProps",
-      defaultValue: "undefined",
-    },
-    {
-      name: "disabled",
-      description: "Disables the tab.",
-      required: false,
-      value: "boolean",
-      defaultValue: "false",
-    },
-    {
-      name: "exact",
-      description:
-        "When true, matches the route exactly. Only applies to navigation tabs.",
-      required: false,
-      value: "boolean",
-      defaultValue: "false",
-    },
-  ]}
-/>
-
 ### `DualPane`
 
 Dual-pane row layout wrapper.
@@ -1998,37 +1866,158 @@ Contains [`Drawer.Header`](#header), [`Drawer.Body`](#body) and [`Drawer.Footer`
 
 ### `Header`
 
-An optional container for the [`Drawer.Tagline`](#tagline), [`Drawer.Title`](#title) and [`Drawer.Description`](#description) components.
+The drawer header. It has two layouts:
+
+- **Structured:** pass `title`, plus any of `tagline`, `description`, `icon`, `actions`, `tabs` and `isLoading`. Use this for new drawers.
+- **Composed:** pass [`Drawer.Tagline`](#tagline), [`Drawer.Title`](#title) and [`Drawer.Description`](#description) as children, with no `title`. Existing drawers use this.
+
+`Drawer.HeaderV2` is deprecated. It takes the structured props below.
 
 <DocsPage.PropsTable
   props={[
     {
-      name: "icon",
-      description: "Name of an icon to display (cannot be combined with logo).",
+      name: "title",
+      description:
+        "The drawer title. Passing it selects the structured layout; leave it out to compose the header from children.",
       required: false,
       value: "string",
       defaultValue: "undefined",
     },
     {
+      name: "tagline",
+      description:
+        "Structured layout only. Tagline or breadcrumb rendered above the title.",
+      required: false,
+      value: "ReactNode",
+      defaultValue: "undefined",
+    },
+    {
+      name: "description",
+      description:
+        "Structured layout only. Description displayed below the title.",
+      required: false,
+      value: "string",
+      defaultValue: "undefined",
+    },
+    {
+      name: "icon",
+      description:
+        "Icon beside the title. In the structured layout, an icon name or a logo object ({ logo: LogoV2NamesType }). In the composed layout, an icon name only; use logo for a logo.",
+      required: false,
+      value: "IconV2NamesType | { logo: LogoV2NamesType }",
+      defaultValue: "undefined",
+    },
+    {
+      name: "logo",
+      description:
+        "Composed layout only. Name of a logo to display (cannot be combined with icon).",
+      required: false,
+      value: "LogoV2NamesType",
+      defaultValue: "undefined",
+    },
+    {
+      name: "actions",
+      description:
+        "Structured layout only. ReactNode rendered to the right of the title row. Hidden when isLoading is true.",
+      required: false,
+      value: "ReactNode",
+      defaultValue: "undefined",
+    },
+    {
+      name: "tabs",
+      description:
+        "Structured layout only. Tab items rendered as an underlined tab strip at the bottom of the header. See HeaderV2TabItem.",
+      required: false,
+      value: "HeaderV2TabItem[]",
+      defaultValue: "undefined",
+    },
+    {
       name: "hideClose",
-      description: "When set, do not display the close 'x' button.",
+      description: "When true, the close button is not rendered.",
       required: false,
       value: "boolean",
       defaultValue: "false",
     },
     {
-      name: "logo",
-      description: "Name of a logo to display (cannot be combined with icon).",
+      name: "isLoading",
+      description:
+        "Structured layout only. When true, hides actions and renders a skeleton in place of children.",
       required: false,
-      value: "string",
-      defaultValue: "undefined",
+      value: "boolean",
+      defaultValue: "false",
     },
     {
       name: "children",
       description:
-        "Drawer.Tagline, Drawer.Title and Drawer.Description components.",
-      required: true,
+        "In the structured layout, metadata rendered between description and tabs. In the composed layout, required: Drawer.Tagline, Drawer.Title and Drawer.Description.",
+      required: false,
       value: "ReactNode",
+      defaultValue: "undefined",
+    },
+    {
+      name: "className",
+      description: "Class to apply to the header wrapper.",
+      required: false,
+      value: "string",
+      defaultValue: "undefined",
+    },
+  ]}
+/>
+
+### `HeaderV2TabItem`
+
+Each entry in the `tabs` array accepts the following fields.
+
+<DocsPage.PropsTable
+  props={[
+    {
+      name: "label",
+      description: "Tab label text.",
+      required: true,
+      value: "string",
+    },
+    {
+      name: "value",
+      description: "Unique identifier for the tab.",
+      required: true,
+      value: "string",
+    },
+    {
+      name: "icon",
+      description: "Name of the icon to display before the label.",
+      required: false,
+      value: "IconV2NamesType",
+      defaultValue: "undefined",
+    },
+    {
+      name: "counter",
+      description: "Counter badge value to display after the label.",
+      required: false,
+      value: "number",
+      defaultValue: "undefined",
+    },
+    {
+      name: "badge",
+      description:
+        "Optional status badge rendered after the label. Pass a string for a simple badge, or StatusBadge props (`variant`, `theme`, `content`, etc.).",
+      required: false,
+      value: "string | TabBadgeProps",
+      defaultValue: "undefined",
+    },
+    {
+      name: "disabled",
+      description: "Disables the tab.",
+      required: false,
+      value: "boolean",
+      defaultValue: "false",
+    },
+    {
+      name: "exact",
+      description:
+        "When true, matches the route exactly. Only applies to navigation tabs.",
+      required: false,
+      value: "boolean",
+      defaultValue: "false",
     },
   ]}
 />

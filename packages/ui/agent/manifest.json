@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "package": "@harnessio/ui",
+  "version": "1.3.30",
+  "peerDependencies": {
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "react-router-dom": ">=5"
+  },
+  "index": "index.md",
+  "setup": "setup.md",
+  "setupSourceSha256": "90c5a7c824a55d03cb6d2c2a61183b4d2ea8d1eac2b5aa2c420670f1573b9c57",
+  "components": {
+    "Button": {
+      "document": "components/Button.md",
+      "example": "examples/Button.tsx",
+      "liveExampleCount": 11,
+      "documentedPropCount": 13,
+      "starterExampleSection": "Default Button",
+      "canonicalSource": "apps/portal/src/content/docs/components/actions/button.mdx",
+      "documentSourceSha256": "849c952b2a3634e344bec96fe7c4f80ed6b3f3db664aca40be00251f6791e812",
+      "implementationSourceSha256": "9d97d51fc52f4098388f2f35a645bec1c3baebeae427830d2f34e81b914d0082"
+    },
+    "TextInput": {
+      "document": "components/TextInput.md",
+      "example": "examples/TextInput.tsx",
+      "liveExampleCount": 10,
+      "documentedPropCount": 24,
+      "starterExampleSection": "introduction",
+      "canonicalSource": "apps/portal/src/content/docs/components/form/text-input.mdx",
+      "documentSourceSha256": "a2b9864b59e78594b4920ef386236366f7d3150cf9bde47ac060821ed31e4a4f",
+      "implementationSourceSha256": "4923dca2c49f91078792d7be8cd198414745dffc0c6e79ba9593e873720876b3"
+    },
+    "Select": {
+      "document": "components/Select.md",
+      "example": "examples/Select.tsx",
+      "liveExampleCount": 16,
+      "documentedPropCount": 38,
+      "starterExampleSection": "introduction",
+      "canonicalSource": "apps/portal/src/content/docs/components/form/select.mdx",
+      "documentSourceSha256": "8f00fffa7defb17df68b9910344f4940a83644240c42829576e7784aeb1cfdf4",
+      "implementationSourceSha256": "884b33765ea59c980b3bdc4bf553e7edc3d30e576c0996e2b070ece180b075b0"
+    }
+  }
+}

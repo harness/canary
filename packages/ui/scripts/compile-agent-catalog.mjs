@@ -205,10 +205,12 @@ function headingBefore(mdx, index) {
   return headings.at(-1)?.[1].replace(/`/g, '').trim()
 }
 
-function memberForHeading(heading, exportName, members) {
-  if (!heading) return undefined
-  const name = heading.startsWith(`${exportName}.`) ? heading.slice(exportName.length + 1) : heading
-  return members.includes(name) ? name : undefined
+function membersForHeading(heading, exportName, members) {
+  if (!heading) return []
+  const names = heading
+    .split(/\s*(?:&|,|\band\b)\s*/)
+    .map(part => (part.startsWith(`${exportName}.`) ? part.slice(exportName.length + 1) : part))
+  return names.every(name => members.includes(name)) ? names : []
 }
 
 function extractPortalProps(mdx, exportName, members) {
@@ -223,17 +225,19 @@ function extractPortalProps(mdx, exportName, members) {
     const arrayEnd = findClosing(mdx, arrayStart)
     if (arrayEnd === -1) continue
 
-    const member = memberForHeading(headingBefore(mdx, match.index), exportName, members)
+    const tableMembers = membersForHeading(headingBefore(mdx, match.index), exportName, members)
     for (const fields of parseLiteralObjects(mdx.slice(arrayStart, arrayEnd + 1))) {
       if (typeof fields.name !== 'string') continue
-      props.push({
-        name: fields.name,
-        ...(member ? { member } : {}),
-        ...(typeof fields.value === 'string' ? { type: fields.value } : {}),
-        required: fields.required === true,
-        ...(fields.defaultValue !== undefined ? { default: String(fields.defaultValue) } : {}),
-        ...(typeof fields.description === 'string' ? { description: fields.description.trim() } : {})
-      })
+      for (const member of tableMembers.length ? tableMembers : [undefined]) {
+        props.push({
+          name: fields.name,
+          ...(member ? { member } : {}),
+          ...(typeof fields.value === 'string' ? { type: fields.value } : {}),
+          required: fields.required === true,
+          ...(fields.defaultValue !== undefined ? { default: String(fields.defaultValue) } : {}),
+          ...(typeof fields.description === 'string' ? { description: fields.description.trim() } : {})
+        })
+      }
     }
     pattern.lastIndex = arrayEnd
   }

@@ -107,12 +107,13 @@ type _AccordionVariant = Expect<
 type _AccordionSize = Expect<SameValues<AccordionSize, NonNullable<VariantProps<typeof accordionVariants>['size']>>>
 
 type AccordionRootProps = ComponentPropsWithoutRef<typeof AccordionPrimitive.Root> &
-  VariantProps<typeof accordionVariants> & {
+  Omit<VariantProps<typeof accordionVariants>, 'size' | 'variant'> & {
     type: AccordionType
     /** Values of the sections open on first render, for an uncontrolled accordion. A string for single, an array for multiple. */
     defaultValue?: string | string[]
     /** Values of the open sections, for a controlled accordion. Pair it with onValueChange. A string for single, an array for multiple. */
     value?: string | string[]
+    /** Size of the trigger and content text and spacing. The default is sm. */
     size?: AccordionSize | null
     /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
     className?: string
@@ -193,6 +194,8 @@ type AccordionTriggerProps = Omit<ComponentPropsWithoutRef<typeof AccordionPrimi
   headerClassName?: string
   /** Defaults to true. Set false only when the row must not toggle on click; it then cannot be opened by keyboard either. */
   clickable?: boolean
+  /** Stops this section from being opened or closed. To disable every section, set disabled on Accordion.Root instead. */
+  disabled?: boolean
 }
 
 const AccordionTrigger = forwardRef<ElementRef<typeof AccordionPrimitive.Trigger>, AccordionTriggerProps>(

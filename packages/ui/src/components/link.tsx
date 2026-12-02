@@ -2,6 +2,7 @@ import { ComponentPropsWithoutRef, forwardRef, MouseEvent, RefAttributes } from 
 import type { LinkProps as LinkBaseProps } from 'react-router-dom'
 
 import { useRouterContext } from '@/context'
+import type { Expect, SameValues } from '@utils/assert-types'
 import { cn } from '@utils/cn'
 import { cva, VariantProps } from 'class-variance-authority'
 
@@ -27,33 +28,54 @@ export const linkVariants = cva('cn-link', {
   }
 })
 
-interface LinkCommonProps extends VariantProps<typeof linkVariants> {
-  /**
-   * If true, the 'chevron-left' icon will be displayed before the link text.
-   * If a string, that string will be used as the icon name.
-   */
-  prefixIcon?: boolean | IconPropsV2['name']
-  /**
-   * If true, the 'arrow-to-top-right' icon will be displayed before the link text.
-   * If a string, that string will be used as the icon name.
-   */
-  suffixIcon?: boolean | IconPropsV2['name']
-  /**
-   * If true, the link will be disabled and not clickable.
-   * The default value is false.
-   */
-  disabled?: boolean
+/** Colour of the link. Use the default unless there is a reason not to. */
+type LinkVariant =
+  /** @whenToUse The default. The standard link, use it unless there is a reason not to. */
+  | 'default'
+  /** @whenToUse A quieter link for supporting or low-emphasis text, such as help links in a footer or metadata. */
+  | 'secondary'
 
+/** Text size of the link. The default is md. */
+type LinkSize =
+  /** @whenToUse The default. Matches body text. */
+  | 'md'
   /**
-   * If true, the underline on hover will be disabled.
-   * The default value is false.
+   * @whenToUse Only when the surrounding text is small, so the link matches it.
+   * @whenToNotUse To make a link less prominent. Use the secondary variant for that.
    */
+  | 'sm'
+
+// Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
+type _LinkVariant = Expect<SameValues<LinkVariant, NonNullable<VariantProps<typeof linkVariants>['variant']>>>
+type _LinkSize = Expect<SameValues<LinkSize, NonNullable<VariantProps<typeof linkVariants>['size']>>>
+
+interface LinkCommonProps extends Omit<VariantProps<typeof linkVariants>, 'variant' | 'size'> {
+  variant?: LinkVariant | null
+  size?: LinkSize | null
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
+  /** Shows an icon before the link text. True shows a left arrow; pass an icon name to use another. */
+  prefixIcon?: boolean | IconPropsV2['name']
+  /** Shows an icon after the link text. True shows an arrow pointing up and right, which suits a link that leaves the app; pass an icon name to use another. */
+  suffixIcon?: boolean | IconPropsV2['name']
+  /** Makes the link inert: clicks do nothing and it is marked aria-disabled. It still looks like a link apart from the disabled style. */
+  disabled?: boolean
+  /** Removes the underline that shows on hover. */
   noHoverUnderline?: boolean
 }
 
 type LinkProps =
-  | ({ external: true } & LinkCommonProps & ComponentPropsWithoutRef<'a'>)
-  | ({ external?: false } & LinkCommonProps & LinkBaseProps & RefAttributes<HTMLAnchorElement>)
+  | ({
+      /** Set for a link that leaves the app, such as docs or another site. It renders a plain anchor instead of the router link, so pass href, not to. */
+      external: true
+    } & LinkCommonProps &
+      ComponentPropsWithoutRef<'a'>)
+  | ({
+      /** Leave unset for a link inside the app. It renders the router link, so pass to, not href. */
+      external?: false
+    } & LinkCommonProps &
+      LinkBaseProps &
+      RefAttributes<HTMLAnchorElement>)
 
 const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   (

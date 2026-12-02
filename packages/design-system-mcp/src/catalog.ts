@@ -8,7 +8,6 @@ export interface CatalogProp {
   default?: string
   description?: string
   values?: CatalogPropValue[]
-  source?: 'guide'
 }
 
 export interface CatalogPropValue {
@@ -76,21 +75,16 @@ function formatProp(prop: CatalogProp): string {
   return `- \`${prop.name}\`${required}${type}${fallback}${description}${values}`
 }
 
-const GUIDE_ONLY_GROUP = 'guide'
-
 function propsSection(record: CatalogComponentRecord): ComponentSection | undefined {
   if (record.props.length === 0) return undefined
   const groups = new Map<string, CatalogProp[]>()
   for (const prop of record.props) {
-    const key = prop.source === 'guide' ? GUIDE_ONLY_GROUP : (prop.member ?? '')
+    const key = prop.member ?? ''
     groups.set(key, [...(groups.get(key) ?? []), prop])
   }
   const body = [...groups.entries()]
     .map(([member, props]) => {
       const lines = props.map(formatProp).join('\n')
-      if (member === GUIDE_ONLY_GROUP) {
-        return `### Listed in the usage guide only\n\nNot in the Portal props table. Confirm which part takes each one against the installed type declarations.\n\n${lines}`
-      }
       return member ? `### ${record.exportName}.${member}\n\n${lines}` : lines
     })
     .join('\n\n')

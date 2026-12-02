@@ -63,7 +63,7 @@ const content: DesignSystemContent = {
           default: 'primary',
           values: [{ name: 'primary', whenToUse: 'The one action the view exists for.' }, { name: 'outline' }]
         },
-        { name: 'tagline', type: 'node', required: false, source: 'guide' }
+        { name: 'tagline', type: 'node', required: false }
       ],
       guidePath: '../../skills/harness-design-system/button',
       guide: '## Decision Framework\n\nVariant is emphasis.',
@@ -109,13 +109,12 @@ describe('componentDocFromRecord', () => {
 })
 
 describe('guided components', () => {
-  it('puts guidance first, adds value guidance, labels guide-only props, and serves the usage guide', () => {
+  it('puts guidance first, adds value guidance, and serves the usage guide', () => {
     const doc = content.components.Button
     expect(doc.sections.map(section => section.id)).toEqual(['guidance', 'props', 'examples', 'guide'])
     const props = doc.sections.find(section => section.id === 'props')?.body ?? ''
     expect(props).toContain("  - `primary`: The one action the view exists for.")
     expect(props).not.toContain('`outline`:')
-    expect(props).toContain('### Listed in the usage guide only')
     expect(doc.intro).toContain('Confidence: guided')
     expect(doc.intro).toContain('Guide: skills/harness-design-system/button')
   })

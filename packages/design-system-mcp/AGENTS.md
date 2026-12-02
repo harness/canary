@@ -31,7 +31,7 @@ Read-only MCP server that serves Harness design system documentation (`@harnessi
 Each component record has a confidence level:
 
 - `stable`: a reviewed contract exists in `packages/ui/catalog/contracts`
-- `guided`: a skill guide exists (`skills/harness-design-system/<component>/`, matched by `references/props.json` `code.export`). Use when, avoid when, do, don't and the usage guide come from `pattern.md`. Props are the Portal table, with descriptions and per-value guidance from `props.json`. Props listed only in `props.json` are appended and labelled.
+- `guided`: a skill guide exists (`skills/harness-design-system/<component>/`, matched by `references/props.json` `code.export`). Use when, avoid when, do, don't and the usage guide come from `pattern.md`. Props are the Portal table, with descriptions and per-value guidance from `props.json`. A `props.json` prop with a `member` belongs to that part (`Drawer.Content`); one without applies to the whole component, or to every part. Props missing from the Portal table are appended in the same place.
 - `fallback`: props, examples and summary harvested from the Portal page
 - `unreviewed`: no Portal page; only the import is known
 

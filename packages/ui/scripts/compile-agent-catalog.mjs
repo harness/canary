@@ -371,8 +371,7 @@ function mergeGuideProps(portalProps, guideProps) {
       ...(guide.values ? { values: guide.values } : {})
     }
   })
-  const unmatched = guideProps.filter(prop => !matched.has(prop))
-  return [...merged, ...unmatched.map(prop => (prop.member ? prop : { ...prop, source: 'guide' }))]
+  return [...merged, ...guideProps.filter(prop => !matched.has(prop))]
 }
 
 function relatedFrom(texts, exportNames, self) {

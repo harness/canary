@@ -280,7 +280,6 @@ test('projects Drawer as guided, placing every guide prop under its part', () =>
 
   expect(drawer.confidence).toBe('guided')
   expect(drawer.props).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'size', member: 'Content' })]))
-  expect(drawer.props.filter(prop => prop.source === 'guide')).toEqual([])
   expect(drawer.props).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ name: 'scrollable', member: 'Body', default: 'true' }),
@@ -423,10 +422,13 @@ test('merges a fixture skill guide by props.json export name', () => {
   expect(drawer.related).toEqual(['Dialog'])
   expect(drawer.do).toEqual(['**Set width with `size`.** Pick the smallest.'])
   expect(drawer.dont).toEqual(['Do not add a second close button.'])
-  expect(drawer.props.find(prop => prop.name === 'scrollable')).toMatchObject({ type: 'boolean', source: 'guide' })
-  const staticStackWidth = drawer.props.find(prop => prop.name === 'staticStackWidth')
-  expect(staticStackWidth).toMatchObject({ member: 'Content', description: 'Keeps its width.' })
-  expect(staticStackWidth.source).toBeUndefined()
+  const scrollable = drawer.props.find(prop => prop.name === 'scrollable')
+  expect(scrollable).toMatchObject({ type: 'boolean', description: 'Scrolls the body.' })
+  expect(scrollable.member).toBeUndefined()
+  expect(drawer.props.find(prop => prop.name === 'staticStackWidth')).toMatchObject({
+    member: 'Content',
+    description: 'Keeps its width.'
+  })
   expect(drawer.props.find(prop => prop.name === 'size')).toMatchObject({ type: "'sm' | 'md'", default: 'sm' })
   expect(drawer.guide).toContain('## Known gaps')
   expect(drawer.guide).not.toContain('## Contents')

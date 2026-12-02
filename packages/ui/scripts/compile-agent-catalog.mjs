@@ -91,10 +91,7 @@ function parseFrontmatter(mdx) {
     if (separator === -1) continue
     const key = line.slice(0, separator).trim()
     let value = line.slice(separator + 1).trim()
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
       value = value.slice(1, -1)
     }
     fields[key] = value
@@ -268,7 +265,10 @@ function selectStarterExamples(examples, exportName) {
   candidates = fitting
   const starter = candidates
     .filter(example => example.code.includes(`<${exportName}`))
-    .reduce((shortest, example) => (!shortest || lineCount(example) < lineCount(shortest) ? example : shortest), undefined)
+    .reduce(
+      (shortest, example) => (!shortest || lineCount(example) < lineCount(shortest) ? example : shortest),
+      undefined
+    )
   const ordered = starter ? [starter, ...candidates.filter(example => example !== starter)] : candidates
   return ordered.slice(0, agentCatalogExampleCount)
 }
@@ -439,7 +439,9 @@ function readSkillDocs(skillRoot, packageRoot, inputs) {
   for (const kind of ['foundations', 'patterns']) {
     const folder = join(skillRoot, kind)
     if (!existsSync(folder)) continue
-    for (const file of readdirSync(folder).filter(name => name.endsWith('.md')).sort()) {
+    for (const file of readdirSync(folder)
+      .filter(name => name.endsWith('.md'))
+      .sort()) {
       add(join(folder, file), file.replace(/\.md$/, ''), kind === 'foundations' ? 'foundation' : 'pattern')
     }
   }

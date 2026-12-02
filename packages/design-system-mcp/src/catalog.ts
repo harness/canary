@@ -139,9 +139,12 @@ export function componentDocFromRecord(record: CatalogComponentRecord): Componen
     .filter(Boolean)
     .join('\n\n')
 
-  const sections = [guidanceSection(record), propsSection(record), examplesSection(record), guideSection(record)].filter(
-    (section): section is ComponentSection => Boolean(section)
-  )
+  const sections = [
+    guidanceSection(record),
+    propsSection(record),
+    examplesSection(record),
+    guideSection(record)
+  ].filter((section): section is ComponentSection => Boolean(section))
 
   return {
     name: record.exportName,

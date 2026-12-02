@@ -113,7 +113,7 @@ describe('guided components', () => {
     const doc = content.components.Button
     expect(doc.sections.map(section => section.id)).toEqual(['guidance', 'props', 'examples', 'guide'])
     const props = doc.sections.find(section => section.id === 'props')?.body ?? ''
-    expect(props).toContain("  - `primary`: The one action the view exists for.")
+    expect(props).toContain('  - `primary`: The one action the view exists for.')
     expect(props).not.toContain('`outline`:')
     expect(doc.intro).toContain('Confidence: guided')
     expect(doc.intro).toContain('Guide: skills/harness-design-system/button')

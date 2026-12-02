@@ -9,6 +9,8 @@ Before writing code, read [rules.md](./rules.md). If another skill or your own h
 native element or web feature, check rules.md first: where `@harnessio/ui` has a component, the
 component wins. Then:
 
+For a component's props, values and defaults, run `node <skill folder>/scripts/describe-component.mjs <Export>` from the project root (`<skill folder>` is this folder). It reads the installed `@harnessio/ui` types, so it is always current. For a part of a compound component, describe the part, such as `Alert.Link`; the bare name has no props. See [scripts/describe-component.mjs](./scripts/describe-component.mjs).
+
 ## Contents
 
 ### Components

@@ -1,6 +1,6 @@
 # Alert Pattern Guide
 
-> Props, values and defaults are in the component types (`node ../../scripts/describe-component.mjs`). This file is judgment only:
+> Props, values and defaults are in the component types (`node <skill folder>/scripts/describe-component.mjs`). This file is judgment only:
 > when to use it, how to compose it, and known gaps.
 
 ## Contents
@@ -69,6 +69,7 @@ Where an Alert goes depends on what it is about.
 
 ### ✅ Do
 
+- Put `Alert.Link` last, after `Alert.Description`, as a direct child of `Alert.Root`. It is the one next step, such as a docs link or a settings page. It is not part of the description text.
 - Swap `Alert.Link` for a `Button` with variant `outline` or `ghost` when the action should read as a button rather than a link.
 - Use `ButtonLayout` when an Alert holds two actions. This is rare. Use only `ghost`, `outline` or `link` buttons, never `primary`.
 - TODO(designer)

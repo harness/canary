@@ -38,7 +38,8 @@ Open the dialog over the drawer.
    delete behavior, and `AlertDialog` is built on `Dialog`. "Friction dialog", "the `danger`
    theme" and `DeleteAlertDialog` are one component. It is controlled with `open` and
    `onClose`, runs `deleteFn(identifier)` on confirm, and shows loading and error states from
-   `isLoading` and `error`.
+   `isLoading` and `error`. It does not close itself: Cancel calls `onClose`, but when `deleteFn`
+   succeeds you must set `open` to false yourself. On failure, keep it open and pass `error`.
 3. **`AlertDialog`** (optional): a non-delete action gets a confirmation only when the user or
    the product asks for one. Then use `AlertDialog` with the `warning` theme, not the delete
    dialog. See [alert-dialog](../alert-dialog/SKILL.md).
@@ -171,6 +172,9 @@ with `undefined`, so read the selection from your own state instead of the argum
 - **Hard-coded failure title.** When a delete fails the dialog shows an alert titled "Failed
   to perform delete operation". The description comes from the `error` you pass, so pass one
   that says what happened and how to fix it.
+- **No rule for a standalone Delete button.** The anatomy covers overflow menu items and table
+  actions. Where a Delete button that is not in a menu goes, such as on a details page, is not
+  settled. Open the same dialog from it and raise placement with the design system team.
 - **Typed keyword is English.** `deletionKeyword` defaults to `DELETE`. Pass a localised
   keyword if your product is localised.
 - **No rule yet for typed confirmation.** The split above is a proposal.

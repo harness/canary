@@ -66,7 +66,7 @@ interface LinkCommonProps extends Omit<VariantProps<typeof linkVariants>, 'varia
 
 type LinkProps =
   | ({
-      /** Set for a link that leaves the app, such as docs or another site. It renders a plain anchor instead of the router link, so pass href, not to. */
+      /** Set for a link that leaves the app, such as docs or another site. It renders a plain anchor instead of the router link, so pass href, not to. It does not add target or rel: for a new tab, also pass target="_blank" and rel="noopener noreferrer". */
       external: true
     } & LinkCommonProps &
       ComponentPropsWithoutRef<'a'>)

@@ -37,6 +37,8 @@ if (name && !audit && !emitFile && !forceTs && !all) {
   try { prebuilt = JSON.parse(fs.readFileSync(req.resolve('@harnessio/ui/component-contracts.json'), 'utf8')) } catch { /* older package or not installed: use the types */ }
   const hit = prebuilt?.components?.[name]
   if (hit) { print(name, hit); process.exit(0) }
+  const parts = Object.keys(prebuilt?.components ?? {}).filter(k => k.startsWith(name + '.'))
+  if (parts.length) { console.error(`${name} has no props of its own; it is made of parts. Describe each part you use: ${parts.join(', ')}`); process.exit(1) }
   if (prebuilt?.unresolved?.includes(name)) { console.error(`${name}: the package's types don't resolve its props (they are any), so there is no contract to print. Read the component's source or .d.ts directly.`); process.exit(1) }
 }
 
@@ -123,8 +125,9 @@ const docOf = (n, from = n.getFullStart()) => {
 }
 // not authored in @harnessio/ui: React/DOM types, TypeScript lib, and third-party libs (Radix, vaul)
 const isIntrinsic = d => { const f = d.getSourceFile().fileName; return !/@harnessio\/ui\//.test(f) && (/node_modules\//.test(f) || /typescript\/lib\//.test(f)) }
-// HTML attributes worth keeping even though they are inherited. to, href, target, rel and replace are how a link is routed.
-const KEEP = new Set(['children', 'className', 'disabled', 'type', 'aria-label', 'open', 'onOpenChange', 'modal', 'to', 'href', 'target', 'rel', 'replace'])
+// HTML attributes worth keeping even though they are inherited. to and href route a link; target, rel and replace are kept only beside them.
+const KEEP = new Set(['children', 'className', 'disabled', 'type', 'aria-label', 'open', 'onOpenChange', 'modal', 'to', 'href'])
+const LINK_EXTRAS = new Set(['target', 'rel', 'replace']) // kept only on components that take a to or href
 const typeNodeOf = d => d && (ts.isPropertySignature(d) || ts.isPropertyDeclaration(d)) ? d.type : undefined
 
 // Props (with JSDoc and value guidance) for a props type, as the checker sees it from `decl`.
@@ -156,13 +159,16 @@ const propsOf = (checker, propsType, decl) => {
   for (const mt of members)
     for (const p of mt.getProperties()) {
       const decls = p.declarations ?? []
-      if (!all && !KEEP.has(p.name) && decls.length && decls.every(isIntrinsic)) continue
+      const isLink = mt.getProperties().some(q => q.name === 'to' || q.name === 'href')
+      if (!all && !KEEP.has(p.name) && !(isLink && LINK_EXTRAS.has(p.name)) && decls.length && decls.every(isIntrinsic)) continue
       const tstr0 = checker.typeToString(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(p, decl)), undefined, ts.TypeFormatFlags.NoTruncation)
       const tstr = tstr0.replace(/((?:"[^"]+" \| ){6})(?:"[^"]+"(?: \| )?){8,}/g, (_, h) => h + '… (long list; check the type)').replace(/boolean \| ReactChild \| ReactFragment \| ReactPortal/g, 'ReactNode')
       const required = !(p.flags & ts.SymbolFlags.Optional)
       const prev = merged.get(p.name)
       if (prev) { prev.variants++; prev.req &&= required; prev.types.add(tstr); continue }
-      const own = decls.find(d => !isIntrinsic(d)) ?? decls[0]
+      // a prop declared in several places (an intersection) keeps the last declaration that carries a description (the most specific one)
+      const authored = decls.filter(d => !isIntrinsic(d))
+      const own = authored.filter(d => docOf(d)?.description).pop() ?? authored[0] ?? decls[0]
       const doc = own && docOf(own)
       const al = aliasOf(typeNodeOf(own))
       merged.set(p.name, {
@@ -208,7 +214,6 @@ if (emitFile) {
 const isType = /Props$/.test(name) && !enumerate().found.some(f => f.label === name) // e.g. DrawerContentProps: describe an exported props type directly
 const src = isType ? `import type * as DS from '@harnessio/ui/components'\nexport type __c = DS.${name}\n` : `import * as DS from '@harnessio/ui/components'\nexport const __c = DS.${name}\n`
 const { program, checker, sf } = programFor('__describe__.ts', src)
-if (process.env.DBG) console.error(ts.getPreEmitDiagnostics(program, sf).map(d => ts.flattenDiagnosticMessageText(d.messageText, ' ')).slice(0, 5))
 let decl, propsType
 if (isType) {
   decl = sf.statements.find(ts.isTypeAliasDeclaration)
@@ -216,7 +221,11 @@ if (isType) {
 } else {
   decl = sf.statements.find(s => ts.isVariableStatement(s)).declarationList.declarations[0]
   propsType = propsTypeOfValue(checker, decl)
-  if (!propsType) { console.error(`${name}: no props parameter (not a component, or a component that takes no props)`); process.exit(1) }
+  if (!propsType) {
+    const parts = enumerate().found.map(f => f.label).filter(l => l.startsWith(name + '.'))
+    console.error(parts.length ? `${name} has no props of its own; it is made of parts. Describe each part you use: ${parts.join(', ')}` : `${name}: no props parameter (not a component, or a component that takes no props)`)
+    process.exit(1)
+  }
 }
 if (propsType.flags & ts.TypeFlags.Any) { console.error(`${name}: props resolved to any (an unresolved import in the package types); read the .d.ts directly`); process.exit(1) }
 print(name, propsOf(checker, propsType, decl))

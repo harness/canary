@@ -1,6 +1,6 @@
 # Text Pattern Guide
 
-> Props, values and defaults are in the component types (`node ../../scripts/describe-component.mjs`). This file is judgment only:
+> Props, values and defaults are in the component types (`node <skill folder>/scripts/describe-component.mjs`). This file is judgment only:
 > when to use it, how to compose it, and known gaps.
 >
 > **Draft.** Derived from code, docs and usage counts, not designer intent. `TODO(review)` marks

@@ -116,7 +116,7 @@ for (const m of good.matchAll(tagRe))
 // 5. unfinished judgment text
 const todo = (f: string, s: string) => { const n = (s.match(/TODO\((designer|review)\)/g) ?? []).length; if (n) (strict ? err : warn)(f, `${n} unfilled TODO marker(s)`) }
 todo('SKILL.md', skill); todo('pattern.md', pattern); if (hasProps) todo('props.json', JSON.stringify(doc))
-else for (const p of truth.props) { const n = (p.values ?? []).filter((v: any) => /TODO\(designer\)/.test(JSON.stringify(v))).length; if (n) warn('source', `${p.name}: ${n} value(s) with no @whenToUse JSDoc`) }
+else for (const p of truth.props) { const n = (p.values ?? []).filter((v: any) => /TODO\(designer\)/.test(JSON.stringify(v))).length; if (n) (strict ? err : warn)('source', `${p.name}: ${n} value(s) with no @whenToUse JSDoc`) }
 
 for (const w of warns) console.log('warn  ' + w)
 for (const e of errors) console.log('ERROR ' + e)

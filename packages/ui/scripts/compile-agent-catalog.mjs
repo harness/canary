@@ -103,14 +103,11 @@ function parseFrontmatter(mdx) {
 }
 
 function capExample(code) {
-  const stripped = code
+  return code
     .split('\n')
     .filter(line => !line.includes('@/components'))
     .join('\n')
     .trim()
-  const lines = stripped.split('\n')
-  if (lines.length <= agentCatalogExampleLineCap) return stripped
-  return lines.slice(0, agentCatalogExampleLineCap).join('\n')
 }
 
 function extractComponentExamples(mdx) {
@@ -249,13 +246,22 @@ function usesDemoOnlyHooks(code) {
 
 function selectStarterExamples(examples, exportName) {
   const seen = new Set()
-  const candidates = examples.filter(example => {
+  let candidates = examples.filter(example => {
     const code = example.code ?? ''
     if (!code || seen.has(code) || usesDemoOnlyHooks(code)) return false
     seen.add(code)
     return true
   })
   const lineCount = example => example.code.split('\n').length
+  const fitting = candidates.filter(example => lineCount(example) <= agentCatalogExampleLineCap)
+  if (fitting.length === 0) {
+    const shortest = candidates.reduce(
+      (best, example) => (!best || lineCount(example) < lineCount(best) ? example : best),
+      undefined
+    )
+    return shortest ? [shortest] : []
+  }
+  candidates = fitting
   const starter = candidates
     .filter(example => example.code.includes(`<${exportName}`))
     .reduce((shortest, example) => (!shortest || lineCount(example) < lineCount(shortest) ? example : shortest), undefined)

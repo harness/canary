@@ -274,13 +274,21 @@ test('projects Dialog as fallback from Portal ComponentExample members', () => {
   expect(dialog.aliases).toContain('modal')
 })
 
-test('projects Drawer as guided, keeping Portal member props and labelling guide-only props', () => {
+test('projects Drawer as guided, placing every guide prop under its part', () => {
   const drawer = findRecord(catalog.components.records, 'canary.drawer')
   const exampleCode = drawer.examples.map(example => example.code).join('\n')
 
   expect(drawer.confidence).toBe('guided')
   expect(drawer.props).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'size', member: 'Content' })]))
-  expect(drawer.props.filter(prop => prop.source === 'guide').every(prop => !prop.member)).toBe(true)
+  expect(drawer.props.filter(prop => prop.source === 'guide')).toEqual([])
+  expect(drawer.props).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: 'scrollable', member: 'Body', default: 'true' }),
+      expect.objectContaining({ name: 'tagline', member: 'Header' }),
+      expect.objectContaining({ name: 'staticStackWidth', member: 'Content' })
+    ])
+  )
+  expect(drawer.props.filter(prop => prop.member === 'Header' && prop.name === 'hideClose')).toHaveLength(1)
   expect(drawer.sourcePath).toBeTruthy()
   expect(exampleCode).toContain('Drawer.Root')
   expect(drawer.members).toEqual(expect.arrayContaining(['Root', 'Trigger']))
@@ -362,7 +370,8 @@ test('merges a fixture skill guide by props.json export name', () => {
     code: { export: 'Drawer' },
     props: [
       { name: 'size', type: 'enum', default: 'sm', values: [{ name: 'sm', whenToUse: 'Forms.' }, { name: 'md' }] },
-      { name: 'scrollable', type: 'boolean', description: 'Scrolls the body.' }
+      { name: 'scrollable', type: 'boolean', description: 'Scrolls the body.' },
+      { name: 'staticStackWidth', member: 'Content', type: 'boolean', description: 'Keeps its width.' }
     ]
   })
   writeFixture(
@@ -415,6 +424,9 @@ test('merges a fixture skill guide by props.json export name', () => {
   expect(drawer.do).toEqual(['**Set width with `size`.** Pick the smallest.'])
   expect(drawer.dont).toEqual(['Do not add a second close button.'])
   expect(drawer.props.find(prop => prop.name === 'scrollable')).toMatchObject({ type: 'boolean', source: 'guide' })
+  const staticStackWidth = drawer.props.find(prop => prop.name === 'staticStackWidth')
+  expect(staticStackWidth).toMatchObject({ member: 'Content', description: 'Keeps its width.' })
+  expect(staticStackWidth.source).toBeUndefined()
   expect(drawer.props.find(prop => prop.name === 'size')).toMatchObject({ type: "'sm' | 'md'", default: 'sm' })
   expect(drawer.guide).toContain('## Known gaps')
   expect(drawer.guide).not.toContain('## Contents')

@@ -335,6 +335,7 @@ function enumType(values) {
 function skillProps(propsJson) {
   return (propsJson.props ?? []).map(prop => ({
     name: prop.name,
+    ...(prop.member ? { member: prop.member } : {}),
     type: prop.type === 'enum' && prop.values?.length ? enumType(prop.values) : prop.type,
     required: prop.required === true,
     ...(prop.default !== undefined ? { default: String(prop.default) } : {}),
@@ -352,12 +353,15 @@ function skillProps(propsJson) {
 }
 
 function mergeGuideProps(portalProps, guideProps) {
-  const byName = new Map(guideProps.map(prop => [prop.name, prop]))
+  const propKey = prop => `${prop.member ?? ''}.${prop.name}`
+  const guideFor = prop =>
+    guideProps.find(guide => propKey(guide) === propKey(prop)) ??
+    guideProps.find(guide => !guide.member && guide.name === prop.name)
   const matched = new Set()
   const merged = portalProps.map(prop => {
-    const guide = byName.get(prop.name)
+    const guide = guideFor(prop)
     if (!guide) return prop
-    matched.add(prop.name)
+    matched.add(guide)
     return {
       ...prop,
       type: prop.type ?? guide.type,
@@ -367,7 +371,8 @@ function mergeGuideProps(portalProps, guideProps) {
       ...(guide.values ? { values: guide.values } : {})
     }
   })
-  return [...merged, ...guideProps.filter(prop => !matched.has(prop.name)).map(prop => ({ ...prop, source: 'guide' }))]
+  const unmatched = guideProps.filter(prop => !matched.has(prop))
+  return [...merged, ...unmatched.map(prop => (prop.member ? prop : { ...prop, source: 'guide' }))]
 }
 
 function relatedFrom(texts, exportNames, self) {

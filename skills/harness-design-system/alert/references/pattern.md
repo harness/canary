@@ -7,6 +7,7 @@
 
 - [Overview](#overview): what Alert is and when it is the right component
 - [Decision Framework: which Alert?](#decision-framework): choose between Alert and its neighbours
+- [Placement](#placement): where an Alert goes, by level
 - [Do's and Don'ts](#dos-and-donts): quick rules
 - [Examples](#examples): correct and incorrect usage
 - [Accessibility](#accessibility)
@@ -45,10 +46,31 @@ TODO(designer): what Alert is, in one or two sentences.
 
 ---
 
+## Placement
+
+Where an Alert goes depends on what it is about.
+
+| Level | Where | Use for |
+| ----- | ----- | ------- |
+| Platform | Above the global nav, chat and page | System issues, announcements |
+| Product | Above the page header | Product issues, announcements |
+| Page or drawer | Just below the page or drawer header | Page loading issues, API issues |
+| Inline | Next to the thing it is about | Form field validation, dashboard widget errors |
+| Form submit | In the drawer footer, above the submit button | The result of submitting a form |
+
+### In a drawer
+
+- When the drawer has a footer, anchor an Alert that comes from a submission in the footer, above the submit button.
+- When the drawer has no footer, put the Alert at the top of `Drawer.Body`, under `Drawer.Header`.
+
+---
+
 ## Do's and Don'ts
 
 ### ✅ Do
 
+- Swap `Alert.Link` for a `Button` with variant `outline` or `ghost` when the action should read as a button rather than a link.
+- Use `ButtonLayout` when an Alert holds two actions. This is rare. Use only `ghost`, `outline` or `link` buttons, never `primary`.
 - TODO(designer)
 
 ### ❌ Don't

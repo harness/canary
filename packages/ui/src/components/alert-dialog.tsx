@@ -5,16 +5,34 @@ import { Button, ButtonLayout, IconV2NamesType } from '@/components'
 import { Dialog } from './dialog'
 import { LogoV2NamesType } from './logo-v2'
 
-export type AlertDialogTheme = 'default' | 'warning' | 'danger'
+/** The tone of the dialog. Pick by what confirming does, not decoration. */
+export type AlertDialogTheme =
+  /** @whenToUse The default. A routine confirmation. */
+  | 'default'
+  /**
+   * @whenToUse The action has side effects worth a second look, but can be undone.
+   * @whenToNotUse Actions that destroy data. Use danger.
+   */
+  | 'warning'
+  /**
+   * @whenToUse Destroys data or cannot be undone, such as Delete. Confirm turns red.
+   * @whenToNotUse Reversible actions. Overusing red teaches people to ignore it.
+   */
+  | 'danger'
 export type AlertDialogIcon = IconV2NamesType
 export type AlertDialogLogo = LogoV2NamesType
 
 export interface AlertDialogProps {
+  /** Whether the dialog is open. Pair it with onOpenChange for a controlled dialog, or omit both and open it with Trigger. */
   open?: boolean
+  /** Fires when the dialog opens or closes. */
   onOpenChange?: (open: boolean) => void
+  /** Runs when Cancel is clicked. The dialog closes either way. */
   onCancel?: () => void
+  /** Runs when Confirm is clicked. It does not close the dialog, so close it yourself when the action finishes. */
   onConfirm: () => void
-  theme?: 'default' | 'warning' | 'danger'
+  theme?: AlertDialogTheme
+  /** Set while the confirmed action is running. Disables Cancel and puts Confirm in a loading state, so it cannot be submitted twice. */
   loading?: boolean
   children: React.ReactNode
 }
@@ -49,7 +67,9 @@ const Root = ({
 const Trigger = Dialog.Trigger
 
 interface ContentProps {
+  /** The dialog heading. Say what will happen, such as "Delete this pipeline?". */
   title: string
+  /** The body text explaining the consequence. Cancel and Confirm placed here move into the footer. */
   children?: ReactNode
 }
 
@@ -100,7 +120,12 @@ const Content = forwardRef<HTMLDivElement, ContentProps>(({ title, children }, r
 })
 Content.displayName = 'AlertDialog.Content'
 
-const Cancel = forwardRef<HTMLButtonElement, { children?: ReactNode }>(({ children = 'Cancel', ...props }, ref) => {
+interface CancelProps {
+  /** The button label. Use a verb for the action, not OK or Yes. */
+  children?: ReactNode
+}
+
+const Cancel = forwardRef<HTMLButtonElement, CancelProps>(({ children = 'Cancel', ...props }, ref) => {
   const context = useContext(AlertDialogContext)
   if (!context) throw new Error('AlertDialog.Cancel must be used within AlertDialog.Root')
 
@@ -114,24 +139,29 @@ const Cancel = forwardRef<HTMLButtonElement, { children?: ReactNode }>(({ childr
 })
 Cancel.displayName = 'AlertDialog.Cancel'
 
-const Confirm = forwardRef<HTMLButtonElement, { children?: ReactNode; disabled?: boolean }>(
-  ({ children = 'Confirm', ...props }, ref) => {
-    const context = useContext(AlertDialogContext)
-    if (!context) throw new Error('AlertDialog.Confirm must be used within AlertDialog.Root')
+interface ConfirmProps {
+  /** The button label. Use a verb for the action, not OK or Yes. */
+  children?: ReactNode
+  /** Disables Confirm. */
+  disabled?: boolean
+}
 
-    return (
-      <Button
-        ref={ref}
-        theme={context.theme === 'danger' ? 'danger' : undefined}
-        loading={context.loading}
-        onClick={context.onConfirm}
-        {...props}
-      >
-        {context.loading ? 'Loading...' : children}
-      </Button>
-    )
-  }
-)
+const Confirm = forwardRef<HTMLButtonElement, ConfirmProps>(({ children = 'Confirm', ...props }, ref) => {
+  const context = useContext(AlertDialogContext)
+  if (!context) throw new Error('AlertDialog.Confirm must be used within AlertDialog.Root')
+
+  return (
+    <Button
+      ref={ref}
+      theme={context.theme === 'danger' ? 'danger' : undefined}
+      loading={context.loading}
+      onClick={context.onConfirm}
+      {...props}
+    >
+      {context.loading ? 'Loading...' : children}
+    </Button>
+  )
+})
 Confirm.displayName = 'AlertDialog.Confirm'
 
 export const AlertDialog = {

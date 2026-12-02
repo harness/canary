@@ -17,15 +17,21 @@
 ## Overview
 
 <!-- SOURCE: intake §1 (purpose), §2 (use / do-not-use). One paragraph, then the two lists. -->
-TODO(designer): what Avatar is, in one or two sentences.
+An Avatar is a small picture, or the initials or icon in its place, that shows who or what something belongs to. It identifies a person, a group or a system source.
 
 **Use when:**
 
-- TODO(designer)
+- You are showing who a person is, such as an author, assignee, reviewer or owner.
+- You are showing a team or user group, with the group icon.
+- You are showing a source that is not a person, such as the system, with a custom icon.
+- A page is about one person, such as a profile or details header. Use the `lg` size.
 
 **Do not use when:**
 
-- TODO(designer): condition → **OtherComponent**
+- It is a brand, product or integration mark → **LogoV2**
+- It is a symbol for an action or object, not a person or group → **IconV2**
+- It is a text label or a status, not an identity → **Tag** or **StatusBadge**
+- It would only decorate and tell the person nothing. Leave it out.
 
 ---
 

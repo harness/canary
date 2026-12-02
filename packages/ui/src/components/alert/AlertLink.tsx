@@ -5,7 +5,10 @@ import { Slot } from '@radix-ui/react-slot'
 import { cn } from '@utils/cn'
 
 export type AlertLinkProps = LinkProps & {
+  /** Renders the single child (such as a router Link) as the link instead of the built-in one. The child owns the link, so external, className and the other link props stop applying. */
   asChild?: boolean
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
 }
 
 export const AlertLink = forwardRef<HTMLAnchorElement, AlertLinkProps>(

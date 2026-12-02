@@ -46,8 +46,17 @@ const buttonVariants = cva('cn-button', {
     },
     /** Height, padding and gap. 2xs and 3xs always render icon-only and drop any text child, so pass aria-label. */
     size: {
+      /** @whenToUse The default. Use it unless space forces smaller. */
       md: '',
+      /**
+       * @whenToUse Only when space forces it.
+       * @whenToNotUse As a default. Prefer md.
+       */
       sm: 'cn-button-sm',
+      /**
+       * @whenToUse Only when space forces it.
+       * @whenToNotUse As a default. Prefer md.
+       */
       xs: 'cn-button-xs',
       /**
        * @whenToUse Very tight spaces and composite components.
@@ -68,6 +77,7 @@ const buttonVariants = cva('cn-button', {
      * Semantic meaning of the action, not decoration. Only applies to primary, secondary, outline and ghost. ai, link and transparent ignore it. primary with theme default renders the brand colour.
      */
     theme: {
+      /** @whenToUse No special meaning. Use it unless the action is success, danger or warning. */
       default: 'cn-button-default',
       /** @whenToUse A positive confirmation, such as Approve. */
       success: 'cn-button-success',
@@ -121,8 +131,17 @@ type ButtonVariant =
 
 /** Height, padding and gap. 2xs and 3xs always render icon-only and drop any text child, so pass aria-label. */
 type ButtonSize =
+  /** @whenToUse The default. Use it unless space forces smaller. */
   | 'md'
+  /**
+   * @whenToUse Only when space forces it.
+   * @whenToNotUse As a default. Prefer md.
+   */
   | 'sm'
+  /**
+   * @whenToUse Only when space forces it.
+   * @whenToNotUse As a default. Prefer md.
+   */
   | 'xs'
   /**
    * @whenToUse Very tight spaces and composite components.
@@ -137,6 +156,7 @@ type ButtonSize =
 
 /** Semantic meaning of the action, not decoration. Only applies to primary, secondary, outline and ghost. ai, link and transparent ignore it. primary with theme default renders the brand colour. */
 type ButtonTheme =
+  /** @whenToUse No special meaning. Use it unless the action is success, danger or warning. */
   | 'default'
   /** @whenToUse A positive confirmation, such as Approve. */
   | 'success'
@@ -163,6 +183,12 @@ type CommonButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'
     variant?: ButtonVariant | null
     size?: ButtonSize | null
     theme?: ButtonTheme | null
+    /** Disables the button. */
+    disabled?: boolean
+    /** What the button does inside a form. A button with no type acts as submit, so set button for a plain click. */
+    type?: 'submit' | 'reset' | 'button'
+    /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+    className?: string
     /** Renders the single child (such as a router Link) instead of a <button>. The child owns the semantics, so disabled and type stop applying. */
     asChild?: boolean
     /** Shows a spinner and disables the button. Don't set it for an async onClick, which handles it for you. Sets no aria-busy, so announce long waits yourself. */

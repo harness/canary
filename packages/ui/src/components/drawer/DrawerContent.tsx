@@ -2,7 +2,8 @@ import { ComponentPropsWithoutRef, ElementRef, forwardRef, useCallback, useLayou
 
 import { usePortal, useRegisterDialog } from '@/context'
 import { cn, useMergeRefs } from '@/utils'
-import { cva } from 'class-variance-authority'
+import type { Expect, SameValues } from '@utils/assert-types'
+import { cva, type VariantProps } from 'class-variance-authority'
 import { Drawer as DrawerPrimitive } from 'vaul'
 
 import { DEFAULT_MAX_STACK_DEPTH, DRAWER_SIZE_ORDER, useDrawerContext } from './drawer-context'
@@ -115,6 +116,14 @@ export type DrawerContentVariantsSize =
 export type DrawerContentVariantsDirection =
   /** @whenToUse Every create and edit drawer. */
   'right' | 'left' | 'top' | 'bottom'
+
+// Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
+type _DrawerSize = Expect<
+  SameValues<DrawerContentVariantsSize, NonNullable<VariantProps<typeof drawerContentVariants>['size']>>
+>
+type _DrawerDirection = Expect<
+  SameValues<DrawerContentVariantsDirection, NonNullable<VariantProps<typeof drawerContentVariants>['direction']>>
+>
 
 export type DrawerContentProps = ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
   size?: DrawerContentVariantsSize | null

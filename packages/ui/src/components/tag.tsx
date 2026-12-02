@@ -1,7 +1,8 @@
 import { forwardRef } from 'react'
 
+import type { Expect, SameValues } from '@utils/assert-types'
 import { cn } from '@utils/cn'
-import { cva } from 'class-variance-authority'
+import { cva, type VariantProps } from 'class-variance-authority'
 
 import { Button } from './button'
 import { IconPropsV2, IconV2, IconV2NamesType } from './icon-v2'
@@ -80,6 +81,11 @@ type TagTheme =
   | 'violet'
   /** @whenToNotUse A stable attribute. It looks identical to a warning. */
   | 'yellow'
+
+// Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
+type _TagVariant = Expect<SameValues<TagVariant, NonNullable<VariantProps<typeof tagVariants>['variant']>>>
+type _TagSize = Expect<SameValues<TagSize, NonNullable<VariantProps<typeof tagVariants>['size']>>>
+type _TagTheme = Expect<SameValues<TagTheme, NonNullable<VariantProps<typeof tagVariants>['theme']>>>
 
 type TagProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'role' | 'tabIndex'> & {
   variant?: TagVariant | null

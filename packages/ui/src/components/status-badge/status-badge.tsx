@@ -1,6 +1,7 @@
 import { forwardRef } from 'react'
 
 import { IconNameMapV2, IconV2 } from '@components/icon-v2'
+import type { Expect, SameValues } from '@utils/assert-types'
 import { cn } from '@utils/cn'
 import { cva, type VariantProps } from 'class-variance-authority'
 
@@ -47,6 +48,11 @@ export type StatusBadgeTheme =
   | 'risk'
   | null
   | undefined
+
+// Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
+type _StatusBadgeTheme = Expect<
+  SameValues<NonNullable<StatusBadgeTheme>, NonNullable<VariantProps<typeof statusBadgeVariants>['theme']>>
+>
 
 // Base props without theme-specific requirements
 type BadgeBaseProps = Omit<

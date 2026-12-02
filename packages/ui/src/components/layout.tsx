@@ -1,7 +1,8 @@
 import { ElementType, forwardRef, HTMLAttributes, ReactNode } from 'react'
 
+import type { Expect, SameValues } from '@utils/assert-types'
 import { cn } from '@utils/cn'
-import { cva } from 'class-variance-authority'
+import { cva, type VariantProps } from 'class-variance-authority'
 
 const gridVariants = cva('grid', {
   variants: {
@@ -143,6 +144,12 @@ export type LayoutJustify = 'start' | 'center' | 'end' | 'between'
 
 /** Wrapping for Layout.Flex, Horizontal and Vertical. */
 export type LayoutWrap = 'nowrap' | 'wrap' | 'wrap-reverse'
+
+// Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
+type _LayoutDirection = Expect<SameValues<LayoutDirection, NonNullable<VariantProps<typeof flexVariants>['direction']>>>
+type _LayoutAlign = Expect<SameValues<LayoutAlign, NonNullable<VariantProps<typeof flexVariants>['align']>>>
+type _LayoutJustify = Expect<SameValues<LayoutJustify, NonNullable<VariantProps<typeof flexVariants>['justify']>>>
+type _LayoutWrap = Expect<SameValues<LayoutWrap, NonNullable<VariantProps<typeof flexVariants>['wrap']>>>
 
 interface LayoutProps {
   /** The elements being arranged. */

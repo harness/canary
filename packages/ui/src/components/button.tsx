@@ -2,6 +2,7 @@ import { ButtonHTMLAttributes, forwardRef, Fragment, useCallback, useState } fro
 
 import { Tooltip, TooltipProps } from '@components/tooltip'
 import { Slot } from '@radix-ui/react-slot'
+import type { Expect, SameValues } from '@utils/assert-types'
 import { cn } from '@utils/cn'
 import { filterChildrenByDisplayNames, isPromise } from '@utils/utils'
 import { cva, type VariantProps } from 'class-variance-authority'
@@ -149,6 +150,11 @@ type ButtonTheme =
    * @whenToNotUse Anywhere outside pipelines.
    */
   | 'warning'
+
+// Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
+type _ButtonVariant = Expect<SameValues<ButtonVariant, NonNullable<VariantProps<typeof buttonVariants>['variant']>>>
+type _ButtonSize = Expect<SameValues<ButtonSize, NonNullable<VariantProps<typeof buttonVariants>['size']>>>
+type _ButtonTheme = Expect<SameValues<ButtonTheme, NonNullable<VariantProps<typeof buttonVariants>['theme']>>>
 
 type ButtonTooltipProps = Pick<TooltipProps, 'title' | 'content' | 'side' | 'align' | 'open'>
 

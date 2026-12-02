@@ -11,6 +11,7 @@ import {
 import { Card } from '@components/card'
 import { IconPropsV2, IconV2 } from '@components/icon-v2'
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
+import type { Expect, SameValues } from '@utils/assert-types'
 import { cn } from '@utils/cn'
 import { cva, VariantProps } from 'class-variance-authority'
 
@@ -83,6 +84,11 @@ const AccordionContext = createContext<AccordionContextType>({
   variant: 'default',
   cardSize: 'md'
 })
+
+// Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
+type _AccordionVariant = Expect<
+  SameValues<AccordionVariant, NonNullable<VariantProps<typeof accordionVariants>['variant']>>
+>
 
 type AccordionRootProps = ComponentPropsWithoutRef<typeof AccordionPrimitive.Root> &
   VariantProps<typeof accordionVariants> & {

@@ -2,6 +2,7 @@ import { ComponentProps, ElementType, forwardRef, ReactElement, Ref, useEffect, 
 
 import { useMergeRefs, wrapConditionalObjectElement } from '@/utils'
 import { Slot } from '@radix-ui/react-slot'
+import type { Expect, SameValues } from '@utils/assert-types'
 import { cn } from '@utils/cn'
 import { cva, VariantProps } from 'class-variance-authority'
 
@@ -272,6 +273,13 @@ type TextWrap =
   | 'pretty'
   /** @whenToUse Short multi-line headings, to even out the lines. */
   | 'balance'
+
+// Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
+type _TextColor = Expect<SameValues<TextColor, NonNullable<VariantProps<typeof textVariants>['color']>>>
+type _TextVariantName = Expect<SameValues<TextVariantName, NonNullable<VariantProps<typeof textVariants>['variant']>>>
+type _TextAlign = Expect<SameValues<TextAlign, NonNullable<VariantProps<typeof textVariants>['align']>>>
+type _TextLineClamp = Expect<SameValues<TextLineClamp, NonNullable<VariantProps<typeof textVariants>['lineClamp']>>>
+type _TextWrap = Expect<SameValues<TextWrap, NonNullable<VariantProps<typeof textVariants>['wrap']>>>
 
 type TextProps<E extends TextElement = 'span'> = Omit<ComponentProps<E>, 'color'> &
   Omit<VariantProps<typeof textVariants>, 'variant' | 'align' | 'truncate' | 'color' | 'lineClamp' | 'wrap'> & {

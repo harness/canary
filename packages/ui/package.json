@@ -57,7 +57,10 @@
     "typecheck": "tsc -b",
     "extract": "i18next --config './i18n.config.ts'",
     "update:icons": "node scripts/icons.js",
-    "update:logos": "node scripts/logos.js"
+    "update:logos": "node scripts/logos.js",
+    "catalog:inventory": "node scripts/generate-component-inventory.mjs",
+    "catalog:generate": "node scripts/compile-agent-catalog.mjs --write",
+    "catalog:validate": "node scripts/validate-agent-catalog.mjs"
   },
   "types": "./dist/index.d.ts",
   "style": "./dist/styles.css",

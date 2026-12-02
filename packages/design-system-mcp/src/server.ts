@@ -38,6 +38,7 @@ function renderOverview(doc: ComponentDoc): string {
 
 function renderSections(doc: ComponentDoc, requested: string[]): ToolResult {
   const wantAll = requested.includes('all')
+  if (wantAll && doc.sections.length === 0) return text(renderOverview(doc))
   const picked = wantAll ? doc.sections : doc.sections.filter(section => requested.includes(section.id))
   const missing = wantAll ? [] : requested.filter(id => !doc.sections.some(section => section.id === id))
 

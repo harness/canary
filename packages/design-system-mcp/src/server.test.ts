@@ -177,6 +177,13 @@ describe('get_component', () => {
     expect(textOf(result)).not.toContain('Sections')
   })
 
+  it('returns the overview when "all" is requested for a component with no sections', async () => {
+    const client = await connect()
+    const result = await client.callTool({ name: 'get_component', arguments: { name: 'Spacer', sections: ['all'] } })
+    expect(result.isError).toBeUndefined()
+    expect(textOf(result)).toContain('inspect the installed type declarations')
+  })
+
   it('reports unknown components as an error with close matches', async () => {
     const client = await connect()
     const result = await client.callTool({ name: 'get_component', arguments: { name: 'Dia' } })

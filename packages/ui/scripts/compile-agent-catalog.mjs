@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -21,6 +21,7 @@ const synonymsRelativePath = 'catalog/icon-synonyms.json'
 const iconNameMapRelativePath = 'src/components/icon-v2/icon-name-map.ts'
 const iconV2PortalRelativePath = '../../apps/portal/src/content/docs/components/visual/icon.mdx'
 const installationRelativePath = '../../apps/portal/src/content/docs/getting-started/installation.mdx'
+const skillRelativeRoot = '../../skills/harness-design-system'
 
 const defaultIconImport = 'import { IconV2 } from "@harnessio/ui/components"'
 const noiseExportPattern = /(Enum|Context|Map(?:V\d+)?|Props|Type)$/
@@ -262,6 +263,175 @@ function selectStarterExamples(examples, exportName) {
   return ordered.slice(0, agentCatalogExampleCount)
 }
 
+function stripFrontmatter(markdown) {
+  return markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')
+}
+
+function bulletItems(block) {
+  const items = []
+  for (const line of block.split('\n')) {
+    if (/^\s*(---|#)/.test(line)) break
+    const bullet = line.match(/^\s*[-*]\s+(.*)$/)
+    if (bullet) items.push(bullet[1].trim())
+    else if (items.length && line.trim()) items[items.length - 1] += ` ${line.trim()}`
+  }
+  return items
+}
+
+function headingSections(markdown) {
+  const matches = [...markdown.matchAll(/^(#{2,3})\s+(.+?)\s*$/gm)]
+  return matches.map((match, index) => {
+    const level = match[1].length
+    const next = matches.slice(index + 1).find(candidate => candidate[1].length <= level)
+    return {
+      level,
+      title: match[2],
+      start: match.index,
+      bodyStart: match.index + match[0].length,
+      end: next ? next.index : markdown.length
+    }
+  })
+}
+
+function sectionItems(markdown, titlePattern) {
+  return headingSections(markdown)
+    .filter(section => titlePattern.test(section.title))
+    .flatMap(section => bulletItems(markdown.slice(section.bodyStart, section.end)))
+}
+
+function labelledList(markdown, label) {
+  const start = markdown.indexOf(`**${label}:**`)
+  if (start === -1) return []
+  const rest = markdown.slice(start + label.length + 5)
+  const end = rest.search(/\n\s*\n(?!\s*[-*]\s)|\n#{1,6}\s|\n---/)
+  return bulletItems(end === -1 ? rest : rest.slice(0, end))
+}
+
+const skillDoPattern = /^(✅\s*)?Do$/
+const skillDontPattern = /^(❌\s*)?(Don't|Do not)$/
+const skillGuideDropPattern = /^(Contents|Do's and Don'ts|Do|Do not)$/
+
+function guideBody(pattern) {
+  const body = stripFrontmatter(pattern)
+    .replace(/^#\s+.+\n/, '')
+    .replace(/^>.*\n(>.*\n)*/m, '')
+  const dropped = headingSections(body).filter(
+    section => section.level === 2 && skillGuideDropPattern.test(section.title)
+  )
+  let result = body
+  for (const section of [...dropped].reverse()) {
+    result = result.slice(0, section.start) + result.slice(section.end)
+  }
+  return result
+    .replace(/^---\s*$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+function enumType(values) {
+  return values.map(value => `'${value.name}'`).join(' | ')
+}
+
+function skillProps(propsJson) {
+  return (propsJson.props ?? []).map(prop => ({
+    name: prop.name,
+    type: prop.type === 'enum' && prop.values?.length ? enumType(prop.values) : prop.type,
+    required: prop.required === true,
+    ...(prop.default !== undefined ? { default: String(prop.default) } : {}),
+    ...(prop.description ? { description: prop.description } : {}),
+    ...(prop.values?.some(value => value.whenToUse || value.whenToNotUse)
+      ? {
+          values: prop.values.map(value => ({
+            name: value.name,
+            ...(value.whenToUse ? { whenToUse: value.whenToUse } : {}),
+            ...(value.whenToNotUse ? { whenToNotUse: value.whenToNotUse } : {})
+          }))
+        }
+      : {})
+  }))
+}
+
+function mergeGuideProps(portalProps, guideProps) {
+  const byName = new Map(guideProps.map(prop => [prop.name, prop]))
+  const matched = new Set()
+  const merged = portalProps.map(prop => {
+    const guide = byName.get(prop.name)
+    if (!guide) return prop
+    matched.add(prop.name)
+    return {
+      ...prop,
+      type: prop.type ?? guide.type,
+      required: prop.required || guide.required,
+      ...(prop.default === undefined && guide.default !== undefined ? { default: guide.default } : {}),
+      ...(guide.description ? { description: guide.description } : {}),
+      ...(guide.values ? { values: guide.values } : {})
+    }
+  })
+  return [...merged, ...guideProps.filter(prop => !matched.has(prop.name)).map(prop => ({ ...prop, source: 'guide' }))]
+}
+
+function relatedFrom(texts, exportNames, self) {
+  const names = texts.flatMap(text => [...text.matchAll(/\*\*([A-Z][A-Za-z0-9]*)\*\*/g)].map(match => match[1]))
+  return unique(names.filter(name => name !== self && exportNames.has(name)))
+}
+
+function readSkillGuides(skillRoot, packageRoot, inputs) {
+  const guides = new Map()
+  if (!existsSync(skillRoot)) return guides
+  for (const entry of readdirSync(skillRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+    const folder = join(skillRoot, entry.name)
+    const propsSource = recordInput(inputs, packageRoot, join(folder, 'references/props.json'))
+    const skillSource = recordInput(inputs, packageRoot, join(folder, 'SKILL.md'))
+    if (propsSource === undefined || skillSource === undefined) continue
+    const propsJson = JSON.parse(propsSource)
+    const exportName = propsJson.code?.export
+    if (!exportName) continue
+    const pattern = recordInput(inputs, packageRoot, join(folder, 'references/pattern.md')) ?? ''
+    const frontmatter = parseFrontmatter(skillSource)
+    const useWhen = labelledList(pattern, 'Use when')
+    guides.set(exportName, {
+      guidePath: toPosix(relative(packageRoot, folder)),
+      summary: frontmatter.description,
+      useWhen: useWhen.length ? useWhen : frontmatter['use-when'] ? [frontmatter['use-when']] : [],
+      avoidWhen: labelledList(pattern, 'Do not use when'),
+      do: sectionItems(pattern, skillDoPattern),
+      dont: sectionItems(pattern, skillDontPattern),
+      props: skillProps(propsJson),
+      guide: pattern ? guideBody(pattern) : undefined
+    })
+  }
+  return guides
+}
+
+function readSkillDocs(skillRoot, packageRoot, inputs) {
+  const docs = []
+  const add = (absolutePath, id, kind) => {
+    const source = recordInput(inputs, packageRoot, absolutePath)
+    if (source === undefined) return
+    const frontmatter = parseFrontmatter(source)
+    const body = stripFrontmatter(source).trim()
+    const heading = body.match(/^#\s+(.+)$/m)?.[1]
+    docs.push({
+      id,
+      kind,
+      title: frontmatter.title || heading || id,
+      summary: frontmatter.description || '',
+      body,
+      sourcePath: toPosix(relative(packageRoot, absolutePath))
+    })
+  }
+  add(join(skillRoot, 'rules.md'), 'rules', 'rules')
+  for (const kind of ['foundations', 'patterns']) {
+    const folder = join(skillRoot, kind)
+    if (!existsSync(folder)) continue
+    for (const file of readdirSync(folder).filter(name => name.endsWith('.md')).sort()) {
+      add(join(folder, file), file.replace(/\.md$/, ''), kind === 'foundations' ? 'foundation' : 'pattern')
+    }
+  }
+  return docs
+}
+
 function categoryFromPortal(portalPath) {
   const match = (portalPath || '').match(/components\/([^/]+)\//)
   return match?.[1]
@@ -390,6 +560,8 @@ function withSharedFields(component, aliases, extra, rest) {
     ...(rest.migrations?.length ? { migrations: rest.migrations } : {}),
     sourcePath: component.sourcePath,
     ...(extra.portalPath ? { portalPath: extra.portalPath } : {}),
+    ...(rest.guidePath ? { guidePath: rest.guidePath } : {}),
+    ...(rest.guide ? { guide: rest.guide } : {}),
     ...(rest.contractVersion ? { contractVersion: rest.contractVersion } : {})
   }
 }
@@ -433,6 +605,23 @@ function projectFallback(component, aliases, extra) {
   })
 }
 
+function projectGuided(component, aliases, extra, guide, related) {
+  return withSharedFields(component, aliases, extra, {
+    import: defaultImport(component.exportName),
+    summary: guide.summary || extra.summary || `${component.exportName} in the ${component.family} family.`,
+    confidence: 'guided',
+    useWhen: guide.useWhen,
+    avoidWhen: guide.avoidWhen,
+    related,
+    props: mergeGuideProps(extra.props ?? [], guide.props),
+    do: guide.do,
+    dont: guide.dont,
+    examples: selectStarterExamples(extra.examples ?? [], component.exportName),
+    guidePath: guide.guidePath,
+    guide: guide.guide
+  })
+}
+
 function projectUnreviewed(component, aliases, extra) {
   return withSharedFields(component, aliases, extra, {
     import: defaultImport(component.exportName),
@@ -467,7 +656,7 @@ function envelope(records, sourceInventoryCount, sourceSha256) {
   }
 }
 
-function compileFoundations(installationMdx) {
+function compileFoundations(installationMdx, skillDocs) {
   const frontmatter = installationMdx ? parseFrontmatter(installationMdx) : {}
   return [
     {
@@ -479,11 +668,12 @@ function compileFoundations(installationMdx) {
         'Peer dependency: React 17 or later (`react >= 17`).',
         'Import `@harnessio/ui/styles.css` once in the app entry.'
       ]
-    }
+    },
+    ...skillDocs
   ]
 }
 
-export function compileAgentCatalog({ packageRoot, write = false }) {
+export function compileAgentCatalog({ packageRoot, skillRoot = join(packageRoot, skillRelativeRoot), write = false }) {
   const inputs = new Map()
   const inventoryContents = recordInput(inputs, packageRoot, join(packageRoot, inventoryRelativePath))
   if (inventoryContents === undefined) {
@@ -495,6 +685,9 @@ export function compileAgentCatalog({ packageRoot, write = false }) {
   const synonymMap = JSON.parse(recordInput(inputs, packageRoot, join(packageRoot, synonymsRelativePath)) ?? '{}')
   const iconNameMapSource = recordInput(inputs, packageRoot, join(packageRoot, iconNameMapRelativePath)) ?? ''
   const installationMdx = recordInput(inputs, packageRoot, join(packageRoot, installationRelativePath))
+  const skillGuides = readSkillGuides(skillRoot, packageRoot, inputs)
+  const skillDocs = readSkillDocs(skillRoot, packageRoot, inputs)
+  const exportNames = new Set((inventory.components ?? []).map(component => component.exportName))
 
   const componentRecords = []
   for (const component of inventory.components ?? []) {
@@ -530,6 +723,13 @@ export function compileAgentCatalog({ packageRoot, write = false }) {
       continue
     }
 
+    const guide = skillGuides.get(component.exportName)
+    if (guide) {
+      const related = relatedFrom(guide.avoidWhen, exportNames, component.exportName)
+      componentRecords.push(projectGuided(component, aliases, extra, guide, related))
+      continue
+    }
+
     if (portalMdx !== undefined) {
       componentRecords.push(projectFallback(component, aliases, extra))
       continue
@@ -545,7 +745,7 @@ export function compileAgentCatalog({ packageRoot, write = false }) {
     synonyms: synonymMap[name] ?? []
   }))
 
-  const foundationRecords = compileFoundations(installationMdx)
+  const foundationRecords = compileFoundations(installationMdx, skillDocs)
   const sourceInventoryCount = (inventory.components ?? []).length
   const sourceSha256 = hashInputs(inputs)
   const files = {

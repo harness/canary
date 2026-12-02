@@ -16,7 +16,7 @@ const envelopeSchema = z
   })
   .strict()
 
-const confidenceSchema = z.enum(['stable', 'fallback', 'unreviewed'])
+const confidenceSchema = z.enum(['stable', 'guided', 'fallback', 'unreviewed'])
 
 const componentRecordSchema = z
   .object({
@@ -57,6 +57,9 @@ try {
     const component = componentRecordSchema.parse(record)
     if (component.confidence === 'stable' && !record.contractVersion) {
       throw new Error(`${component.id} is stable without a contractVersion`)
+    }
+    if (component.confidence === 'guided' && !record.guidePath) {
+      throw new Error(`${component.id} is guided without a guidePath`)
     }
     if (component.confidence === 'unreviewed' && (component.do.length > 0 || component.dont.length > 0)) {
       throw new Error(`${component.id} is unreviewed but has invented do/don't`)

@@ -232,13 +232,21 @@ function createFixturePackage() {
 const compiled = compileAgentCatalog({ packageRoot, write: false })
 const catalog = parseCatalog(compiled)
 
-test('projects Button as fallback from its Portal page when no contract exists', () => {
+test('projects Button as guided from its skill guide when no contract exists', () => {
   const button = findRecord(catalog.components.records, 'canary.button')
+  const variant = button.props.find(prop => prop.name === 'variant')
 
-  expect(button.confidence).toBe('fallback')
+  expect(button.confidence).toBe('guided')
+  expect(button.guidePath).toBe('../../skills/harness-design-system/button')
   expect(button.import).toBe('import { Button } from "@harnessio/ui/components"')
-  expect(button.do).toEqual([])
-  expect(button.dont).toEqual([])
+  expect(button.do.length).toBeGreaterThan(0)
+  expect(button.dont.length).toBeGreaterThan(0)
+  expect(button.dont.every(item => !item.includes('---'))).toBe(true)
+  expect(button.related).toContain('Link')
+  expect(variant.values.find(value => value.name === 'primary').whenToUse).toBeTruthy()
+  expect(button.guide).toContain('## Decision Framework')
+  expect(button.guide).not.toContain('## Contents')
+  expect(button.guide).not.toContain("## Do's and Don'ts")
   expect(button).not.toHaveProperty('contractVersion')
 })
 
@@ -266,17 +274,18 @@ test('projects Dialog as fallback from Portal ComponentExample members', () => {
   expect(dialog.aliases).toContain('modal')
 })
 
-test('projects Drawer as fallback with Portal props and no contract', () => {
+test('projects Drawer as guided, keeping Portal member props and labelling guide-only props', () => {
   const drawer = findRecord(catalog.components.records, 'canary.drawer')
   const exampleCode = drawer.examples.map(example => example.code).join('\n')
 
-  expect(drawer.confidence).toBe('fallback')
-  expect(drawer.props.length).toBeGreaterThan(0)
+  expect(drawer.confidence).toBe('guided')
+  expect(drawer.props).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'size', member: 'Content' })]))
+  expect(drawer.props.filter(prop => prop.source === 'guide').every(prop => !prop.member)).toBe(true)
   expect(drawer.sourcePath).toBeTruthy()
   expect(exampleCode).toContain('Drawer.Root')
   expect(drawer.members).toEqual(expect.arrayContaining(['Root', 'Trigger']))
-  expect(drawer.do).toEqual([])
-  expect(drawer.dont).toEqual([])
+  expect(drawer.useWhen.length).toBe(1)
+  expect(drawer.do.length).toBeGreaterThan(0)
 })
 
 test('keeps at most three starter examples and drops demo-only hooks', () => {
@@ -315,12 +324,105 @@ test('maps IconV2 to the visual icon Portal page and lists trash with delete syn
   expect(trash.synonyms).toEqual(expect.arrayContaining(['delete', 'remove']))
 })
 
-test('emits a thin installation foundation without generatedAt', () => {
-  expect(catalog.foundations.records[0].id).toBe('installation')
-  expect(catalog.foundations.records[0].rules.some(rule => rule.includes('@harnessio/ui/styles.css'))).toBe(true)
+test('emits installation plus skill rules, foundations and patterns without generatedAt', () => {
+  const records = catalog.foundations.records
+  expect(records[0].id).toBe('installation')
+  expect(records[0].rules.some(rule => rule.includes('@harnessio/ui/styles.css'))).toBe(true)
+  expect(records.map(record => record.id)).toEqual(
+    expect.arrayContaining(['rules', 'color-system', 'spacing', 'app-setup', 'page-layout', 'edit-drawer-pattern'])
+  )
+  expect(records.find(record => record.id === 'spacing')).toMatchObject({ kind: 'foundation', title: 'Spacing Rules' })
+  expect(records.find(record => record.id === 'page-layout')).toMatchObject({
+    kind: 'pattern',
+    title: 'Settings list page'
+  })
+  expect(records.find(record => record.id === 'spacing').body).not.toMatch(/^---/)
   expect(catalog.components).not.toHaveProperty('generatedAt')
   expect(catalog.icons).not.toHaveProperty('generatedAt')
   expect(catalog.foundations).not.toHaveProperty('generatedAt')
+})
+
+test('merges a fixture skill guide by props.json export name', () => {
+  const root = createFixturePackage()
+  const skillRoot = join(root, 'skills')
+  writeFixture(
+    skillRoot,
+    'drawer/SKILL.md',
+    [
+      '---',
+      'name: drawer',
+      'description: Side panel for one entity',
+      'metadata:',
+      "  use-when: 'Edit one entity without leaving the list.'",
+      '---',
+      ''
+    ].join('\n')
+  )
+  writeFixture(skillRoot, 'drawer/references/props.json', {
+    code: { export: 'Drawer' },
+    props: [
+      { name: 'size', type: 'enum', default: 'sm', values: [{ name: 'sm', whenToUse: 'Forms.' }, { name: 'md' }] },
+      { name: 'scrollable', type: 'boolean', description: 'Scrolls the body.' }
+    ]
+  })
+  writeFixture(
+    skillRoot,
+    'drawer/references/pattern.md',
+    [
+      '# Drawer',
+      '',
+      '## Contents',
+      '',
+      '- [Overview](#overview)',
+      '',
+      '## Overview',
+      '',
+      '**Do not use when:**',
+      '',
+      '- One decision needs confirming → **Dialog**',
+      '',
+      '## Do',
+      '',
+      '- **Set width with `size`.**',
+      '  Pick the smallest.',
+      '',
+      '## Do not',
+      '',
+      '- Do not add a second close button.',
+      '',
+      '---',
+      '',
+      '## Known gaps',
+      '',
+      'None yet.',
+      ''
+    ].join('\n')
+  )
+  writeFixture(
+    skillRoot,
+    'foundations/spacing.md',
+    '---\ntitle: Spacing Rules\ndescription: The scale\n---\n\nUse gap.\n'
+  )
+
+  const fixture = parseCatalog(compileAgentCatalog({ packageRoot: root, skillRoot, write: false }))
+  const drawer = findRecord(fixture.components.records, 'canary.drawer')
+
+  expect(drawer.confidence).toBe('guided')
+  expect(drawer.summary).toBe('Side panel for one entity')
+  expect(drawer.useWhen).toEqual(['Edit one entity without leaving the list.'])
+  expect(drawer.avoidWhen).toEqual(['One decision needs confirming → **Dialog**'])
+  expect(drawer.related).toEqual(['Dialog'])
+  expect(drawer.do).toEqual(['**Set width with `size`.** Pick the smallest.'])
+  expect(drawer.dont).toEqual(['Do not add a second close button.'])
+  expect(drawer.props.find(prop => prop.name === 'scrollable')).toMatchObject({ type: 'boolean', source: 'guide' })
+  expect(drawer.props.find(prop => prop.name === 'size')).toMatchObject({ type: "'sm' | 'md'", default: 'sm' })
+  expect(drawer.guide).toContain('## Known gaps')
+  expect(drawer.guide).not.toContain('## Contents')
+  expect(drawer.guide).not.toContain('## Do')
+  expect(fixture.foundations.records.find(record => record.id === 'spacing')).toMatchObject({
+    kind: 'foundation',
+    body: 'Use gap.'
+  })
 })
 
 test('two compiles of the same tree are byte-identical', () => {

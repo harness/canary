@@ -3,8 +3,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import ts from 'typescript'
+
 export const agentCatalogFormatVersion = 1
 export const agentCatalogExampleLineCap = 40
+export const agentCatalogExampleCount = 3
 
 const agentCatalogRelativePaths = {
   components: 'catalog/generated/agent/components.json',
@@ -22,6 +25,17 @@ const installationRelativePath = '../../apps/portal/src/content/docs/getting-sta
 const defaultIconImport = 'import { IconV2 } from "@harnessio/ui/components"'
 const noiseExportPattern = /(Enum|Context|Map(?:V\d+)?|Props|Type)$/
 const stableLifecycles = new Set(['stable', 'piloting'])
+const reactHooks = new Set([
+  'useState',
+  'useEffect',
+  'useLayoutEffect',
+  'useRef',
+  'useMemo',
+  'useCallback',
+  'useReducer',
+  'useContext',
+  'useId'
+])
 
 function json(value) {
   return `${JSON.stringify(value, null, 2)}\n`
@@ -138,6 +152,114 @@ function extractFencedBlocks(mdx) {
 
 function extractPortalExamples(mdx) {
   return [...extractComponentExamples(mdx), ...extractFencedBlocks(mdx)]
+}
+
+function findClosing(text, openIndex) {
+  const open = text[openIndex]
+  const close = open === '[' ? ']' : open === '{' ? '}' : ')'
+  let depth = 0
+  let quote
+  for (let index = openIndex; index < text.length; index += 1) {
+    const char = text[index]
+    if (quote) {
+      if (char === '\\') index += 1
+      else if (char === quote) quote = undefined
+      continue
+    }
+    if (char === '"' || char === "'" || char === '`') quote = char
+    else if (char === open) depth += 1
+    else if (char === close) {
+      depth -= 1
+      if (depth === 0) return index
+    }
+  }
+  return -1
+}
+
+function literalValue(node) {
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text
+  if (ts.isNumericLiteral(node)) return Number(node.text)
+  if (node.kind === ts.SyntaxKind.TrueKeyword) return true
+  if (node.kind === ts.SyntaxKind.FalseKeyword) return false
+  return undefined
+}
+
+function parseLiteralObjects(arraySource) {
+  const file = ts.createSourceFile('props.ts', `const props = ${arraySource}`, ts.ScriptTarget.Latest)
+  const declaration = file.statements[0]?.declarationList?.declarations?.[0]
+  const array = declaration?.initializer
+  if (!array || !ts.isArrayLiteralExpression(array)) return []
+
+  return array.elements.filter(ts.isObjectLiteralExpression).map(object => {
+    const fields = {}
+    for (const property of object.properties) {
+      if (!ts.isPropertyAssignment(property)) continue
+      const key = ts.isIdentifier(property.name) || ts.isStringLiteral(property.name) ? property.name.text : undefined
+      const value = literalValue(property.initializer)
+      if (key && value !== undefined) fields[key] = value
+    }
+    return fields
+  })
+}
+
+function headingBefore(mdx, index) {
+  const headings = [...mdx.slice(0, index).matchAll(/^#{2,4}\s+(.+?)\s*$/gm)]
+  return headings.at(-1)?.[1].replace(/`/g, '').trim()
+}
+
+function memberForHeading(heading, exportName, members) {
+  if (!heading) return undefined
+  const name = heading.startsWith(`${exportName}.`) ? heading.slice(exportName.length + 1) : heading
+  return members.includes(name) ? name : undefined
+}
+
+function extractPortalProps(mdx, exportName, members) {
+  const props = []
+  const pattern = /<DocsPage\.PropsTable\b/g
+  let match
+  while ((match = pattern.exec(mdx))) {
+    const propsAttribute = mdx.indexOf('props={', match.index)
+    const arrayStart = propsAttribute === -1 ? -1 : mdx.indexOf('[', propsAttribute)
+    const tagEnd = mdx.indexOf('/>', match.index)
+    if (arrayStart === -1 || (tagEnd !== -1 && arrayStart > tagEnd)) continue
+    const arrayEnd = findClosing(mdx, arrayStart)
+    if (arrayEnd === -1) continue
+
+    const member = memberForHeading(headingBefore(mdx, match.index), exportName, members)
+    for (const fields of parseLiteralObjects(mdx.slice(arrayStart, arrayEnd + 1))) {
+      if (typeof fields.name !== 'string') continue
+      props.push({
+        name: fields.name,
+        ...(member ? { member } : {}),
+        ...(typeof fields.value === 'string' ? { type: fields.value } : {}),
+        required: fields.required === true,
+        ...(fields.defaultValue !== undefined ? { default: String(fields.defaultValue) } : {}),
+        ...(typeof fields.description === 'string' ? { description: fields.description.trim() } : {})
+      })
+    }
+    pattern.lastIndex = arrayEnd
+  }
+  return props
+}
+
+function usesDemoOnlyHooks(code) {
+  return [...code.matchAll(/\b(use[A-Z][A-Za-z0-9]*)\s*\(/g)].some(([, hook]) => !reactHooks.has(hook))
+}
+
+function selectStarterExamples(examples, exportName) {
+  const seen = new Set()
+  const candidates = examples.filter(example => {
+    const code = example.code ?? ''
+    if (!code || seen.has(code) || usesDemoOnlyHooks(code)) return false
+    seen.add(code)
+    return true
+  })
+  const lineCount = example => example.code.split('\n').length
+  const starter = candidates
+    .filter(example => example.code.includes(`<${exportName}`))
+    .reduce((shortest, example) => (!shortest || lineCount(example) < lineCount(shortest) ? example : shortest), undefined)
+  const ordered = starter ? [starter, ...candidates.filter(example => example !== starter)] : candidates
+  return ordered.slice(0, agentCatalogExampleCount)
 }
 
 function categoryFromPortal(portalPath) {
@@ -306,7 +428,8 @@ function projectFallback(component, aliases, extra) {
     import: defaultImport(component.exportName),
     summary: extra.summary || `${component.exportName} in the ${component.family} family.`,
     confidence: 'fallback',
-    examples: extra.examples ?? []
+    props: extra.props ?? [],
+    examples: selectStarterExamples(extra.examples ?? [], component.exportName)
   })
 }
 
@@ -395,6 +518,7 @@ export function compileAgentCatalog({ packageRoot, write = false }) {
     const extra = {
       category: categoryFromPortal(portalPath),
       members,
+      props: portalMdx ? extractPortalProps(portalMdx, component.exportName, members) : [],
       portalPath,
       examples,
       summary: portalMdx ? parseFrontmatter(portalMdx).description : undefined

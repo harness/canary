@@ -254,25 +254,37 @@ test('projects Dialog as fallback from Portal ComponentExample members', () => {
 
   expect(dialog.confidence).toBe('fallback')
   expect(dialog.import).toBe('import { Dialog } from "@harnessio/ui/components"')
-  expect(dialog.props).toEqual([])
+  expect(dialog.props).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: 'open', member: 'Root', type: 'boolean', required: false })
+    ])
+  )
   expect(dialog.sourcePath).toBeTruthy()
   expect(exampleCode).toContain('Dialog.Root')
-  expect(dialog.examples[0].id).toMatch(/^portal-example-/)
+  expect(dialog.examples[0].id).toMatch(/^portal-(example|fence)-/)
   expect(dialog.members).toEqual(expect.arrayContaining(['Root', 'Trigger', 'Content', 'Header', 'Title']))
   expect(dialog.aliases).toContain('modal')
 })
 
-test('projects Drawer as fallback when the named contract file is missing', () => {
+test('projects Drawer as fallback with Portal props and no contract', () => {
   const drawer = findRecord(catalog.components.records, 'canary.drawer')
   const exampleCode = drawer.examples.map(example => example.code).join('\n')
 
   expect(drawer.confidence).toBe('fallback')
-  expect(drawer.props).toEqual([])
+  expect(drawer.props.length).toBeGreaterThan(0)
   expect(drawer.sourcePath).toBeTruthy()
   expect(exampleCode).toContain('Drawer.Root')
   expect(drawer.members).toEqual(expect.arrayContaining(['Root', 'Trigger']))
   expect(drawer.do).toEqual([])
   expect(drawer.dont).toEqual([])
+})
+
+test('keeps at most three starter examples and drops demo-only hooks', () => {
+  const fallback = catalog.components.records.filter(record => record.confidence === 'fallback')
+  const allCode = fallback.flatMap(record => record.examples.map(example => example.code))
+
+  expect(fallback.every(record => record.examples.length <= 3)).toBe(true)
+  expect(allCode.some(code => code.includes('useCustomDialogTrigger('))).toBe(false)
 })
 
 test('excludes type, enum, map, and context noise from the searchable set', () => {
@@ -347,6 +359,63 @@ test('missing contract files and ComponentExample extraction work on a fixture p
   expect(mystery.confidence).toBe('unreviewed')
   expect(mystery.props).toEqual([])
   expect(ids).not.toContain('canary.diff-mode-enum')
+})
+
+test('harvests static PropsTable literals and orders the shortest starter first', () => {
+  const fixtureRoot = createFixturePackage()
+  writeFixture(
+    fixtureRoot,
+    'portal/dialog.mdx',
+    [
+      '---',
+      'title: Dialog',
+      'description: Fixture dialog',
+      '---',
+      '',
+      '<DocsPage.ComponentExample code={`const trigger = useCustomTrigger()',
+      '<Dialog.Root>',
+      '  <Dialog.Content />',
+      '</Dialog.Root>`} />',
+      '',
+      '<DocsPage.ComponentExample code={`<div>',
+      '  <Dialog.Root>',
+      '    <Dialog.Trigger />',
+      '  </Dialog.Root>',
+      '</div>`} />',
+      '',
+      '<DocsPage.ComponentExample code={`<Dialog.Root />`} />',
+      '',
+      '### Root',
+      '',
+      '<DocsPage.PropsTable',
+      '  props={[',
+      '    { name: "open", description: "Open state, e.g. [a] or {b}", required: false, value: "boolean", defaultValue: "false" },',
+      '    { name: "onOpenChange", required: true, value: "(open: boolean) => void" }',
+      '  ]}',
+      '/>',
+      '',
+      '<DocsPage.PropsTable props={dynamicProps} />',
+      ''
+    ].join('\n')
+  )
+  const parsed = parseCatalog(compileAgentCatalog({ packageRoot: fixtureRoot, write: false }))
+  const dialog = findRecord(parsed.components.records, 'canary.dialog')
+
+  expect(dialog.props).toEqual([
+    {
+      name: 'open',
+      member: 'Root',
+      type: 'boolean',
+      required: false,
+      default: 'false',
+      description: 'Open state, e.g. [a] or {b}'
+    },
+    { name: 'onOpenChange', member: 'Root', type: '(open: boolean) => void', required: true }
+  ])
+  expect(dialog.examples.map(example => example.code)).toEqual([
+    '<Dialog.Root />',
+    ['<div>', '  <Dialog.Root>', '    <Dialog.Trigger />', '  </Dialog.Root>', '</div>'].join('\n')
+  ])
 })
 
 test('editing Portal copy changes sourceSha256 after regenerate', () => {

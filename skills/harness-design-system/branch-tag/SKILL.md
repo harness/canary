@@ -12,7 +12,7 @@ Import: `import { BranchTag } from '@harnessio/ui/components'`
 
 Read in this order:
 
-1. Run `node <this skill folder>/scripts/describe-component.mjs BranchTag` from the project root ([script](../scripts/describe-component.mjs)): the contract, read from the installed `@harnessio/ui` types. If a prop or value is not printed, it does not exist.
+1. Run `node <this skill folder>/scripts/describe-component.mjs BranchTag` from the project root ([script](../scripts/describe-component.mjs)): the contract, read from the installed `@harnessio/ui` types. If a prop or value is not printed, it does not exist. Inherited HTML and Radix attributes (onClick, title, id, aria-*) are omitted; pass `--all` to list them.
 2. [references/pattern.md](./references/pattern.md): when to use it, composition, judgment calls.
 
 Before writing code, read [rules.md](../rules.md). If you cannot, these still apply:

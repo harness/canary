@@ -25,6 +25,7 @@
     "prepublishOnly": "pnpm build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "eval": "tsx evals/run.ts",
     "pretty": "prettier --check ./src ./scripts"
   },
   "dependencies": {

@@ -6,23 +6,30 @@ import { Drawer as DrawerPrimitive } from 'vaul'
 
 import { Button } from '../button'
 import { ContainerHeader } from '../container-header'
-import { IconV2, type IconV2NamesType } from '../icon-v2'
+import { IconV2, type IconPropsV2, type IconV2Color, type IconV2NamesType } from '../icon-v2'
 import { LogoV2, type LogoV2NamesType } from '../logo-v2'
 import { type HeaderV2TabItem } from '../page/page-header-v2'
 import { Skeleton } from '../skeletons'
 import { Tabs } from '../tabs'
 import { DrawerTagline } from './Drawer.Tagline'
 
+export type DrawerHeaderV2Icon =
+  | IconV2NamesType
+  | { logo: LogoV2NamesType }
+  | { name: IconV2NamesType; color?: IconV2Color; size?: IconPropsV2['size'] }
+
 export interface DrawerHeaderV2Props {
   title: string
   /** Tagline / breadcrumb rendered above the title. */
   tagline?: ReactNode
   description?: string
-  icon?: IconV2NamesType | { logo: LogoV2NamesType }
+  icon?: DrawerHeaderV2Icon
   actions?: ReactNode
   tabs?: HeaderV2TabItem[]
   hideClose?: boolean
   isLoading?: boolean
+  /** Vertical alignment of the icon, title block and close button. */
+  align?: 'start' | 'center'
   children?: ReactNode
   className?: string
 }
@@ -48,17 +55,30 @@ const TabsSection: FC<{ items: HeaderV2TabItem[] }> = ({ items }) => {
 
 export const DrawerHeaderV2 = forwardRef<HTMLDivElement, DrawerHeaderV2Props>(
   (
-    { title, tagline, description, icon, actions, tabs, hideClose = false, isLoading = false, children, className },
+    {
+      title,
+      tagline,
+      description,
+      icon,
+      actions,
+      tabs,
+      hideClose = false,
+      isLoading = false,
+      align = 'start',
+      children,
+      className
+    },
     ref
   ) => {
     const { t } = useTranslation()
 
-    const IconOrLogoComp =
-      (!!icon && typeof icon === 'object' && (
-        <LogoV2 className="cn-drawer-header-v2-icon" name={icon.logo} size="md" />
-      )) ||
-      (!!icon && typeof icon === 'string' && <IconV2 className="cn-drawer-header-v2-icon" name={icon} size="xl" />) ||
-      null
+    const IconOrLogoComp = !icon ? null : typeof icon === 'string' ? (
+      <IconV2 className="cn-drawer-header-v2-icon" name={icon} size="xl" />
+    ) : 'logo' in icon ? (
+      <LogoV2 className="cn-drawer-header-v2-icon" name={icon.logo} size="md" />
+    ) : (
+      <IconV2 className="cn-drawer-header-v2-icon" name={icon.name} color={icon.color} size={icon.size ?? 'xl'} />
+    )
 
     return (
       <div ref={ref} className={cn('cn-drawer-header-v2', tabs?.length && 'border-b-0', className)}>
@@ -67,7 +87,9 @@ export const DrawerHeaderV2 = forwardRef<HTMLDivElement, DrawerHeaderV2Props>(
             {t('component:dialog.noDescription', 'No description available')}
           </DrawerPrimitive.Description>
         )}
-        <div className="cn-drawer-header-v2-title-row">
+        <div
+          className={cn('cn-drawer-header-v2-title-row', align === 'center' && 'cn-drawer-header-v2-title-row-center')}
+        >
           {IconOrLogoComp}
           <ContainerHeader
             title={title}

@@ -463,7 +463,11 @@ export default {
 
       '&-title-row': {
         '@apply flex items-start': '',
-        gap: 'var(--cn-spacing-2)'
+        gap: 'var(--cn-spacing-2)',
+
+        '&-center': {
+          '@apply items-center': ''
+        }
       },
 
       '&-icon': {

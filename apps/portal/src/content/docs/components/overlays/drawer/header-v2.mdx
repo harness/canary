@@ -54,6 +54,66 @@ import PageTabsToc from "@/components/page-tabs-toc.astro";
 `}
 />
 
+## Icon with color and size
+
+Pass `icon` as an object with `name`, plus optional `color` and `size`, to tint the icon or change its size. `size` defaults to `xl` and `color` defaults to `inherit`, matching the string form. Set `align="center"` to vertically center the icon, title and close button.
+
+<DocsPage.ComponentExample
+  client:only
+  code={`
+    <Layout.Horizontal gap="sm">
+      <Drawer.Root>
+        <Drawer.Trigger>
+          <Button variant="outline">Added</Button>
+        </Drawer.Trigger>
+        <Drawer.Content size="md">
+          <Drawer.HeaderV2
+            title="Added resource"
+            icon={{ name: 'plus-circle', color: 'success', size: 'md' }}
+            align="center"
+          />
+          <Drawer.Body>
+            <p>Success-colored icon at md size.</p>
+          </Drawer.Body>
+        </Drawer.Content>
+      </Drawer.Root>
+
+      <Drawer.Root>
+        <Drawer.Trigger>
+          <Button variant="outline">Changed</Button>
+        </Drawer.Trigger>
+        <Drawer.Content size="md">
+          <Drawer.HeaderV2
+            title="Changed resource"
+            icon={{ name: 'edit-pencil', color: 'warning', size: 'md' }}
+            align="center"
+          />
+          <Drawer.Body>
+            <p>Warning-colored icon at md size.</p>
+          </Drawer.Body>
+        </Drawer.Content>
+      </Drawer.Root>
+
+      <Drawer.Root>
+        <Drawer.Trigger>
+          <Button variant="outline">Deleted</Button>
+        </Drawer.Trigger>
+        <Drawer.Content size="md">
+          <Drawer.HeaderV2
+            title="Deleted resource"
+            icon={{ name: 'minus-circle', color: 'danger', size: 'lg' }}
+            align="center"
+          />
+          <Drawer.Body>
+            <p>Danger-colored icon at lg size.</p>
+          </Drawer.Body>
+        </Drawer.Content>
+      </Drawer.Root>
+    </Layout.Horizontal>
+
+`}
+/>
+
 ## With logo, actions, and metadata
 
 <DocsPage.ComponentExample
@@ -201,9 +261,10 @@ When `isLoading` is true, actions are hidden and the children (metadata) slot re
     {
       name: "icon",
       description:
-        "Icon name (string) or logo object ({ logo: LogoV2NamesType }).",
+        "Icon name (string), logo object ({ logo }), or icon object ({ name, color?, size? }). The string form renders at xl with inherited color; the object form defaults to the same.",
       required: false,
-      value: "IconV2NamesType | { logo: LogoV2NamesType }",
+      value:
+        "IconV2NamesType | { logo: LogoV2NamesType } | { name: IconV2NamesType; color?: IconV2Color; size?: IconPropsV2['size'] }",
       defaultValue: "undefined",
     },
     {
@@ -236,6 +297,14 @@ When `isLoading` is true, actions are hidden and the children (metadata) slot re
       required: false,
       value: "boolean",
       defaultValue: "false",
+    },
+    {
+      name: "align",
+      description:
+        "Vertical alignment of the icon, title block and close button in the title row.",
+      required: false,
+      value: "'start' | 'center'",
+      defaultValue: "'start'",
     },
     {
       name: "children",

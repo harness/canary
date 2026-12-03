@@ -182,6 +182,37 @@ describe('DrawerHeaderV2', () => {
     expect(container.querySelector('.cn-drawer-header-v2-icon')).toBeInTheDocument()
   })
 
+  test('string icon keeps the default xl size', () => {
+    const { container } = render(<HeaderV2 title="Build" icon="pipeline" />)
+    expect(container.querySelector('.cn-drawer-header-v2-icon')).toHaveClass('cn-icon-xl')
+  })
+
+  test('applies color and size when icon is an object with name key', () => {
+    const { container } = render(<HeaderV2 title="Build" icon={{ name: 'pipeline', color: 'warning', size: 'md' }} />)
+    const iconEl = container.querySelector('.cn-drawer-header-v2-icon')
+    expect(iconEl).toHaveClass('text-cn-icon-warning')
+    expect(iconEl).toHaveClass('cn-icon-md')
+  })
+
+  test('title row stays top-aligned by default', () => {
+    const { container } = render(<HeaderV2 title="Build" icon="pipeline" />)
+    expect(container.querySelector('.cn-drawer-header-v2-title-row')).not.toHaveClass(
+      'cn-drawer-header-v2-title-row-center'
+    )
+  })
+
+  test('centers the title row when align is center', () => {
+    const { container } = render(<HeaderV2 title="Build" icon="pipeline" align="center" />)
+    expect(container.querySelector('.cn-drawer-header-v2-title-row')).toHaveClass(
+      'cn-drawer-header-v2-title-row-center'
+    )
+  })
+
+  test('falls back to xl size when icon object omits size', () => {
+    const { container } = render(<HeaderV2 title="Build" icon={{ name: 'pipeline' }} />)
+    expect(container.querySelector('.cn-drawer-header-v2-icon')).toHaveClass('cn-icon-xl')
+  })
+
   test('renders close button by default', () => {
     render(<HeaderV2 title="Build" />)
     // DrawerPrimitive.Close with asChild renders children directly

@@ -114,6 +114,63 @@ Pass `icon` as an object with `name`, plus optional `color` and `size`, to tint 
 `}
 />
 
+## Icon with color and size, with tabs
+
+The icon object and `align="center"` combine with metadata and `tabs` the same way as the string form.
+
+<DocsPage.ComponentExample
+  client:only
+  code={`() => {
+    const [tab, setTab] = React.useState('attributes');
+
+    return (
+      <Drawer.Root>
+        <Drawer.Trigger>
+          <Button variant="outline">Changed resource with tabs</Button>
+        </Drawer.Trigger>
+
+        <Drawer.Content size="lg">
+          <Tabs.Root value={tab} onValueChange={setTab}>
+            <Drawer.HeaderV2
+              title="Changed resource"
+              icon={{ name: 'edit-pencil', color: 'warning', size: 'md' }}
+              align="center"
+              tabs={[
+                { label: 'Attributes', value: 'attributes' },
+                { label: 'Dependencies', value: 'dependencies', counter: 4 },
+              ]}
+            >
+              <Layout.Horizontal gap="md">
+                <Layout.Vertical gap="2xs">
+                  <Text variant="caption-normal" color="foreground-3">Name</Text>
+                  <Text variant="body-normal">Bucket1Policy65042C0B</Text>
+                </Layout.Vertical>
+                <Layout.Vertical gap="2xs">
+                  <Text variant="caption-normal" color="foreground-3">Provider</Text>
+                  <Text variant="body-normal">aws</Text>
+                </Layout.Vertical>
+                <Layout.Vertical gap="2xs">
+                  <Text variant="caption-normal" color="foreground-3">Type</Text>
+                  <Text variant="body-normal">AWS::S3::BucketPolicy</Text>
+                </Layout.Vertical>
+              </Layout.Horizontal>
+            </Drawer.HeaderV2>
+            <Drawer.Body>
+              <Tabs.Content value="attributes">
+                <p>Attributes tab content</p>
+              </Tabs.Content>
+              <Tabs.Content value="dependencies">
+                <p>Dependencies tab content (4 items)</p>
+              </Tabs.Content>
+            </Drawer.Body>
+          </Tabs.Root>
+        </Drawer.Content>
+      </Drawer.Root>
+    );
+
+}`}
+/>
+
 ## With logo, actions, and metadata
 
 <DocsPage.ComponentExample

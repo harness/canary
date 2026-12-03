@@ -123,6 +123,7 @@ import Nmap from './symbols/nmap.svg'
 import NodeJs from './symbols/node-js.svg'
 import Npm from './symbols/npm.svg'
 import Nuget from './symbols/nuget.svg'
+import Nx from './symbols/nx.svg'
 import Oci from './symbols/oci.svg'
 import OpenShift from './symbols/open-shift.svg'
 import OpenTofu from './symbols/open-tofu.svg'
@@ -309,6 +310,7 @@ export const SymbolNameMap = {
   'node-js': NodeJs,
   npm: Npm,
   nuget: Nuget,
+  nx: Nx,
   oci: Oci,
   'open-shift': OpenShift,
   'open-tofu': OpenTofu,

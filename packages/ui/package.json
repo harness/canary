@@ -46,6 +46,7 @@
     "build:analyse": "NODE_OPTIONS=--max-old-space-size=8192 vite build --config ./vite-analyse.config.ts",
     "build:watch": "NODE_OPTIONS=--max-old-space-size=8192 vite build --watch --emptyOutDir=false",
     "lint": "eslint ./src --quiet",
+    "lint:any": "eslint ./src --no-eslintrc --no-inline-config --parser @typescript-eslint/parser --plugin @typescript-eslint --rule '@typescript-eslint/no-explicit-any: warn' --ext .ts,.tsx",
     "pretty": "prettier --check ./src",
     "pretty:fix": "prettier --write ./src",
     "shadcn:update": "npx shadcn-ui@latest add -a -o -y",

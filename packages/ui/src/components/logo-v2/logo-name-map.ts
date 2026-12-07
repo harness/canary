@@ -123,6 +123,7 @@ import Nmap from './logos/nmap.svg'
 import NodeJs from './logos/node-js.svg'
 import Npm from './logos/npm.svg'
 import Nuget from './logos/nuget.svg'
+import Nx from './logos/nx.svg'
 import Oci from './logos/oci.svg'
 import OpenShift from './logos/open-shift.svg'
 import OpenTofu from './logos/open-tofu.svg'
@@ -309,6 +310,7 @@ export const LogoNameMapV2 = {
   'node-js': NodeJs,
   npm: Npm,
   nuget: Nuget,
+  nx: Nx,
   oci: Oci,
   'open-shift': OpenShift,
   'open-tofu': OpenTofu,

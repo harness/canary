@@ -15,46 +15,8 @@ than gospel.
 | `figma_get_status` shows a different file | The bridge attaches per-file, and `HDS \| Components 3.0` is usually the one open. `figma_navigate` to `https://www.figma.com/design/NYeN8I4D3anR9it8ds0lyr/` with `lock: true`. |
 | `page not found` | Compare against the returned page list. The icon page is `icons-to-dev`, the logo page is `brands-to-dev` — not the emoji-prefixed designer pages. |
 | `component not found` | The name must be dot-prefixed and the node type must be `COMPONENT`. A frame or group will not be found. |
-| Parity check fails | Do not ship from the bridge. Switch to Route B. The script prints ranked causes — most often `exportAsync` settings not matching the REST API defaults. |
+| Parity check fails | Do not ship from the bridge. Use Route M instead. The script prints ranked causes — most often `exportAsync` settings not matching the REST API defaults. |
 | Export returns a huge byte count | You selected a section or page rather than the 16×16/22×22 component. A single icon is a few hundred bytes. |
-
-### Route B — PAT script
-
-| Symptom | Cause and fix |
-|---|---|
-| `Please set your FIGMA_TOKEN` | `.env` missing, misnamed, or in the wrong folder. It must be `packages/ui/.env`, and you must run from `packages/ui`. A fresh worktree needs its own copy — `.env` is gitignored. |
-| `Page "X" not found` | Copy the exact name from the printed list. `Page "undefined"` means the page variable is missing from `.env` entirely. |
-| `414 Request-URI Too Large` | `FIGMA_PAGE_NAME` points at `💠 all icons` (~2500 nodes). Must be `icons-to-dev`. |
-| Junk files named like `sizexs.svg` | `FIGMA_LOGO_PAGE_NAME` points at `⭐ brand logos`. Must be `brands-to-dev`. Restore, fix `.env`, re-run. |
-| `unable to get local issuer certificate`, `self-signed certificate in certificate chain`, `getaddrinfo ENOTFOUND api.figma.com` | Corporate VPN interfering with TLS to the Figma API. Reconnect the VPN and retry before changing anything else. |
-| `403` from the Figma API | The token expired. Generate a new one (`File content: Read` scope only). |
-| `Cannot find package 'dotenv'` | `pnpm install` was never run in this worktree. |
-| Empty diff | The component is not on main's export page (Figma branch not merged yet), it is not on the export page, it is not a `COMPONENT`, or it is nested more than two levels deep. |
-| Many missing map entries | Downloads failed. Look for `❌ Failed to download` in the output. Fix the cause, restore from `main`, re-run. |
-
-**The export scripts catch their own errors and still exit 0.** Read the output for `💥` and `❌`
-lines; never treat the exit code as success.
-
-### Diff noise on Route B — expected, not a bug
-
-The scripts regenerate everything from the whole export page every run, so your diff can contain
-other people's work. Two observed modes:
-
-1. **An unrelated asset appears** — someone else's component, mid-publishing on the same page, shows
-   up as a stray `.svg` plus a map entry.
-2. **An existing asset silently disappears from the map** — someone deleted its component from the
-   export page since `main`'s map was last generated, so the regenerated map omits it. This should
-   never happen deliberately (both pages are permanent catalogues) but it has happened: 103 icon
-   SVGs sit on disk with no map entry and no component on the page. Guard B catches it.
-
-Fix: restore the map from `origin/main`, delete stray SVGs that are not yours, then re-add your own
-entry with `add-asset.mjs`.
-
-```bash
-git diff packages/ui/src/components/icon-v2/icon-name-map.ts
-git show origin/main:packages/ui/src/components/icon-v2/icon-name-map.ts | grep <other-asset>
-git checkout origin/main -- packages/ui/src/components/icon-v2/icon-name-map.ts
-```
 
 ---
 

@@ -5,8 +5,7 @@
  * from any directory. lib.mjs re-exports these, so there is exactly one
  * definition of each rule.
  *
- * These mirror packages/ui/scripts/{icons,logos}.js. See lib.mjs for why that
- * duplication exists and how parity-check.mjs contains the risk.
+ * See lib.mjs for how parity-check.mjs guards these rules.
  */
 
 /** Figma component name (e.g. `.agent-dlc`) -> on-disk basename (`agent-dlc`). */

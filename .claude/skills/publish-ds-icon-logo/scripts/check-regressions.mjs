@@ -6,8 +6,7 @@
  * after, and catches regressions A cannot see: a hand-patched asset being
  * clobbered, an asset vanishing from a map, theming being lost.
  *
- * Run it after `pnpm update:icons` / `pnpm update:logos`, and before committing.
- * Essential on the PAT route, which regenerates every icon and logo.
+ * Run it after exporting, and before committing.
  *
  * Usage (from packages/ui):
  *   node ../../.claude/skills/publish-ds-icon-logo/scripts/check-regressions.mjs

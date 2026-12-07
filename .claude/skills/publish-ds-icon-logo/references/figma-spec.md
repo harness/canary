@@ -25,7 +25,6 @@ Figma branch -> build -> design approval
 - **Route M (official Figma MCP) needs only view access**: no PAT, no plugin. The export carries the
   component's own background rect; `--mcp` strips it so the output matches committed assets.
 - Route A (bridge) needs edit access and the plugin, which Figma blocks in view-only files.
-- Route B (PAT) is the fallback.
 - The canary **PR author** (usually the designer) merges the PR; canary auto-adds the design lead as a
   reviewer, so chasing that review is a human task.
 

@@ -4,15 +4,11 @@
  * ──────────────────────────────────────────────────────────────────────────────
  * WHY THIS FILE EXISTS / WHEN TO CHANGE IT
  *
- * The SVGO pipelines and name-map templates below are a deliberate REPLICA of
- * packages/ui/scripts/icons.js and packages/ui/scripts/logos.js. They are
- * duplicated rather than imported because both of those scripts export nothing
- * and end in a bare top-level `await downloadIcons()` / `await downloadLogos()`
- * — importing either one would trigger a full several-hundred-asset Figma
- * download as an import side effect.
- *
- * Duplication means drift risk. parity-check.mjs contains that risk across BOTH
- * halves of the replica, and you must run it before trusting any output here:
+ * The SVGO pipelines and name-map templates below are the single source of
+ * truth for how icons and logos are processed. They were originally a replica
+ * of packages/ui/scripts/icons.js and logos.js, which have since been removed.
+ * parity-check.mjs guards both halves, and you must run it before trusting any
+ * output here:
  *
  *   1. SVG pipelines (processIcon / processLogo / processSymbol) — re-derives an
  *      ALREADY-COMMITTED asset from a fresh Figma export and asserts the result
@@ -21,12 +17,11 @@
  *      each committed map from its own filename list and asserts byte-identity.
  *      Needs no fixture, so it runs on every invocation and via `--maps`.
  *
- * Half 2 exists because a template or sort-order change upstream would sail
- * past the SVG check: add-asset.mjs would then insert at the wrong position or
- * in the wrong format, and the next full regen would reorder every map entry.
+ * Half 2 exists because a template or sort-order change would sail past the
+ * SVG check: add-asset.mjs would then insert at the wrong position or in the
+ * wrong format, and every map entry would be reordered.
  *
- * If you change packages/ui/scripts/{icons,logos}.js, mirror the change here
- * and re-run the parity check.
+ * If you change the pipelines or templates here, re-run the parity check.
  * ──────────────────────────────────────────────────────────────────────────────
  */
 

@@ -24,9 +24,7 @@
     "portal:build": "pnpm -r -F './packages/*' build:ci && pnpm -r -F ./apps/portal build",
     "portal:dev": "pnpm -r -F './packages/*' build && pnpm -r -F ./apps/portal dev",
     "view-preview:build": "pnpm -r -F './packages/*' build:ci && pnpm -r -F ./apps/design-system build",
-    "view-preview:dev": "pnpm -r -F './packages/*' build && pnpm -r -F ./apps/design-system dev",
-    "update:icons": "pnpm -r -F './packages/*' update:icons",
-    "update:logos": "pnpm -r -F './packages/*' update:logos"
+    "view-preview:dev": "pnpm -r -F './packages/*' build && pnpm -r -F ./apps/design-system dev"
   },
   "engines": {
     "node": ">=18.17.1"

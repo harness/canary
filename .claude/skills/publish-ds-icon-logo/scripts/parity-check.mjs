@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
  * parity-check.mjs — proves the replica pipeline in lib.mjs still matches the
- * real `pnpm update:icons` / `pnpm update:logos` output.
+ * committed output.
  *
- * This is the guardrail that makes the no-PAT Figma-console export path
- * trustworthy. Run it BEFORE processing a brand-new asset.
+ * This is the guardrail that makes the Figma-console export path
+ * trustworthy (the committed assets are the reference). Run it BEFORE processing a brand-new asset.
  *
  * How it works: you export an asset that is ALREADY COMMITTED to the repo out
  * of Figma via the Desktop Bridge, feed the raw SVG in here, and this
  * re-derives it through lib.mjs. If the result is byte-identical to the
  * committed file, the replica is faithful AND the bridge's exportAsync output
  * matches what the Figma REST API returns. If it differs, do not ship from the
- * bridge — fall back to the PAT path.
+ * bridge — use Route M (official Figma MCP) instead.
  *
  * Usage:
  *   # list assets already committed, to pick a fixture that's still on the Figma page
@@ -141,11 +141,11 @@ async function checkMaps() {
   }
   if (!allOk) {
     console.error(
-      `\n❌ The name-map replica has DRIFTED from the committed maps.\n\n` +
+      `\n❌ The name-map templates have DRIFTED from the committed maps.\n\n` +
         `  Do not run add-asset.mjs — it would insert at the wrong position or in the wrong\n` +
-        `  format, and the next full regen would reorder every entry.\n\n` +
-        `  Mirror the current template and sort from packages/ui/scripts/{icons,logos}.js into\n` +
-        `  lib.mjs (buildTemplate / sortFilenames), then re-run this check.\n`
+        `  format, and every entry would be reordered.\n\n` +
+        `  Reconcile lib.mjs (buildTemplate / sortFilenames) with the committed maps,\n` +
+        `  then re-run this check.\n`
     )
   }
   return allOk
@@ -228,11 +228,11 @@ async function main() {
         `  1. exportAsync settings differ from the Figma REST API defaults. The bridge\n` +
         `     call must use { format: 'SVG', svgOutlineText: true, svgIdAttribute: false,\n` +
         `     svgSimplifyStroke: true }.\n` +
-        `  2. The committed file predates a change to packages/ui/scripts/${type}s.js —\n` +
-        `     check its git log, then mirror any change into lib.mjs.\n` +
+        `  2. The committed file predates a change to lib.mjs —\n` +
+        `     check its git log, then reconcile lib.mjs.\n` +
         `  3. The fixture was edited in Figma since it was exported, so the committed\n` +
         `     file is genuinely stale. Try a different fixture before concluding anything.\n\n` +
-        `Fall back to the PAT path (pnpm update:${type}s) until this passes.\n`
+        `Use Route M (official Figma MCP) until this passes.\n`
     )
     process.exit(1)
   }

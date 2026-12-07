@@ -1,6 +1,6 @@
 ---
 name: publish-ds-icon-logo
-description: Publish an EXISTING, already-built icon, logo, symbol or brand mark from the HDS Figma file into canary end-to-end — verify the Figma component, export the SVG, update the name map(s), branch, commit, then draft the Jira ticket and PR for approval. Use whenever someone wants to publish, export, ship, or "get into code" an icon or logo that is already built/approved in Figma for canary / @harnessio/ui / IconV2 / LogoV2 / LogoSymbol — including "I've finished an icon in Figma, what now?", "publish the <brand> logo", "this icon needs to go to dev", or questions about icons-to-dev / brands-to-dev, pnpm update:icons / update:logos, icon-name-map.ts or logo-name-map.ts. If the asset does NOT exist yet and must be drawn, sourced, or created in Figma first, that is create-ds-asset, not this.
+description: Publish an EXISTING, already-built icon, logo, symbol or brand mark from the HDS Figma file into canary end-to-end — verify the Figma component, export the SVG, update the name map(s), branch, commit, then draft the Jira ticket and PR for approval. Use whenever someone wants to publish, export, ship, or "get into code" an icon or logo that is already built/approved in Figma for canary / @harnessio/ui / IconV2 / LogoV2 / LogoSymbol — including "I've finished an icon in Figma, what now?", "publish the <brand> logo", "this icon needs to go to dev", or questions about icons-to-dev / brands-to-dev, icon-name-map.ts or logo-name-map.ts. If the asset does NOT exist yet and must be drawn, sourced, or created in Figma first, that is create-ds-asset, not this.
 ---
 
 # Publish an icon or logo to canary
@@ -39,7 +39,7 @@ Rules that hold in every client:
   `.claude/skills/publish-ds-icon-logo/SKILL.md`".
 - Ask for the approval at the checkpoint **in chat** and wait for a plain yes. Do not rely on a
   client-specific question or plan tool.
-- If a needed MCP is not connected, stop and say which one; never ask for a PAT while Route M or A works.
+- If a needed MCP is not connected, stop and say which one; never ask for a Figma token.
 - If you cannot open the PR through an MCP, push the branch and give the user the compare URL that
   `git push` prints.
 
@@ -63,7 +63,7 @@ ideation and Figma-structure playbooks before continuing.
 
 ## Step 0 — Pick the export route
 
-Three routes produce the same result. Prefer M.
+Two routes produce the same result. Prefer M.
 
 **Route M — official Figma MCP (`get_metadata`, `download_assets`, `get_screenshot`). No token, no plugin.**
 Read-only against the main file, so it works with view access. This is the route for designers.
@@ -74,19 +74,11 @@ component's own background rect is stripped, which `--mcp` does.
 Exports your one component via `exportAsync`. Needs the plugin, which Figma blocks in view-only
 files, so this is for editors and admins.
 
-**Route B — `pnpm update:icons` / `pnpm update:logos`. Needs a Figma PAT.**
-The documented upstream path. Re-downloads every icon and logo and regenerates the maps
-wholesale, so it needs a manual diff-isolation cleanup. Use only when M and A are unavailable or
-their parity check fails.
-
 ```
 Official Figma MCP tools available (get_metadata / download_assets)?  -> Route M
 Else figma_get_status (probe: true) connected?                        -> Route A
-Else packages/ui/.env has FIGMA_TOKEN                                 -> Route B
-None -> ask the user to connect the Figma MCP (preferred), or create a PAT.
+None -> ask the user to connect the Figma MCP (preferred) or the Figma Desktop Bridge.
 ```
-
-Never ask for a PAT if Route M or A is available.
 
 ## Step 1 — Branch with a worktree
 
@@ -99,8 +91,7 @@ cd ../canary-<name>-<icon|logo> && pnpm install
 ```
 
 `pnpm install` is **required** — a fresh worktree has no `node_modules`, and every script here needs
-`svgo` and `liquidjs` from `packages/ui`. Skipping it fails with `Cannot find package 'dotenv'` on
-Route B, or a resolve error on Route A.
+`svgo` and `liquidjs` from `packages/ui`. Skipping it fails with a package-resolve error.
 
 **`pnpm install` is not enough for `pnpm typecheck`.** It does not build sibling workspace packages,
 so `packages/ui` cannot resolve their types and typecheck fails with errors that have nothing to do
@@ -320,7 +311,7 @@ This is what makes Route A trustworthy. It covers **both halves** of the replica
 
 | Half | What it does | Fixture needed |
 |---|---|---|
-| **SVG pipelines** | Re-derives an already-committed asset from a fresh Figma export and asserts byte-identity. Proves the replica matches `scripts/{icons,logos}.js` *and* that `exportAsync` matches the Figma REST API. | Yes — an export |
+| **SVG pipelines** | Re-derives an already-committed asset from a fresh Figma export and asserts byte-identity. Proves `lib.mjs` still reproduces the committed assets *and* that `exportAsync` matches the Figma REST API. | Yes — an export |
 | **Name-map templates + sort** | Re-renders each committed map from its own filename list and asserts byte-identity. Proves the LiquidJS templates, the `localeCompare` sort and the import-line format still match. | No |
 
 The map half matters independently: a template or sort change upstream would sail past the SVG
@@ -347,7 +338,7 @@ node ../../.claude/skills/publish-ds-icon-logo/scripts/parity-check.mjs \
 # logos additionally need --hex '<brand hex from the component description>'
 ```
 
-**If parity fails, stop and switch to Route B.** Do not ship from the bridge. The script prints the
+**If parity fails, stop and use Route M instead.** Do not ship from the bridge. The script prints the
 likely causes ranked.
 
 ### Then export the real asset
@@ -424,45 +415,10 @@ future full regen would place them, and prints the precise paths to stage. It al
 processed output is missing `currentColor` or carries a width/height on its root `<svg>` (which would
 defeat the size classes).
 
-## Step 4B — Export via the PAT script
-
-Only if Route A is unavailable. Create `packages/ui/.env` — in this worktree, since `.env` is
-gitignored and does not carry over:
-
-```
-FIGMA_TOKEN=<token, File content: Read scope only>
-FIGMA_FILE_ID=NYeN8I4D3anR9it8ds0lyr
-FIGMA_PAGE_NAME=icons-to-dev          # icons
-FIGMA_LOGO_PAGE_NAME=brands-to-dev    # logos
-```
-
-Never echo the token, never paste it into the conversation, and never set the page name to
-`💠 all icons` (~2500 nodes → `414 Request-URI Too Large`) or `⭐ brand logos` (exports junk files
-named like `sizexs.svg`). Confirm `git status --short` does not list `.env`.
-
-```bash
-cd packages/ui && pnpm update:icons    # or pnpm update:logos
-```
-
-Takes 60–90s. **The script catches its own errors and still exits 0 — read the output, not the exit
-code.** Look for `Failed Downloads: 0` and a `Downloaded ... <name>.svg` line for your asset.
-
-Then isolate your asset from the diff, which is the unavoidable cost of this route:
-
-```bash
-git status --short
-git checkout origin/main -- packages/ui/src/components/icon-v2/icon-name-map.ts
-rm <any stray .svg files that are not yours>
-```
-
-Re-add your own two lines with `add-asset.mjs` (it is idempotent and positions them correctly)
-rather than hand-editing.
-
 ## Step 5 — Verify the local change
 
 Run **Guard B** first — it catches damage the linter cannot see, like a hand-patched asset being
-clobbered or an asset silently vanishing from a map. Mandatory on the PAT route, which regenerates
-everything:
+clobbered or an asset silently vanishing from a map. Run it before committing:
 
 ```bash
 cd packages/ui
@@ -530,9 +486,6 @@ fix is already made in the main Figma file. Use **Route A (bridge)** with `add-a
    `node ../../.claude/skills/publish-ds-icon-logo/scripts/add-asset.mjs ... --force`
 3. Confirm with `git status` that exactly one SVG changed, then run
    `node ../../.claude/skills/publish-ds-icon-logo/scripts/check-regressions.mjs --expect <name>`.
-
-Do not use the old `pnpm update:icons` route for this. It overwrote every icon, so one fix could
-silently rewrite hundreds of unrelated files, which is why it is not a good path.
 
 ## Step 6 — Commit
 

@@ -56,7 +56,6 @@ The variants are three families:
 | `foreground-1` | Headings, max-emphasis text          |
 | `foreground-2` | Body text (default)                  |
 | `foreground-3` | Secondary text, metadata, timestamps |
-| `foreground-4` | Lowest-emphasis supporting text      |
 | `disabled`     | Disabled controls only               |
 
 Status colors (`success`, `warning`, `danger`) are for text that _conveys status_ — not for emphasis or branding.

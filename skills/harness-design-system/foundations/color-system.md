@@ -18,12 +18,12 @@ Global color token rules sourced from the Harness design-token architecture (LCH
 **Rule:** Three parallel numbering systems; don't cross them:
 
 - **Background (`bg.0..3`):** nav/sidebar → app background → cards/containers → popovers/tooltips (visual depth)
-- **Text (`text.1..4`):** headings (max contrast) → body text → secondary/metadata → disabled (emphasis)
+- **Text (`text.1..3`):** headings (max contrast) → body text → secondary/metadata (emphasis); disabled states use the disabled opacity, not a separate level
 - **Border (`border.1..3`):** focus/hover outlines → cards/fields/dividers → subtle separators (strength)
 
 Note: `text.2` and `border.2` are unrelated despite sharing a number.
 
-**Upcoming change (target Oct '26):** `text.4` / `foreground-4` is slated to merge into `text.3` / `foreground-3` and be deprecated. Prefer `text.3` for new work.
+**Retired:** `text.4` / `foreground-4` has been merged into `text.3` / `foreground-3`. Use `text.3` instead; `foreground-4` is deprecated and an ESLint rule errors on it.
 
 ---
 

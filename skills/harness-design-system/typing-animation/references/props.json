@@ -51,10 +51,6 @@
           "whenToUse": "TODO(designer): when to pick this value."
         },
         {
-          "name": "foreground-4",
-          "whenToUse": "TODO(designer): when to pick this value."
-        },
-        {
           "name": "disabled",
           "whenToUse": "TODO(designer): when to pick this value."
         },

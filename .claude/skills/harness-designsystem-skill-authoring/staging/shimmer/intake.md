@@ -28,7 +28,7 @@ Give 2 to 4 real examples where the choice is not obvious (for example "Account 
 For each prop with a fixed set of values, how should someone choose? Flag any value that is
 misleading, deprecated or only for special cases. Props to cover:
 - `variant`: body-normal, heading-hero, heading-section, heading-default, heading-subsection, heading-base, heading-small, body-single-line-normal, body-strong, body-single-line-strong, body-code, body-code-strong, caption-normal, caption-strong, caption-code, caption-code-strong, caption-single-line-normal
-- `color`: foreground-1, foreground-2, foreground-3, foreground-4, disabled, success, warning, danger, brand, merged
+- `color`: foreground-1, foreground-2, foreground-3, disabled, success, warning, danger, brand, merged
 
 **Answer (one line per value; "any" if no guidance):**
 

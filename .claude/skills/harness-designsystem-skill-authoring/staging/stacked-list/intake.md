@@ -30,7 +30,7 @@ misleading, deprecated or only for special cases. Props to cover:
 - `rounded`: top
 - `paddingX`: 4xs, 3xs, 2xs, xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 0
 - `paddingY`: 4xs, 3xs, 2xs, xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 0
-- `titleColor`: disabled, inherit, foreground-1, foreground-2, foreground-3, foreground-4, success, warning, merged, danger, brand
+- `titleColor`: disabled, inherit, foreground-1, foreground-2, foreground-3, success, warning, merged, danger, brand
 
 **Answer (one line per value; "any" if no guidance):**
 

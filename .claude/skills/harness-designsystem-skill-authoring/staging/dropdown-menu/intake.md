@@ -29,7 +29,7 @@ For each prop with a fixed set of values, how should someone choose? Flag any va
 misleading, deprecated or only for special cases. Props to cover:
 - `iconSize`: 2xs, xs, sm, md, lg, xl
 - `color`: gray, green, red, yellow, blue, purple, brown, cyan, indigo, lime, mint, orange, pink, violet
-- `color`: disabled, inherit, foreground-1, foreground-2, foreground-3, foreground-4, success, warning, merged, danger, brand
+- `color`: disabled, inherit, foreground-1, foreground-2, foreground-3, success, warning, merged, danger, brand
 - `align`: left, center, right
 - `as`: div, h2, h3, label, li, p, span, abbr, address, blockquote, caption, cite, code, dd, del, dt, em, figcaption, h1, h4, h5, h6, ins, kbd, legend, pre, samp, strong, time, var
 - `wrap`: wrap, nowrap, pretty, balance

@@ -76,11 +76,11 @@ Four variants have no usage in the product: `heading-default`, `body-code-strong
 
 ## Choosing a color
 
-Color expresses emphasis, in the order `foreground-1` (strongest) to `foreground-4` (weakest). The default is
+Color expresses emphasis, in the order `foreground-1` (strongest) to `foreground-3` (weakest). The default is
 `foreground-2`, except heading variants, which default to `foreground-1`.
 
 - `foreground-3` is the usual choice for secondary text, metadata and timestamps.
-- `foreground-4` is for the lowest-emphasis supporting text.
+- `foreground-4` is deprecated and retired in favor of `foreground-3`. Do not use it.
 - `disabled` is for disabled controls only.
 - `success`, `warning` and `danger` are for text that reports status. They are never for emphasis or branding.
 - `inherit` takes the color from a parent. `TODO(review)`: when is this appropriate?
@@ -185,7 +185,7 @@ render as plain `<p>` and you must pass `as` for a real heading. The component, 
 default. Until this is settled, always pass `as="h1"` to `as="h6"` for a real heading so the outline is correct.
 
 - Never carry meaning by color alone. `success`, `warning` and `danger` text needs words or an icon that say the same thing.
-- `foreground-3` and `foreground-4` are lower emphasis. `TODO(review)`: confirm they meet 4.5:1 on every surface before using them for required information.
+- `foreground-3` is lower emphasis. `TODO(review)`: confirm it meets 4.5:1 on every surface before using them for required information.
 - Do not fix text heights. Text must resize with the user's settings.
 - A native `title` on truncated text does not help keyboard or touch users. Add a tooltip or another route to the full text.
 

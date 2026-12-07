@@ -28,11 +28,6 @@
           "whenToUse": "Secondary text, metadata and timestamps. The usual choice for supporting copy."
         },
         {
-          "name": "foreground-4",
-          "whenToUse": "Lowest-emphasis supporting text only.",
-          "whenToNotUse": "Required information: confirm contrast first."
-        },
-        {
           "name": "disabled",
           "whenToUse": "Text inside a disabled control.",
           "whenToNotUse": "Anything that is not a disabled control."

@@ -46,6 +46,18 @@ import { getStickyCellStyles, type StickyCellVertical } from './utils'
 const isGrowColumn = <TData,>(column: Column<TData, unknown>) => !!column.columnDef.meta?.grow && !column.getIsPinned()
 
 /**
+ * TanStack merges its default `minSize: 20` into every resolved `columnDef`, so an omitted `minSize`
+ * can no longer be told apart from a real one. Grow columns document `size` as the fallback floor,
+ * so set it on the raw def up front. When `size` is omitted too, the explicit `undefined` still
+ * overrides the default and `getColumnSizeStyle` falls back to the resolved size.
+ */
+const withGrowMinSize = <TData,>(cols: ColumnDef<TData, unknown>[]): ColumnDef<TData, unknown>[] =>
+  cols.map(col => {
+    if ('columns' in col && col.columns) return { ...col, columns: withGrowMinSize(col.columns) }
+    return col.meta?.grow && col.minSize === undefined ? { ...col, minSize: col.size } : col
+  })
+
+/**
  * Inline size of a header/body cell. Fixed columns are pinned to their size so the browser
  * cannot redistribute free width over them. Grow columns use `width: auto` and no `max-width`,
  * so they take the remaining space while `minSize`/`size` stays as their floor.
@@ -224,7 +236,7 @@ export const DataTable = function DataTable<TData>({
 }: DataTableProps<TData>) {
   const tableColumns = useMemo(() => {
     // Start with the base columns
-    let cols = [...columns]
+    let cols = withGrowMinSize(columns)
 
     // If row selection is enabled, add a checkbox column at the beginning
     if (enableRowSelection) {

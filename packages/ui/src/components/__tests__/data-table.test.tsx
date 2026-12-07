@@ -1002,6 +1002,41 @@ describe('DataTable', () => {
       expect((screen.getByText('Name').closest('th') as HTMLElement).style.minWidth).toBe('200px')
     })
 
+    test('falls back to size when minSize is omitted from the column def (not TanStack default 20)', () => {
+      const columns = growColumns()
+      const { minSize: _omitted, ...nameWithoutMinSize } = columns[0] as ColumnDef<TestData> & { minSize?: number }
+      columns[0] = nameWithoutMinSize
+
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={columns} />
+        </TestWrapper>
+      )
+
+      for (const cell of [
+        screen.getByText('Name').closest('th') as HTMLElement,
+        screen.getByText('John Doe').closest('td') as HTMLElement
+      ]) {
+        expect(cell.style.minWidth).toBe('200px')
+      }
+    })
+
+    test('keeps the size floor for a grow column nested in a group header', () => {
+      const [name, ...rest] = growColumns()
+      const { minSize: _omitted, ...nameWithoutMinSize } = name as ColumnDef<TestData> & { minSize?: number }
+
+      render(
+        <TestWrapper>
+          <DataTable
+            data={mockData}
+            columns={[{ id: 'details', header: 'Details', columns: [nameWithoutMinSize] }, ...rest]}
+          />
+        </TestWrapper>
+      )
+
+      expect((screen.getByText('Name').closest('th') as HTMLElement).style.minWidth).toBe('200px')
+    })
+
     test('leaves non-grow columns pinned to their configured size', () => {
       render(
         <TestWrapper>

@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom'
+
 import type { PaginationProps } from '@/components'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
@@ -605,6 +607,29 @@ describe('Table.Cell', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Actions' }))
 
       expect(handleNestedClick).toHaveBeenCalledTimes(1)
+      expect(handleClick).not.toHaveBeenCalled()
+    })
+
+    it('does not forward clicks from portaled content owned by the cell', () => {
+      const handleClick = vi.fn()
+      render(
+        <table>
+          <tbody>
+            <tr>
+              <Table.Cell to="/details" onClick={handleClick} liftContent>
+                <span>Workload name</span>
+                {createPortal(<div>Portaled item</div>, document.body)}
+              </Table.Cell>
+            </tr>
+          </tbody>
+        </table>
+      )
+      const linkClicks = vi.fn((event: Event) => event.preventDefault())
+      screen.getByTestId('router-link').addEventListener('click', linkClicks)
+
+      fireEvent.click(screen.getByText('Portaled item'))
+
+      expect(linkClicks).not.toHaveBeenCalled()
       expect(handleClick).not.toHaveBeenCalled()
     })
 

@@ -419,6 +419,8 @@ const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(
               }
             : shouldLiftContent
               ? event => {
+                  // Portaled content (dropdown, popover) bubbles through the React tree but is not a DOM descendant
+                  if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
                   if (isNestedRowControlClick(event)) return
                   forwardClickToRowLink(event)
                 }

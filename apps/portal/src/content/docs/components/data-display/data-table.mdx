@@ -528,6 +528,7 @@ header: 'Name',
 size: 240,
 meta: { cellHover },
 cell: (info) => (
+
 <Text
 truncate
 style={{ display: 'block', maxWidth: 220 }}
@@ -572,8 +573,18 @@ const renderTable = (title, state, update, cellHover) => (
 return (
 
 <Layout.Vertical gap="lg">
-  {renderTable('Without cellHover', plain, (patch) => setPlain((s) => ({ ...s, ...patch })), false)}
-  {renderTable('With meta.cellHover on Name', lifted, (patch) => setLifted((s) => ({ ...s, ...patch })), true)}
+  {renderTable(
+    "Without cellHover",
+    plain,
+    (patch) => setPlain((s) => ({ ...s, ...patch })),
+    false,
+  )}
+  {renderTable(
+    "With meta.cellHover on Name",
+    lifted,
+    (patch) => setLifted((s) => ({ ...s, ...patch })),
+    true,
+  )}
 </Layout.Vertical>
 ) }`} />
 

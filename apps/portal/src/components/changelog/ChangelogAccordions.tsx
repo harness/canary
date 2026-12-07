@@ -45,7 +45,7 @@ const ENTRIES: ChangelogEntry[] = [
   },
   {
     value: "uui-4439",
-    version: "1.8.1",
+    version: "1.10.1",
     date: "November 18, 2026",
     status: "Migrating",
     statusTheme: "warning",

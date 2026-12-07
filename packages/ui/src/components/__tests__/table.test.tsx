@@ -167,6 +167,22 @@ describe('Table.Root', () => {
     expect(host.style.minWidth).toBe('480px')
     expect(table.style.minWidth).toBe('480px')
   })
+
+  it('only adds the fill class to the overlay host when fillOverlayHost is set', () => {
+    const renderRoot = (fillOverlayHost?: boolean) =>
+      render(
+        <Table.Root overlay={<div />} fillOverlayHost={fillOverlayHost}>
+          <Table.Body>
+            <tr>
+              <td>Row</td>
+            </tr>
+          </Table.Body>
+        </Table.Root>
+      ).container.querySelector('.cn-table-v2-overlay-host') as HTMLElement
+
+    expect(renderRoot()).not.toHaveClass('cn-table-v2-overlay-host-fill')
+    expect(renderRoot(true)).toHaveClass('cn-table-v2-overlay-host-fill')
+  })
 })
 
 describe('Table.Row', () => {
@@ -523,6 +539,94 @@ describe('Table.Cell', () => {
     )
 
     expect(container.querySelector('.cn-table-v2-cell-clickable-block')).toBeNull()
+  })
+
+  describe('liftContent', () => {
+    const renderLiftedCell = (props: Record<string, unknown> = {}) => {
+      const handleClick = vi.fn()
+      const handleNestedClick = vi.fn()
+
+      const utils = render(
+        <table>
+          <tbody>
+            <tr>
+              <Table.Cell to="/details" onClick={handleClick} liftContent {...props}>
+                <span>Workload name</span>
+                <button onClick={handleNestedClick}>Actions</button>
+              </Table.Cell>
+            </tr>
+          </tbody>
+        </table>
+      )
+
+      return { ...utils, handleClick, handleNestedClick }
+    }
+
+    it('marks the cell so its content is lifted above the link overlay', () => {
+      const { container } = renderLiftedCell()
+      const cell = container.querySelector('td') as HTMLElement
+
+      expect(cell).toHaveClass('cn-table-v2-cell-lift-content')
+      expect(cell).toHaveClass('cursor-pointer')
+      expect(cell.querySelector('a.cn-table-v2-cell-clickable-block')).not.toBeNull()
+    })
+
+    it('forwards a click on the content to the row link once and runs the cell callback once', () => {
+      const { handleClick } = renderLiftedCell()
+      const link = screen.getByTestId('router-link')
+      const linkClicks = vi.fn((event: Event) => event.preventDefault())
+      link.addEventListener('click', linkClicks)
+
+      fireEvent.click(screen.getByText('Workload name'))
+
+      expect(linkClicks).toHaveBeenCalledTimes(1)
+      expect(handleClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('carries modifier keys over to the forwarded click', () => {
+      renderLiftedCell()
+      const received: MouseEvent[] = []
+      const link = screen.getByTestId('router-link')
+      link.addEventListener('click', event => {
+        event.preventDefault()
+        received.push(event)
+      })
+
+      fireEvent.click(screen.getByText('Workload name'), { metaKey: true, shiftKey: true })
+
+      expect(received).toHaveLength(1)
+      expect(received[0].target).toBe(link)
+      expect(received[0]).toMatchObject({ metaKey: true, shiftKey: true, ctrlKey: false, altKey: false })
+    })
+
+    it('does not forward clicks that start on a nested control', () => {
+      const { handleClick, handleNestedClick } = renderLiftedCell()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Actions' }))
+
+      expect(handleNestedClick).toHaveBeenCalledTimes(1)
+      expect(handleClick).not.toHaveBeenCalled()
+    })
+
+    it('does not add lift behaviour without a link overlay', () => {
+      const { container } = render(
+        <table>
+          <tbody>
+            <tr>
+              <Table.Cell liftContent>Plain</Table.Cell>
+            </tr>
+          </tbody>
+        </table>
+      )
+
+      expect(container.querySelector('td')).not.toHaveClass('cn-table-v2-cell-lift-content')
+    })
+
+    it('does not lift content when the flag is off', () => {
+      const { container } = renderLiftedCell({ liftContent: false })
+
+      expect(container.querySelector('td')).not.toHaveClass('cn-table-v2-cell-lift-content')
+    })
   })
 
   it('merges linkProps className into rendered link block', () => {

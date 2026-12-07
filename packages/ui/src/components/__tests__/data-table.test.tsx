@@ -968,6 +968,204 @@ describe('DataTable', () => {
     })
   })
 
+  describe('Grow column (meta.grow)', () => {
+    const growColumns = (growOverrides: Partial<ColumnDef<TestData>> = {}): ColumnDef<TestData>[] => [
+      { accessorKey: 'name', header: 'Name', size: 200, minSize: 120, meta: { grow: true }, ...growOverrides },
+      { accessorKey: 'age', header: 'Age', size: 120, minSize: 120, maxSize: 120 },
+      { accessorKey: 'email', header: 'Email', size: 180, minSize: 100 }
+    ]
+
+    test('renders width:auto, no max-width and a minSize floor on header and body cells', () => {
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={growColumns()} />
+        </TestWrapper>
+      )
+
+      for (const cell of [
+        screen.getByText('Name').closest('th') as HTMLElement,
+        screen.getByText('John Doe').closest('td') as HTMLElement
+      ]) {
+        expect(cell.style.width).toBe('auto')
+        expect(cell.style.maxWidth).toBe('none')
+        expect(cell.style.minWidth).toBe('120px')
+      }
+    })
+
+    test('falls back to size as the floor when minSize is not set', () => {
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={growColumns({ minSize: undefined })} />
+        </TestWrapper>
+      )
+
+      expect((screen.getByText('Name').closest('th') as HTMLElement).style.minWidth).toBe('200px')
+    })
+
+    test('leaves non-grow columns pinned to their configured size', () => {
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={growColumns()} />
+        </TestWrapper>
+      )
+
+      for (const cell of [
+        screen.getByText('Age').closest('th') as HTMLElement,
+        screen.getByText('30').closest('td') as HTMLElement
+      ]) {
+        expect(cell.style.width).toBe('120px')
+        expect(cell.style.minWidth).toBe('120px')
+        expect(cell.style.maxWidth).toBe('120px')
+      }
+    })
+
+    test('does not change columns when meta.grow is unset or false', () => {
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={growColumns({ meta: { grow: false } })} />
+        </TestWrapper>
+      )
+
+      const head = screen.getByText('Name').closest('th') as HTMLElement
+      expect(head.style.width).toBe('200px')
+      expect(head.style.maxWidth).not.toBe('none')
+    })
+
+    test('supports several grow columns', () => {
+      const columns = growColumns()
+      columns[2] = { ...columns[2], meta: { grow: true } }
+
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={columns} />
+        </TestWrapper>
+      )
+
+      expect((screen.getByText('Name').closest('th') as HTMLElement).style.width).toBe('auto')
+      expect((screen.getByText('Email').closest('th') as HTMLElement).style.width).toBe('auto')
+      expect((screen.getByText('Age').closest('th') as HTMLElement).style.width).toBe('120px')
+    })
+
+    test('hides the resize handle of a grow column but keeps the others', () => {
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={growColumns()} enableColumnResizing />
+        </TestWrapper>
+      )
+
+      expect(screen.queryByLabelText('Resize name column')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Resize age column')).toBeInTheDocument()
+      expect(screen.getByLabelText('Resize email column')).toBeInTheDocument()
+    })
+
+    test('makes the overlay host fill the container only when resizing and a grow column are combined', () => {
+      const { container, rerender } = render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={growColumns()} enableColumnResizing />
+        </TestWrapper>
+      )
+      expect(container.querySelector('.cn-table-v2-overlay-host')).toHaveClass('cn-table-v2-overlay-host-fill')
+
+      rerender(
+        <TestWrapper>
+          <DataTable data={mockData} columns={mockColumns} enableColumnResizing />
+        </TestWrapper>
+      )
+      expect(container.querySelector('.cn-table-v2-overlay-host')).not.toHaveClass('cn-table-v2-overlay-host-fill')
+    })
+
+    test('ignores meta.grow on pinned columns', () => {
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={growColumns()} columnPinning={{ left: ['name'], right: [] }} />
+        </TestWrapper>
+      )
+
+      for (const cell of [
+        screen.getByText('Name').closest('th') as HTMLElement,
+        screen.getByText('John Doe').closest('td') as HTMLElement
+      ]) {
+        expect(cell.style.width).toBe('200px')
+        expect(cell.style.maxWidth).not.toBe('none')
+      }
+    })
+
+    test('keeps the resize handle on a pinned column that sets meta.grow', () => {
+      render(
+        <TestWrapper>
+          <DataTable
+            data={mockData}
+            columns={growColumns()}
+            columnPinning={{ left: ['name'], right: [] }}
+            enableColumnResizing
+          />
+        </TestWrapper>
+      )
+
+      expect(screen.getByLabelText('Resize name column')).toBeInTheDocument()
+    })
+  })
+
+  describe('Cell hover (meta.cellHover)', () => {
+    const hoverColumns = (cellHover: boolean): ColumnDef<TestData>[] => [
+      { accessorKey: 'name', header: 'Name', meta: { cellHover } },
+      { accessorKey: 'age', header: 'Age' }
+    ]
+
+    test('lifts only the opted-in column content above the row link overlay', () => {
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={hoverColumns(true)} getRowLink={row => `/users/${row.id}`} />
+        </TestWrapper>
+      )
+
+      const nameCell = screen.getByText('John Doe').closest('td') as HTMLElement
+      const ageCell = screen.getByText('30').closest('td') as HTMLElement
+
+      expect(nameCell).toHaveClass('cn-table-v2-cell-lift-content')
+      expect(ageCell).not.toHaveClass('cn-table-v2-cell-lift-content')
+    })
+
+    test('does nothing when meta.cellHover is not set', () => {
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={hoverColumns(false)} getRowLink={row => `/users/${row.id}`} />
+        </TestWrapper>
+      )
+
+      expect(screen.getByText('John Doe').closest('td')).not.toHaveClass('cn-table-v2-cell-lift-content')
+    })
+
+    test('has no effect without a row link', () => {
+      render(
+        <TestWrapper>
+          <DataTable data={mockData} columns={hoverColumns(true)} onRowClick={() => undefined} />
+        </TestWrapper>
+      )
+
+      expect(screen.getByText('John Doe').closest('td')).not.toHaveClass('cn-table-v2-cell-lift-content')
+    })
+
+    test('forwards a click on lifted content to onRowClick once', () => {
+      const onRowClick = vi.fn()
+      render(
+        <TestWrapper>
+          <DataTable
+            data={mockData}
+            columns={hoverColumns(true)}
+            getRowLink={row => `/users/${row.id}`}
+            onRowClick={onRowClick}
+          />
+        </TestWrapper>
+      )
+
+      fireEvent.click(screen.getByText('John Doe'))
+
+      expect(onRowClick).toHaveBeenCalledTimes(1)
+      expect(onRowClick).toHaveBeenCalledWith(mockData[0], 0)
+    })
+  })
+
   describe('Empty State', () => {
     test('should render table with headers but no rows', () => {
       render(

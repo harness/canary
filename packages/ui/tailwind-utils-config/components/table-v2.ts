@@ -37,6 +37,11 @@ export default {
 
       '& > .cn-table-v2-element': {
         gridArea: '1 / 1'
+      },
+
+      // Opt-in (a column uses `meta.grow`): fill the container so the stretching column has free width
+      '&:where(.cn-table-v2-overlay-host-fill)': {
+        width: '100%'
       }
     },
 
@@ -312,7 +317,18 @@ export default {
       paddingRight: 'var(--cn-table-cell-px)',
       gap: 'var(--cn-table-cell-gap)',
 
-      'a, button': {
+      // The resizer of a table nested in this cell must keep its own `position: absolute`
+      'a, button:not(.cn-table-v2-column-resizer)': {
+        position: 'relative',
+        zIndex: '1'
+      }
+    },
+
+    // Opt-in (`meta.cellHover` / Table.Cell `liftContent`): stack the cell content above the row
+    // link overlay so it receives hover. `:where` keeps this at zero specificity, so a
+    // consumer's own positioning on the content wins.
+    '&-cell-lift-content': {
+      ':where(& > :not(.cn-table-v2-cell-clickable-block))': {
         position: 'relative',
         zIndex: '1'
       }

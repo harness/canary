@@ -72,6 +72,12 @@ export interface TableRootV2Props extends HTMLAttributes<HTMLTableElement>, Vari
    * clipped by header cells.
    */
   overlay?: ReactNode
+  /**
+   * Makes the overlay host at least as wide as the container (`width: 100%`) instead of sizing
+   * to its content. Only applies when `overlay` is provided. Used so a stretching column has
+   * free width to take when column resizing is enabled.
+   */
+  fillOverlayHost?: boolean
 }
 
 const TableRoot = forwardRef<HTMLTableElement, TableRootV2Props>(
@@ -87,6 +93,7 @@ const TableRoot = forwardRef<HTMLTableElement, TableRootV2Props>(
       maxHeight,
       viewportRef,
       overlay,
+      fillOverlayHost = false,
       style,
       ...props
     },
@@ -107,7 +114,10 @@ const TableRoot = forwardRef<HTMLTableElement, TableRootV2Props>(
         ref={stickyHeader ? viewportRef : undefined}
       >
         {overlay !== undefined ? (
-          <div className="cn-table-v2-overlay-host" style={style}>
+          <div
+            className={cn('cn-table-v2-overlay-host', { 'cn-table-v2-overlay-host-fill': fillOverlayHost })}
+            style={style}
+          >
             <table ref={ref} className={cn('cn-table-v2-element', tableClassName)} style={style} {...props} />
             {overlay}
           </div>
@@ -310,6 +320,16 @@ interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
   linkProps?: Omit<LinkProps, 'to'>
   disableLink?: boolean
   onClick?: () => void
+  /**
+   * Lifts the cell content above the row link overlay so it can receive hover (e.g. a tooltip on
+   * truncated text). Only matters when the cell renders a link overlay (`to` / `linkProps`).
+   *
+   * The overlay no longer sits under the pointer over the content, so a plain click on the
+   * content is forwarded to the overlay link (modifier keys are carried over). Clicks on nested
+   * links, buttons and inputs keep their own behaviour. Middle-click and the context menu on the
+   * content act on the content, not the row link.
+   */
+  liftContent?: boolean
 }
 
 const NESTED_ROW_CONTROL_SELECTOR =
@@ -324,11 +344,41 @@ function isNestedRowControlClick(event: MouseEvent<HTMLTableCellElement>): boole
   return !!control && event.currentTarget.contains(control)
 }
 
+/** Re-dispatches a click on the cell content to the row link overlay, carrying the modifier keys. */
+function forwardClickToRowLink(event: MouseEvent<HTMLTableCellElement>) {
+  const overlay = event.currentTarget.querySelector<HTMLElement>(':scope > a.cn-table-v2-cell-clickable-block')
+  if (!overlay) return
+
+  const { nativeEvent } = event
+  overlay.dispatchEvent(
+    new window.MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      view: nativeEvent.view,
+      button: nativeEvent.button,
+      detail: nativeEvent.detail,
+      screenX: nativeEvent.screenX,
+      screenY: nativeEvent.screenY,
+      clientX: nativeEvent.clientX,
+      clientY: nativeEvent.clientY,
+      ctrlKey: nativeEvent.ctrlKey,
+      metaKey: nativeEvent.metaKey,
+      shiftKey: nativeEvent.shiftKey,
+      altKey: nativeEvent.altKey
+    })
+  )
+}
+
 const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(
-  ({ className, to, linkProps, children, disableLink = false, onClick, tabIndex, ...props }, ref) => {
+  (
+    { className, to, linkProps, children, disableLink = false, onClick, tabIndex, liftContent = false, ...props },
+    ref
+  ) => {
     const { Link } = useRouterContext()
     const shouldRenderLink = !disableLink && (!!to || !!linkProps)
     const shouldRenderButton = !disableLink && !to && !linkProps && !!onClick
+    const shouldLiftContent = liftContent && shouldRenderLink
 
     // Click and focus are split on purpose.
     //
@@ -345,10 +395,21 @@ const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(
     // stays as the keyboard target: Enter or Space fires its onClick, that event bubbles,
     // and isNestedRowControlClick ignores the overlay so the callback runs once. Nested
     // links, buttons, and inputs match that check and keep their own click.
+    //
+    // Lifted link cell (`liftContent`): the content is stacked above the anchor so it can
+    // receive hover. A plain click on the content hits the <td>, which forwards it to the anchor
+    // (same modifier keys), so navigation and the cell callback behave as if the anchor was
+    // clicked. The forwarded click bubbles back here with the anchor as its target, which
+    // isNestedRowControlClick ignores, so it is not forwarded twice.
     return (
       <td
         ref={ref}
-        className={cn('cn-table-v2-cell', shouldRenderButton && 'cursor-pointer', className)}
+        className={cn(
+          'cn-table-v2-cell',
+          (shouldRenderButton || shouldLiftContent) && 'cursor-pointer',
+          shouldLiftContent && 'cn-table-v2-cell-lift-content',
+          className
+        )}
         {...props}
         onClick={
           shouldRenderButton
@@ -356,7 +417,12 @@ const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(
                 if (isNestedRowControlClick(event)) return
                 onClick?.()
               }
-            : undefined
+            : shouldLiftContent
+              ? event => {
+                  if (isNestedRowControlClick(event)) return
+                  forwardClickToRowLink(event)
+                }
+              : undefined
         }
       >
         {shouldRenderLink && (

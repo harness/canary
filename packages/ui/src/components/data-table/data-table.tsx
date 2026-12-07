@@ -13,6 +13,7 @@ import {
 
 import { Button, Checkbox, IconV2, PaginationProps, Table, tableVariants } from '@/components'
 import {
+  Column,
   ColumnDef,
   ColumnPinningState,
   ExpandedState,
@@ -37,6 +38,26 @@ import './types'
 
 import { useSpacerHeight } from './use-spacer-height'
 import { getStickyCellStyles, type StickyCellVertical } from './utils'
+
+/**
+ * A column stretches into the table's free width when it opts in with `meta.grow`.
+ * Pinned columns never grow: their sticky offsets are computed from the configured size.
+ */
+const isGrowColumn = <TData,>(column: Column<TData, unknown>) => !!column.columnDef.meta?.grow && !column.getIsPinned()
+
+/**
+ * Inline size of a header/body cell. Fixed columns are pinned to their size so the browser
+ * cannot redistribute free width over them. Grow columns use `width: auto` and no `max-width`,
+ * so they take the remaining space while `minSize`/`size` stays as their floor.
+ */
+const getColumnSizeStyle = <TData,>(column: Column<TData, unknown>, size: number): CSSProperties =>
+  isGrowColumn(column)
+    ? { width: 'auto', minWidth: column.columnDef.minSize ?? size, maxWidth: 'none' }
+    : {
+        width: size,
+        minWidth: column.columnDef.minSize ?? size,
+        maxWidth: column.columnDef.maxSize ?? size
+      }
 
 export interface DataTableProps<TData> {
   data: TData[]
@@ -476,6 +497,10 @@ export const DataTable = function DataTable<TData>({
     return () => observer.disconnect()
   }, [enableColumnResizing, headerSectionEl, tableColumns, data])
 
+  // With column resizing the table sits in a max-content overlay host, which would never fill the
+  // container, leaving a grow column no free width to take. Make the host fill it in that case.
+  const fillContainerWidth = enableColumnResizing && table.getVisibleLeafColumns().some(isGrowColumn)
+
   const rowPinningEnabled = rowPinning !== undefined
   // Bottom-pinned rows render in a tfoot; top pinning is accepted in state
   // but not rendered (no use case yet). When row pinning is off, the body
@@ -546,11 +571,10 @@ export const DataTable = function DataTable<TData>({
                 key={cell.id}
                 // Temporary fix to prevent text bleeding in cell when it is pinned
                 className={cn({ 'cn-table-v2-cell-pinned': column.getIsPinned() })}
+                liftContent={column.columnDef.meta?.cellHover}
                 style={{
                   ...getStickyCellStyles<TData>({ column, vertical }),
-                  width: column.getSize(),
-                  minWidth: column.columnDef.minSize ?? column.getSize(),
-                  maxWidth: column.columnDef.maxSize ?? column.getSize()
+                  ...getColumnSizeStyle(column, column.getSize())
                 }}
               >
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -578,6 +602,7 @@ export const DataTable = function DataTable<TData>({
        */
       tableClassName={cn({ 'table-fixed': hasPinnedColumns })}
       style={enableColumnResizing ? { minWidth: table.getTotalSize() } : undefined}
+      fillOverlayHost={fillContainerWidth}
       size={size}
       variant={variant}
       disableHighlightOnHover={disableHighlightOnHover}
@@ -654,9 +679,7 @@ export const DataTable = function DataTable<TData>({
                     sortDirection={canSort ? column.getIsSorted() || false : undefined}
                     onClick={canSort ? column.getToggleSortingHandler() : undefined}
                     style={{
-                      width: header.getSize(),
-                      minWidth: column.columnDef.minSize ?? header.getSize(),
-                      maxWidth: column.columnDef.maxSize ?? header.getSize(),
+                      ...getColumnSizeStyle(column, header.getSize()),
                       ...getStickyCellStyles<TData>({
                         column,
                         vertical: stickyHeader
@@ -668,7 +691,7 @@ export const DataTable = function DataTable<TData>({
                       })
                     }}
                     resizeHandle={
-                      enableColumnResizing && isLeafColumn && column.getCanResize() ? (
+                      enableColumnResizing && isLeafColumn && column.getCanResize() && !isGrowColumn(column) ? (
                         <ColumnResizeHandle header={header} table={table} />
                       ) : undefined
                     }

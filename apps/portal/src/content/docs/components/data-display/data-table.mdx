@@ -413,6 +413,47 @@ Guidelines:
 - Set `size`, `minSize`, and `maxSize` on leaf columns. Use `minSize: size` when a non-resizable column must not shrink below its configured width. Group headers do not get handles; their width is derived from child leaves.
 - Injected `select` and `expander` columns are not resizable.
 
+### Stretching a column
+
+When the container is wider than the sum of the column sizes, the browser shares the extra width across every column, including ones capped with `maxSize`. Set `meta: { grow: true }` on a leaf column to give it the remaining width instead: its header and body cells render with `width: auto` and no `max-width`, so the other columns keep their configured sizes.
+
+<DocsPage.ComponentExample
+  client:only
+  code={`() => {
+  const issues = [
+    { group: 'Broken object level authorization', severity: 'critical', count: 14, owner: 'Platform' },
+    { group: 'Excessive data exposure', severity: 'high', count: 9, owner: 'Payments' },
+    { group: 'Missing rate limiting', severity: 'medium', count: 31, owner: 'Identity' }
+  ]
+
+const fixedColumns = [
+{ id: 'group', accessorKey: 'group', header: 'Group', size: 240, minSize: 120 },
+{ id: 'severity', accessorKey: 'severity', header: 'Severity', size: 120, minSize: 120, maxSize: 120 },
+{ id: 'count', accessorKey: 'count', header: 'Count', size: 100, minSize: 100, maxSize: 100 },
+{ id: 'owner', accessorKey: 'owner', header: 'Owner', size: 160, minSize: 120 }
+]
+
+// Same columns, but Group takes the remaining width
+const growColumns = fixedColumns.map((column) =>
+column.id === 'group' ? { ...column, meta: { grow: true } } : column
+)
+
+return (
+
+<Layout.Vertical gap="lg">
+  <Text variant="body-strong">Without meta.grow: the extra width is shared across every column</Text>
+  <DataTable columns={fixedColumns} data={issues} getRowId={(row) => row.group} />
+
+  <Text variant="body-strong">With meta.grow on Group: Severity and Count keep their sizes</Text>
+  <DataTable columns={growColumns} data={issues} getRowId={(row) => row.group} />
+</Layout.Vertical>
+) }`} />
+
+- `minSize` (falling back to `size`) is the minimum width. `maxSize` is ignored for a grow column.
+- With `enableColumnResizing`, a grow column has no resize handle; its width follows the free space, and resizing the other columns changes how much it gets. The table fills its container in that case.
+- Several grow columns share the remaining width between them.
+- `meta.grow` is ignored on pinned columns, because pinned offsets are computed from the configured size.
+
 ### Row links
 
 Return a URL from `getRowLink` to make rows navigable — rows then render as links. Rows disabled via `getIsRowDisabled` are excluded from link rendering. `getRowLink` and `onRowClick` can coexist; the link takes precedence for navigation.
@@ -459,6 +500,88 @@ return (
   getIsRowDisabled={(row) => row.original.status === "inactive"}
 />
 ) }`} />
+
+#### Hover inside linked rows
+
+With `getRowLink`, the row link is an anchor stretched over every cell, so cell content never receives the pointer. Hover handlers and tooltips on truncated text do not fire. (With only `onRowClick`, the click target ignores the pointer, so hover already works.)
+
+Set `meta: { cellHover: true }` on a column to let its cell content receive hover. The content is stacked above the row link, and a plain click on it is forwarded to the row link (modifier keys included), so navigation and `onRowClick` still work. Clicks on nested links, buttons and inputs keep their own behavior. Other columns are unchanged.
+
+<DocsPage.ComponentExample
+  client:only
+  code={`() => {
+  const [plain, setPlain] = React.useState({ hovered: 'none', clicked: 'none' })
+  const [lifted, setLifted] = React.useState({ hovered: 'none', clicked: 'none' })
+
+const projects = [
+{ id: 1, name: 'Payments platform: authorization and settlement service', owner: 'Payments' },
+{ id: 2, name: 'Identity provider: single sign-on and session management', owner: 'Identity' }
+]
+
+// Text with \`truncate\` also sets a native \`title\`, so it only shows when the text receives hover.
+// The Archive button is a nested control, so it keeps its own click with or without cellHover.
+const makeColumns = (cellHover, update) => [
+{
+id: 'name',
+accessorKey: 'name',
+header: 'Name',
+size: 240,
+meta: { cellHover },
+cell: (info) => (
+<Text
+truncate
+style={{ display: 'block', maxWidth: 220 }}
+onMouseEnter={() => update({ hovered: info.getValue() })} >
+{info.getValue()}
+</Text>
+)
+},
+{ id: 'owner', accessorKey: 'owner', header: 'Owner', size: 140 },
+{
+id: 'actions',
+header: 'Actions',
+size: 120,
+cell: (info) => (
+<Button
+size="sm"
+variant="outline"
+onClick={() => update({ clicked: 'Archive button (' + info.row.original.owner + ')' })} >
+Archive
+</Button>
+)
+}
+]
+
+const renderTable = (title, state, update, cellHover) => (
+
+<Layout.Vertical gap="sm">
+  <Text variant="body-strong">{title}</Text>
+  <Text variant="body-normal" color="foreground-3">
+    hovered: {state.hovered} | last click: {state.clicked}
+  </Text>
+  <DataTable
+    columns={makeColumns(cellHover, update)}
+    data={projects}
+    getRowId={(row) => row.id.toString()}
+    getRowLink={(row) => \`#project-\${row.id}\`}
+    onRowClick={(row) => update({ clicked: 'row link (' + row.owner + ')' })}
+  />
+</Layout.Vertical>
+)
+
+return (
+
+<Layout.Vertical gap="lg">
+  {renderTable('Without cellHover', plain, (patch) => setPlain((s) => ({ ...s, ...patch })), false)}
+  {renderTable('With meta.cellHover on Name', lifted, (patch) => setLifted((s) => ({ ...s, ...patch })), true)}
+</Layout.Vertical>
+) }`} />
+
+- Middle-click and the context menu on lifted content act on the content, not the row link. Clicks on the rest of the row still hit the link.
+- Only the cell's direct children are lifted. Plain text without an element wrapper is not lifted, so wrap it (for example in `Text`).
+- It has no effect without `getRowLink`.
+
+In the example above, move the pointer over a project name. In the first table the row link covers the text, so "hovered" never updates and the native tooltip for the truncated name never appears. In the second table the text receives hover. Click a name in either table and "last click" reports the row link (in the second table the click is forwarded to it). Click Archive in either table and only the button's own handler runs, not the row link, because nested controls keep their own click.
 
 ### Active row styling
 

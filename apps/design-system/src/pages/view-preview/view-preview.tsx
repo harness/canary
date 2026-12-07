@@ -11,7 +11,9 @@ import DataTableColumnResizingDemo from '@subjects/views/data-table-column-resiz
 import DataTableDemo from '@subjects/views/data-table-demo'
 import DataTableGroupedHeadersDemo from '@subjects/views/data-table-grouped-headers-demo'
 import DataTablePinnedRowsDemo from '@subjects/views/data-table-pinned-rows-demo'
+import DataTableRowClickHoverDemo from '@subjects/views/data-table-row-click-hover-demo'
 import DataTableStickyHeaderDemo from '@subjects/views/data-table-sticky-header-demo'
+import DataTableStretchColumnDemo from '@subjects/views/data-table-stretch-column-demo'
 import DraggableCardsDemo from '@subjects/views/draggable-cards-demo'
 import ExecutionListWrapper from '@subjects/views/execution-list/execution-list'
 import GaugeDemo from '@subjects/views/gauge-demo'
@@ -551,6 +553,14 @@ export const viewPreviews: Record<string, ViewPreviewGroup> = {
       'data-table-column-resizing-demo': {
         label: 'Data Table Column Resizing',
         element: <DataTableColumnResizingDemo />
+      },
+      'data-table-row-click-hover-demo': {
+        label: 'Data Table Row Click vs Hover (UUI-4485)',
+        element: <DataTableRowClickHoverDemo />
+      },
+      'data-table-stretch-column-demo': {
+        label: 'Data Table Stretch Column (UUI-4485)',
+        element: <DataTableStretchColumnDemo />
       },
       'data-table-sticky-header-demo': {
         label: 'Data Table Sticky Header',

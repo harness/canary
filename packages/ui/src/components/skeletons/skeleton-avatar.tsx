@@ -1,9 +1,9 @@
 import { forwardRef } from 'react'
 
-import { avatarVariants } from '@/components'
 import { cn } from '@utils/cn'
 import { cva, VariantProps } from 'class-variance-authority'
 
+import { avatarVariants } from '../avatar'
 import { SkeletonBase } from './components/skeleton'
 
 const skeletonAvatarVariants: typeof avatarVariants = cva('cn-skeleton-avatar', {

@@ -1,9 +1,13 @@
 import { Children, createContext, FC, ReactNode, useContext } from 'react'
 import type { LinkProps } from 'react-router-dom'
 
-import { Layout, Link, ScrollArea, Text } from '@/components'
 import { useTranslation } from '@/context'
 import { cn } from '@/utils'
+
+import { Layout } from './layout'
+import { Link } from './link'
+import { ScrollArea } from './scroll-area'
+import { Text } from './text'
 
 interface WidgetsContextProps {
   isTwoColumn: boolean

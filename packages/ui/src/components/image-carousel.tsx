@@ -1,7 +1,12 @@
 import { FC, useState } from 'react'
 
-import { Button, Carousel, Dialog, IconV2, Spacer } from '@/components'
 import { INITIAL_ZOOM_LEVEL, ZOOM_INC_DEC_LEVEL } from '@/utils/utils'
+
+import { Button } from './button'
+import { Carousel } from './carousel'
+import { Dialog } from './dialog'
+import { IconV2 } from './icon-v2/icon-v2'
+import { Spacer } from './spacer'
 
 export interface ImageCarouselProps {
   isOpen: boolean

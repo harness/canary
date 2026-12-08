@@ -1,6 +1,9 @@
 import { FC } from 'react'
 
-import { Button, Chat, ChatDiffViewer, IconV2 } from '@/components'
+import { Button } from '../button'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { Chat } from './chat'
+import { ChatDiffViewer } from './chat-diff-viewer'
 
 const diffData =
   'diff --git a/packages/ui/src/shared-style-variables.css b/packages/ui/src/shared-style-variables.css\n' +

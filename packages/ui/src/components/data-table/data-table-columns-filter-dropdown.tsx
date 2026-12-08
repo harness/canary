@@ -1,6 +1,10 @@
 import { FC } from 'react'
 
-import { Button, CheckboxOptions, DropdownMenu, IconV2, Text } from '@/components'
+import { Button } from '../button'
+import { DropdownMenu } from '../dropdown-menu'
+import { CheckboxOptions } from '../filters/types'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { Text } from '../text'
 
 export interface DataTableColumnFilterDropdownProps {
   columns: CheckboxOptions[]

@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 
-import { Button, IconV2, Text } from '@/components'
+import { Button } from './button'
+import { IconV2 } from './icon-v2/icon-v2'
+import { Text } from './text'
 
 /**
  * Placeholder collapsible chat side panel: a "Chat" text that collapses to a narrow rail with an

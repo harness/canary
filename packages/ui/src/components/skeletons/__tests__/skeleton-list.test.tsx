@@ -4,13 +4,16 @@ import { vi } from 'vitest'
 import { SkeletonList, SkeletonListProps } from '../skeleton-list'
 
 // Mock dependencies
-vi.mock('@/components', () => ({
+vi.mock('..', () => ({
   Skeleton: {
     Box: ({ className, ...props }: any) => <div data-testid="skeleton-box" className={className} {...props} />,
     Typography: ({ variant, className, ...props }: any) => (
       <div data-testid="skeleton-typography" data-variant={variant} className={className} {...props} />
     )
-  },
+  }
+}))
+
+vi.mock('../../stacked-list', () => ({
   StackedList: {
     Root: ({ children, className, ...props }: any) => (
       <div data-testid="stacked-list-root" className={className} {...props}>

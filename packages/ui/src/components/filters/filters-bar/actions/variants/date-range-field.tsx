@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ClassNames, type DateRange } from 'react-day-picker'
 
-import { DropdownMenu, Calendar as UICalendar } from '@/components'
 import { cn } from '@utils/cn'
 import {
   endOfMonth,
@@ -15,6 +14,8 @@ import {
   subMonths
 } from 'date-fns'
 
+import { Calendar as UICalendar } from '../../../../calendar'
+import { DropdownMenu } from '../../../../dropdown-menu'
 import { DateRangeCalendarProps, DateRangePreset, DateRangeValue, FilterFieldConfig } from '../../../types'
 
 interface DateRangeFieldProps {

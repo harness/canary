@@ -12,22 +12,19 @@ import {
   ThHTMLAttributes
 } from 'react'
 
-import {
-  FlexProps,
-  IconV2,
-  Layout,
-  Pagination,
-  PaginationProps,
-  Separator,
-  Text,
-  Tooltip,
-  type LinkProps,
-  type TooltipProps
-} from '@/components'
 import { useRouterContext } from '@/context'
 import { cn } from '@/utils'
 import { cva, type VariantProps } from 'class-variance-authority'
 import omit from 'lodash-es/omit'
+
+import { IconV2 } from './icon-v2/icon-v2'
+import { FlexProps, Layout } from './layout'
+import { type LinkProps } from './link'
+import { Pagination } from './pagination/pagination'
+import { PaginationProps } from './pagination/types'
+import { Separator } from './separator'
+import { Text } from './text'
+import { Tooltip, type TooltipProps } from './tooltip'
 
 export const tableVariants = cva('cn-table-v2', {
   variants: {

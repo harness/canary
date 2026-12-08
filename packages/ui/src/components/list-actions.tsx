@@ -1,7 +1,10 @@
 import { ReactNode } from 'react'
 
-import { Button, DropdownMenu, IconV2 } from '@/components'
 import { cn } from '@/utils'
+
+import { Button } from './button'
+import { DropdownMenu } from './dropdown-menu'
+import { IconV2 } from './icon-v2/icon-v2'
 
 interface DropdownItemProps {
   name: string

@@ -32,7 +32,7 @@ vi.mock('../illustration', () => ({
 }))
 
 // Mock frequently used UI primitives
-vi.mock('@/components', () => {
+vi.mock('../sidebar', () => {
   const SidebarItem = ({
     title,
     to,
@@ -79,16 +79,18 @@ vi.mock('@/components', () => {
     Item: SidebarItem
   }
 
-  const IconV2 = ({ name, className }: { name: string; className?: string }) => (
-    <span data-testid="icon" data-name={name} className={className} />
-  )
+  return {
+    Sidebar
+  }
+})
 
-  const Text = ({ children, variant, color }: any) => (
-    <span data-testid="text" data-variant={variant ?? ''} data-color={color ?? ''}>
-      {children}
-    </span>
-  )
+vi.mock('../sidebar/sidebar-item', () => {
+  return {
+    SidebarItemProps: {}
+  }
+})
 
+vi.mock('../inputs/search-input', () => {
   const SearchInput = ({ placeholder, suffix, inputContainerClassName: _ignored, ...rest }: any) => (
     <div>
       <input data-testid="search-input" placeholder={placeholder} {...rest} />
@@ -97,10 +99,28 @@ vi.mock('@/components', () => {
   )
 
   return {
-    Sidebar,
-    SidebarItemProps: {},
-    SearchInput,
-    IconV2,
+    SearchInput
+  }
+})
+
+vi.mock('../icon-v2/icon-v2', () => {
+  const IconV2 = ({ name, className }: { name: string; className?: string }) => (
+    <span data-testid="icon" data-name={name} className={className} />
+  )
+
+  return {
+    IconV2
+  }
+})
+
+vi.mock('../text', () => {
+  const Text = ({ children, variant, color }: any) => (
+    <span data-testid="text" data-variant={variant ?? ''} data-color={color ?? ''}>
+      {children}
+    </span>
+  )
+
+  return {
     Text
   }
 })

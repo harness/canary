@@ -1,6 +1,8 @@
-import { Drawer, Layout, Sidebar } from '@/components'
 import { cn } from '@utils/cn'
 
+import { Drawer } from '../drawer'
+import { Layout } from '../layout'
+import { Sidebar } from '../sidebar'
 import { ScopedMenuGroupType, ScopedNavbarItemType } from './types'
 
 export default function SidebarGroupMenu({

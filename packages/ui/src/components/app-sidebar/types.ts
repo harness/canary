@@ -1,4 +1,4 @@
-import { IconV2NamesType } from '@/components'
+import { IconV2NamesType } from '../icon-v2/icon-v2'
 
 export enum MenuGroupTypes {
   GENERAL = 'general',

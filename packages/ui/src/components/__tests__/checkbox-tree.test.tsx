@@ -7,7 +7,7 @@ import { describe, expect, test, vi } from 'vitest'
 import { CheckboxTree } from '../checkbox-tree'
 
 // Mock IconV2 so the rendered icon name is queryable in the DOM.
-vi.mock('../icon-v2', async importOriginal => {
+vi.mock('../icon-v2/icon-v2', async importOriginal => {
   const actual = (await importOriginal()) as Record<string, unknown>
   return {
     ...actual,

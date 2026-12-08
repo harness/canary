@@ -7,7 +7,7 @@ import { describe, expect, test, vi } from 'vitest'
 import { CustomItem, FileItem, FolderItem, Root } from '../file-explorer'
 
 // Mock dependencies
-vi.mock('@/components', () => ({
+vi.mock('../accordion/accordion', () => ({
   Accordion: {
     Root: ({ children, value, type, indicatorPosition, ...props }: any) => (
       <div
@@ -43,7 +43,10 @@ vi.mock('@/components', () => ({
         {children}
       </div>
     )
-  },
+  }
+}))
+
+vi.mock('../button', () => ({
   Button: (() => {
     const ButtonComponent = React.forwardRef(
       ({ children, size, variant, iconOnly, onClick, ...props }: any, ref: any) => (
@@ -62,8 +65,14 @@ vi.mock('@/components', () => ({
     )
     ButtonComponent.displayName = 'Button'
     return ButtonComponent
-  })(),
-  IconV2: ({ name, size, ...props }: any) => <span data-testid="icon" data-name={name} data-size={size} {...props} />,
+  })()
+}))
+
+vi.mock('../icon-v2/icon-v2', () => ({
+  IconV2: ({ name, size, ...props }: any) => <span data-testid="icon" data-name={name} data-size={size} {...props} />
+}))
+
+vi.mock('../layout', () => ({
   Layout: {
     Horizontal: Object.assign(
       ({ children, gap, ...props }: any) => (
@@ -97,7 +106,10 @@ vi.mock('@/components', () => ({
       FlexComponent.displayName = 'LayoutFlex'
       return FlexComponent
     })()
-  },
+  }
+}))
+
+vi.mock('../text', () => ({
   Text: ({ children, align, color, truncate, as, ...props }: any) => {
     const Component = as || 'span'
     return (
@@ -105,7 +117,10 @@ vi.mock('@/components', () => ({
         {children}
       </Component>
     )
-  },
+  }
+}))
+
+vi.mock('../tooltip', () => ({
   Tooltip: ({ children, content, ...props }: any) => (
     <div data-testid="tooltip" data-content={content} {...props}>
       {children}

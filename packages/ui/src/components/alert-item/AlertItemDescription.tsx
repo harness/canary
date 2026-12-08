@@ -1,7 +1,8 @@
 import { forwardRef, PropsWithChildren } from 'react'
 
-import { Text } from '@/components'
 import { cn } from '@utils/cn'
+
+import { Text } from '../text'
 
 export interface AlertItemDescriptionProps extends PropsWithChildren<React.HTMLAttributes<HTMLDivElement>> {
   className?: string

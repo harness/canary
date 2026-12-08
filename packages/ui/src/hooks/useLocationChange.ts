@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 
-import { NavbarItemType } from '@/components'
 import { useRouterContext } from '@/context'
+
+import { NavbarItemType } from '../components/app-sidebar/types'
 
 export const useLocationChange = ({
   items,

@@ -1,9 +1,9 @@
 import { forwardRef } from 'react'
 
-import { iconVariants } from '@/components'
 import { cn } from '@utils/cn'
 import { cva, VariantProps } from 'class-variance-authority'
 
+import { iconVariants } from '../icon-v2/icon-v2'
 import { SkeletonBase } from './components/skeleton'
 
 const skeletonIconVariants: typeof iconVariants = cva('cn-skeleton-icon', {

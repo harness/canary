@@ -1,7 +1,8 @@
 import { forwardRef, PropsWithoutRef } from 'react'
 
-import { Text, TextProps } from '@/components'
 import { cn } from '@utils/cn'
+
+import { Text, TextProps } from './text'
 
 export type ShortcutProps = PropsWithoutRef<TextProps>
 

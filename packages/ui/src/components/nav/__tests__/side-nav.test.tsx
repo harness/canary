@@ -67,7 +67,7 @@ vi.mock('@/context', () => ({
   })
 }))
 
-vi.mock('@/components', () => ({
+vi.mock('../../drawer', () => ({
   Drawer: {
     Root: ({ children, open, onOpenChange, direction }: any) => (
       <div data-testid={`drawer-${direction}`} data-open={open}>
@@ -100,7 +100,10 @@ vi.mock('@/components', () => ({
     Close: ({ children, asChild: _asChild }: { children: React.ReactNode; asChild?: boolean }) => (
       <div data-testid="drawer-close-wrapper">{children}</div>
     )
-  },
+  }
+}))
+
+vi.mock('../../manage-navigation', () => ({
   ManageNavigation: ({
     pinnedItems,
     recentItems,
@@ -128,7 +131,10 @@ vi.mock('@/components', () => ({
         Save
       </button>
     </div>
-  ),
+  )
+}))
+
+vi.mock('../../sidebar', () => ({
   Sidebar: {
     Root: ({ children, className }: { children: React.ReactNode; className?: string }) => (
       <div data-testid="sidebar-root" className={className}>
@@ -171,10 +177,16 @@ vi.mock('@/components', () => ({
     Rail: ({ onClick }: { onClick: () => void }) => (
       <div data-testid="sidebar-rail" onClick={onClick} role="button" tabIndex={0} />
     )
-  },
+  }
+}))
+
+vi.mock('../../sidebar/sidebar-context', () => ({
   useSidebar: () => ({
     state: 'expanded'
-  }),
+  })
+}))
+
+vi.mock('../../layout', () => ({
   Layout: {
     Grid: ({ children, columns }: { children: React.ReactNode; columns?: number }) => (
       <div data-testid="layout-grid" data-columns={columns}>

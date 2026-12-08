@@ -1,25 +1,23 @@
 import { FC, useEffect } from 'react'
 import { SubmitHandler, useForm } from 'react-hook-form'
 
-import {
-  Button,
-  ButtonLayout,
-  CommitToGitRefOption,
-  ControlGroup,
-  Dialog,
-  FormInput,
-  FormWrapper,
-  GitCommitFormType,
-  Link,
-  Message,
-  MessageTheme,
-  Radio,
-  Tag
-} from '@/components'
 import { useTranslation } from '@/context'
 import { UsererrorError, ViolationState } from '@/types'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod/v3'
+
+import { Button } from '../button'
+import { ButtonLayout } from '../button-layout'
+import { Dialog } from '../dialog'
+import { FormInput } from '../form-input'
+import { ControlGroup } from '../form-primitives/control-group'
+import { MessageTheme } from '../form-primitives/form-primitives.types'
+import { FormWrapper } from '../form-primitives/form-wrapper'
+import { Message } from '../form-primitives/message'
+import { Link } from '../link'
+import { Radio } from '../radio'
+import { Tag } from '../tag'
+import { CommitToGitRefOption, GitCommitFormType } from './types'
 
 export const createGitCommitSchema = (isFileNameRequired: boolean) => {
   const fileNameSchema = isFileNameRequired ? z.string().min(1, 'File Name is required') : z.string().optional()

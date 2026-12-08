@@ -1,7 +1,10 @@
 import { useState } from 'react'
 
-import { Button, CounterBadge, DropdownMenu, IconV2, Input } from '@/components'
-
+import { Button } from '../button'
+import { CounterBadge } from '../counter-badge'
+import { DropdownMenu } from '../dropdown-menu'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { Input } from '../input'
 import { FilterOptionConfig } from './types'
 
 interface FilterTriggerProps<FilterKey extends string, CustomValue = Record<string, unknown>> {

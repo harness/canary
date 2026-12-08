@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo } from 'react'
 
-import { CheckboxOptions } from '@/components'
-
+import { CheckboxOptions } from '../components/filters/types'
 import { useLocalStorage } from './use-local-storage'
 
 interface UseColumnFilterProps {

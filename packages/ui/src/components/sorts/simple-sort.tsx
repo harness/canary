@@ -1,6 +1,10 @@
 import { useState } from 'react'
 
-import { Button, DropdownMenu, IconV2, SortOption, Text } from '@/components'
+import { Button } from '../button'
+import { DropdownMenu } from '../dropdown-menu'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { Text } from '../text'
+import { SortOption } from './type'
 
 interface SimpleSortProps {
   sortOptions: SortOption[]

@@ -52,7 +52,7 @@ vi.mock('@hookform/resolvers/zod', () => ({
   zodResolver: () => vi.fn()
 }))
 
-vi.mock('@/components', () => ({
+vi.mock('../alert', () => ({
   Alert: {
     Root: ({ children, className }: { children: React.ReactNode; className?: string }) => (
       <div data-testid="alert-root" className={className}>
@@ -60,7 +60,10 @@ vi.mock('@/components', () => ({
       </div>
     ),
     Title: ({ children }: { children: React.ReactNode }) => <div data-testid="alert-title">{children}</div>
-  },
+  }
+}))
+
+vi.mock('../button', () => ({
   Button: ({ children, disabled, form, type }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
     <button
       data-testid={`button-${typeof children === 'string' ? children : 'custom'}`}
@@ -70,8 +73,14 @@ vi.mock('@/components', () => ({
     >
       {children}
     </button>
-  ),
-  ButtonLayout: ({ children }: { children: React.ReactNode }) => <div data-testid="button-layout">{children}</div>,
+  )
+}))
+
+vi.mock('../button-layout', () => ({
+  ButtonLayout: ({ children }: { children: React.ReactNode }) => <div data-testid="button-layout">{children}</div>
+}))
+
+vi.mock('../dialog', () => ({
   Dialog: {
     Root: ({
       children,
@@ -104,7 +113,10 @@ vi.mock('@/components', () => ({
         {children}
       </button>
     )
-  },
+  }
+}))
+
+vi.mock('../form-primitives/form-wrapper', () => ({
   FormWrapper: ({
     children,
     onSubmit,
@@ -117,7 +129,10 @@ vi.mock('@/components', () => ({
     <form data-testid="commit-form" id={id} onSubmit={onSubmit}>
       {children}
     </form>
-  ),
+  )
+}))
+
+vi.mock('../form-input', () => ({
   FormInput: {
     Text: ({ label, ...props }: any) => (
       <label>

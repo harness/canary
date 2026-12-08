@@ -1,6 +1,6 @@
 import { FC } from 'react'
 
-import { Chat } from '@/components'
+import { Chat } from './chat'
 
 /**
  * Preview of the simple Chat.* column in its empty state: Chat.EmptyState above Chat.Input. It

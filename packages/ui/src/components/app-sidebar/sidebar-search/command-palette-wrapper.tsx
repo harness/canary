@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 
-import { IconPropsV2, IconV2, Text } from '@/components'
 import { useTranslation } from '@/context'
 
+import { IconPropsV2, IconV2 } from '../../icon-v2/icon-v2'
+import { Text } from '../../text'
 import { CommandPalette } from './command-palette'
 import { useSearch } from './search-context'
 

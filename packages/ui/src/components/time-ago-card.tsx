@@ -1,8 +1,11 @@
 import { ButtonHTMLAttributes, FC, forwardRef, Fragment, memo, Ref, useEffect, useState } from 'react'
 
-import { StatusBadge, Text, TextProps, Tooltip, TooltipProps } from '@/components'
 import { cn } from '@utils/cn'
 import { formatRelativeTime, LOCALE } from '@utils/TimeUtils'
+
+import { StatusBadge } from './status-badge/status-badge'
+import { Text, TextProps } from './text'
+import { Tooltip, TooltipProps } from './tooltip'
 
 const getTimeZoneAbbreviation = () => {
   try {

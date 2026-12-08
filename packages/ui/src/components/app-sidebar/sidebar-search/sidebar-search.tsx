@@ -1,7 +1,7 @@
-import { SearchInput } from '@/components'
 import { useTranslation } from '@/context'
 import { Shortcut } from '@components/shortcut'
 
+import { SearchInput } from '../../inputs/search-input'
 import { useSearch } from './search-context'
 
 export function SidebarSearch() {

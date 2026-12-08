@@ -1,8 +1,10 @@
 import { forwardRef, useMemo } from 'react'
 
-import { CommonInputsProp, ControlGroup, FormCaption, Label } from '@/components'
-
+import { ControlGroup } from '../form-primitives/control-group'
+import { FormCaption } from '../form-primitives/form-caption'
+import { Label } from '../form-primitives/label'
 import { BaseInput, InputProps } from './base-input'
+import { CommonInputsProp } from './types'
 
 export interface TextInputProps extends CommonInputsProp, InputProps {
   type?: Exclude<HTMLInputElement['type'], 'number' | 'search' | 'hidden' | 'radio' | 'checkbox' | 'button'>

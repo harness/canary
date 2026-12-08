@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 
-import { DropdownMenu, SearchInput } from '@/components'
+import { DropdownMenu } from '../dropdown-menu'
+import { SearchInput } from '../inputs/search-input'
 
 interface SearchableDropdownOption {
   label: string

@@ -1,10 +1,10 @@
-import * as components from '@/components'
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import { render, RenderResult, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import copy from 'clipboard-copy'
 import { vi } from 'vitest'
 
+import { toast } from '../../toast'
 import { CopyButton } from '../copy-button'
 
 // Mock clipboard-copy
@@ -13,7 +13,7 @@ vi.mock('clipboard-copy', () => ({
 }))
 
 const mockCopy = copy as ReturnType<typeof vi.fn>
-const mockToastDanger = vi.spyOn(components.toast, 'danger')
+const mockToastDanger = vi.spyOn(toast, 'danger')
 
 const COPY_TEXT = 'test-copy-text'
 

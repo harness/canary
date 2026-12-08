@@ -10,30 +10,21 @@ import {
   useState
 } from 'react'
 
-import {
-  Avatar,
-  AvatarProps,
-  Button,
-  DropdownMenu,
-  DropdownMenuItemProps,
-  IconPropsV2,
-  IconV2,
-  IconV2NamesType,
-  Layout,
-  LogoPropsV2,
-  LogoV2,
-  StatusBadge,
-  StatusBadgeProps,
-  Text,
-  Tooltip,
-  type ButtonProps
-} from '@/components'
 import { NavLinkProps, useRouterContext } from '@/context'
 import { filterChildrenByDisplayNames } from '@/utils'
 import { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
 import { cn } from '@utils/cn'
 import omit from 'lodash-es/omit'
 
+import { Avatar, AvatarProps } from '../avatar'
+import { Button, type ButtonProps } from '../button'
+import { DropdownMenu, DropdownMenuItemProps } from '../dropdown-menu'
+import { IconPropsV2, IconV2, IconV2NamesType } from '../icon-v2/icon-v2'
+import { Layout } from '../layout'
+import { LogoPropsV2, LogoV2 } from '../logo-v2/logo-v2'
+import { StatusBadge, StatusBadgeProps } from '../status-badge/status-badge'
+import { Text } from '../text'
+import { Tooltip } from '../tooltip'
 import { useSidebar } from './sidebar-context'
 
 const SUBMENU_ITEM_DISPLAY_NAME = 'SidebarMenuSubItem'

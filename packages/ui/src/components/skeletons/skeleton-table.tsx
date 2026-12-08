@@ -1,5 +1,7 @@
-import { Skeleton, Table } from '@/components'
 import { cn } from '@utils/cn'
+
+import { Table } from '../table'
+import { Skeleton } from './index'
 
 export interface SkeletonTableProps {
   className?: string

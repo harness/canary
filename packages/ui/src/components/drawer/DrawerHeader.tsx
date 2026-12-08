@@ -1,9 +1,11 @@
 import { Children, forwardRef, HTMLAttributes, ReactNode } from 'react'
 
-import { Button, IconV2, IconV2NamesType, LogoV2, LogoV2NamesType } from '@/components'
 import { cn, getComponentDisplayName } from '@/utils'
 import { Drawer as DrawerPrimitive } from 'vaul'
 
+import { Button } from '../button'
+import { IconV2, IconV2NamesType } from '../icon-v2/icon-v2'
+import { LogoV2, LogoV2NamesType } from '../logo-v2/logo-v2'
 import { DrawerHeaderV2, type DrawerHeaderV2Props } from './drawer-header-v2'
 import { DrawerTagline } from './Drawer.Tagline'
 

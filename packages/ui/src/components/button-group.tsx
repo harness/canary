@@ -1,8 +1,11 @@
 import { ComponentProps, FC, forwardRef, ReactNode, Ref } from 'react'
 
-import { Button, ButtonProps, DropdownMenu, TooltipProps } from '@/components'
 import { cn } from '@utils/cn'
 import omit from 'lodash-es/omit'
+
+import { Button, ButtonProps } from './button'
+import { DropdownMenu } from './dropdown-menu'
+import { TooltipProps } from './tooltip'
 
 type BaseButtonProps = Omit<ButtonProps, 'size' | 'theme' | 'asChild' | 'rounded' | 'type'>
 

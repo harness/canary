@@ -8,11 +8,15 @@ import {
   useMemo
 } from 'react'
 
-import { CommonInputsProp, ControlGroup, FormCaption, Label } from '@/components'
 import { generateAlphaNumericHash } from '@/utils'
 import { cn } from '@/utils/cn'
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
 import { cva } from 'class-variance-authority'
+
+import { ControlGroup } from './form-primitives/control-group'
+import { FormCaption } from './form-primitives/form-caption'
+import { Label } from './form-primitives/label'
+import { CommonInputsProp } from './inputs/types'
 
 const radioRootVariants = cva('cn-radio-root', {
   variants: {

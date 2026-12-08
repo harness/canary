@@ -12,18 +12,6 @@ import {
   useState
 } from 'react'
 
-import {
-  Command,
-  CommonInputsProp,
-  ControlGroup,
-  FormCaption,
-  IconV2,
-  IconV2NamesType,
-  Label,
-  Layout,
-  Skeleton,
-  Tag
-} from '@/components'
 import { generateAlphaNumericHash } from '@/utils'
 import { csvToObject } from '@/utils/stringUtils'
 import { useDebounceSearch } from '@hooks/use-debounce-search'
@@ -31,6 +19,16 @@ import { cn } from '@utils/cn'
 import { cva, VariantProps } from 'class-variance-authority'
 import { Command as CommandPrimitive } from 'cmdk'
 import { noop } from 'lodash-es'
+
+import { Command } from './command'
+import { ControlGroup } from './form-primitives/control-group'
+import { FormCaption } from './form-primitives/form-caption'
+import { Label } from './form-primitives/label'
+import { IconV2, IconV2NamesType } from './icon-v2/icon-v2'
+import { CommonInputsProp } from './inputs/types'
+import { Layout } from './layout'
+import { Skeleton } from './skeletons'
+import { Tag } from './tag'
 
 const multiSelectVariants = cva('cn-multi-select-container', {
   variants: {

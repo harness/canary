@@ -1,9 +1,12 @@
 import { forwardRef } from 'react'
 
-import { Checkbox, IconV2, Layout, Text } from '@/components'
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import { cn } from '@utils/cn'
 
+import { Checkbox } from '../checkbox'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { Layout } from '../layout'
+import { Text } from '../text'
 import { ParentProvider, useCheckboxTree, useParent, useRegisterNode } from './checkbox-tree-context'
 import type { CheckboxTreeGroupProps } from './checkbox-tree-types'
 import { getIndentStyle, toCheckboxValue } from './checkbox-tree-utils'

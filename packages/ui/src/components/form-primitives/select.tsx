@@ -13,22 +13,20 @@ import {
   useState
 } from 'react'
 
-import {
-  Button,
-  CommonInputsProp,
-  ControlGroup,
-  DropdownMenu,
-  FormCaption,
-  IconV2,
-  Label,
-  SearchInput,
-  Text,
-  useSearchableDropdownKeyboardNavigation
-} from '@/components'
 import { useTranslation } from '@/context'
 import { cn, generateAlphaNumericHash } from '@/utils'
 import { cva, VariantProps } from 'class-variance-authority'
 import debounce from 'lodash-es/debounce'
+
+import { Button } from '../button'
+import { DropdownMenu, useSearchableDropdownKeyboardNavigation } from '../dropdown-menu'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { SearchInput } from '../inputs/search-input'
+import { CommonInputsProp } from '../inputs/types'
+import { Text } from '../text'
+import { ControlGroup } from './control-group'
+import { FormCaption } from './form-caption'
+import { Label } from './label'
 
 const selectVariants = cva('cn-select', {
   variants: {

@@ -17,8 +17,8 @@ vi.mock('../tooltip', async () => {
 })
 
 // Mock IconV2 component
-vi.mock('../icon-v2', async () => {
-  const actual = await vi.importActual('../icon-v2')
+vi.mock('../icon-v2/icon-v2', async () => {
+  const actual = await vi.importActual('../icon-v2/icon-v2')
   return {
     ...actual,
     IconV2: ({ name, size, ...props }: any) => (

@@ -9,9 +9,13 @@ import {
   useState
 } from 'react'
 
-import { CommonInputsProp, ControlGroup, FormCaption, Label } from '@/components'
 import { cn, generateAlphaNumericHash, isAnyTypeOf, useMergeRefs } from '@/utils'
 import { cva, VariantProps } from 'class-variance-authority'
+
+import { CommonInputsProp } from '../inputs/types'
+import { ControlGroup } from './control-group'
+import { FormCaption } from './form-caption'
+import { Label } from './label'
 
 const textareaVariants = cva('cn-textarea', {
   variants: {

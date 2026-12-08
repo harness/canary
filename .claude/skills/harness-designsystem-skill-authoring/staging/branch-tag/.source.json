@@ -1,5 +1,0 @@
-{
-  "export": "BranchTag",
-  "source": "packages/ui/src/components/branch-tag.tsx",
-  "slug": "branch-tag"
-}

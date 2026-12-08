@@ -14,14 +14,22 @@ import { Tabs } from '../tabs'
 import { DrawerTagline } from './Drawer.Tagline'
 
 export interface DrawerHeaderV2Props {
+  /**
+   * Heading of the drawer, set on Drawer.Header. It also names the drawer for assistive technology, so always pass it.
+   */
   title: string
-  /** Tagline / breadcrumb rendered above the title. */
+  /** Small line above the title, such as a breadcrumb or category. Set on Drawer.Header. */
   tagline?: ReactNode
+  /** Supporting line under the title, set on Drawer.Header. Add it when it helps the person understand the drawer. */
   description?: string
+  /** Icon shown beside the title, set on Drawer.Header. Pass an IconV2 name, or { logo: name } for a logo. */
   icon?: IconV2NamesType | { logo: LogoV2NamesType }
+  /** Buttons shown in the header, set on Drawer.Header. Put the form's own actions in Drawer.Footer, not here. */
   actions?: ReactNode
   tabs?: HeaderV2TabItem[]
+  /** Hides the header's close button. Set on Drawer.Header. Do this instead of adding a second close button. */
   hideClose?: boolean
+  /** Shows a loading placeholder in the header while the entity loads. Set on Drawer.Header. */
   isLoading?: boolean
   children?: ReactNode
   className?: string

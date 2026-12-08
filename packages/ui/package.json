@@ -30,6 +30,7 @@
     "./context": "./dist/context.js",
     "./types": "./dist/types.js",
     "./yaml-output": "./dist/yaml-output.js",
+    "./component-contracts.json": "./dist/component-contracts.json",
     "./.claude/manifest.json": "./.claude/manifest.json"
   },
   "files": [
@@ -40,11 +41,12 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "NODE_OPTIONS=--max-old-space-size=8192 vite build && pnpm extract",
-    "build:ci": "NODE_OPTIONS=--max-old-space-size=8192 vite build --config ./vite-base.config.ts",
+    "build": "NODE_OPTIONS=--max-old-space-size=8192 vite build && pnpm contracts && pnpm extract",
+    "build:ci": "NODE_OPTIONS=--max-old-space-size=8192 vite build --config ./vite-base.config.ts && pnpm contracts",
     "build:analyse": "NODE_OPTIONS=--max-old-space-size=8192 vite build --config ./vite-analyse.config.ts",
     "build:watch": "NODE_OPTIONS=--max-old-space-size=8192 vite build --watch --emptyOutDir=false",
     "lint": "eslint ./src --quiet",
+    "lint:any": "eslint ./src --no-eslintrc --no-inline-config --parser @typescript-eslint/parser --plugin @typescript-eslint --rule '@typescript-eslint/no-explicit-any: warn' --ext .ts,.tsx",
     "pretty": "prettier --check ./src",
     "pretty:fix": "prettier --write ./src",
     "shadcn:update": "npx shadcn-ui@latest add -a -o -y",
@@ -55,6 +57,8 @@
     "test:watch": "vitest",
     "test:changed": "vitest --run --changed=origin/main",
     "typecheck": "tsc -b",
+    "check:consumer-types": "tsc -p consumer-check/tsconfig.json",
+    "contracts": "node ../../skills/harness-design-system/scripts/describe-component.mjs --emit dist/component-contracts.json --cwd .",
     "extract": "i18next --config './i18n.config.ts'",
     "update:icons": "node scripts/icons.js",
     "update:logos": "node scripts/logos.js"

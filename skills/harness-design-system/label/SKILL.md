@@ -12,7 +12,7 @@ Import: `import { Label } from '@harnessio/ui/components'`
 
 Read in this order:
 
-1. [references/props.json](./references/props.json): the contract. Props, values, rules. If a prop or value is not here, it does not exist.
+1. Run `node <skills folder>/scripts/describe-component.mjs Label` from the project root (`<skills folder>` is the folder that contains this skill's folder, and the [script](../scripts/describe-component.mjs) is in it): the contract, read from the installed `@harnessio/ui` types. Inherited HTML and Radix attributes (onClick, title, id, aria-*) are omitted unless they matter for the component, such as `to` and `href` on a link; pass `--all` to list every one. A prop or value that is missing even from the `--all` output does not exist.
 2. [references/pattern.md](./references/pattern.md): when to use it, composition, judgment calls.
 
 Before writing code, read [rules.md](../rules.md). If you cannot, these still apply:

@@ -2,8 +2,8 @@
  * Scaffold a component guide into staging/<slug>/.
  * Usage: tsx scaffold.ts --export Text --source <component.tsx> --category "Typography" \
  *          [--slug text] [--description "..."] [--use-when "..."] [--parts Root,Head,Row,Cell] [--include-from cmdk,input-otp]  (use "." for the bare component itself, e.g. --parts .,Content)
- * --parts: compound component. Each part is extracted from <Name>.<Part> and merged into one props.json.
- * Never touches canary. Output: SKILL.md, references/{props.json,pattern.md}, intake.md,
+ * --parts: compound component. Each part is extracted from <Name>.<Part> and merged into one flat prop list (used only to fill the guide skeleton).
+ * Never touches canary. Output: SKILL.md, references/pattern.md, intake.md, props-draft.json (a worksheet, not shipped),
  * components-entry.md, .source.json
  */
 import fs from 'node:fs'
@@ -58,11 +58,12 @@ const vars = {
 
 fs.writeFileSync(path.join(out, 'SKILL.md'), fill(read('templates/SKILL.md.tmpl'), vars))
 fs.writeFileSync(path.join(out, 'references/pattern.md'), fill(read('templates/pattern.md.tmpl'), vars))
-fs.writeFileSync(path.join(out, 'references/props.json'), JSON.stringify(props, null, 2) + '\n')
+// Not shipped: the contract is read from the package types. This is a worksheet showing which props still lack JSDoc.
+fs.writeFileSync(path.join(out, 'props-draft.json'), JSON.stringify(props, null, 2) + '\n')
 fs.writeFileSync(path.join(out, 'intake.md'), fill(read('intake/designer-intake.md'), vars))
 fs.writeFileSync(
   path.join(out, 'components-entry.md'),
   `<!-- add under "## ${a.category}" in components.md -->\n- [${Name}](./${slug}/SKILL.md): ${vars.useWhen.replace(/''/g, "'")}\n`
 )
 fs.writeFileSync(path.join(out, '.source.json'), JSON.stringify({ export: Name, source: path.relative(canaryRoot, path.resolve(a.source)), slug, ...(a.parts ? { parts: a.parts.split(',').map(x => x.trim()) } : {}), ...(a['include-from'] ? { includeFrom: a['include-from'].split(',') } : {}) }, null, 2))
-console.log(`scaffolded ${out}\n  props extracted: ${props.props.length}\n  next: have a designer fill intake.md, then ask Claude to draft from it`)
+console.log(`scaffolded ${out}\n  props extracted: ${props.props.length}\n  next: have a designer fill intake.md, then write the answers as JSDoc (@whenToUse / @whenToNotUse) on the component source and draft pattern.md. Props with no description: ${props.props.filter((p: any) => !p.description || /TODO/.test(p.description)).length}`)

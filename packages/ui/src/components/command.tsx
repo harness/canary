@@ -124,7 +124,10 @@ CommandShortcut.displayName = 'CommandShortcut'
 
 const CommandLoading = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Loading>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Loading>
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Loading> & {
+    /** Estimated progress of loading asynchronous options, from 0 to 100. */
+    progress?: number
+  }
 >(({ className, ...props }, ref) => (
   <CommandPrimitive.Loading
     ref={ref}

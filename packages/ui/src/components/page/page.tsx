@@ -24,16 +24,26 @@ export interface PageHeaderButtonProps {
 }
 
 export interface PageHeaderProps {
+  /** Page.Header only (legacy; prefer Page.HeaderV2). */
   backLink?: PageHeaderBackProps
+  /** Page.Header only (legacy; prefer Page.HeaderV2). */
   logoName?: LogoPropsV2['name']
+  /** Set on Page.Header and Page.HeaderV2. */
   title: ReactNode
+  /** Set on Page.Header and Page.HeaderV2. */
   iconName?: IconPropsV2['name']
+  /** Page.Header only (legacy; prefer Page.HeaderV2). */
   iconSize?: '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  /** Set on Page.Header and Page.HeaderV2. One short line under the title. */
   description?: ReactNode
   children?: ReactNode
+  /** Page.Header only (legacy; prefer Page.HeaderV2). */
   favoriteProps?: Omit<FavoriteIconProps, 'className'>
+  /** Page.Header only (legacy; prefer Page.HeaderV2). */
   isLoading?: boolean
+  /** Set on Page.Header and Page.HeaderV2. The page's actions, at the end of the title row. See the standard page pattern for the accepted sets. */
   actions?: ReactNode
+  /** Page.Header only (legacy; prefer Page.HeaderV2). */
   headerActions?: ReactNode
 }
 

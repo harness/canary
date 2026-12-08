@@ -1,5 +1,0 @@
-{
-  "export": "ScrollArea",
-  "source": "packages/ui/src/components/scroll-area.tsx",
-  "slug": "scroll-area"
-}

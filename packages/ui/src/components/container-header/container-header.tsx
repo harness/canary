@@ -18,6 +18,7 @@ export interface ContainerHeaderProps {
   renderDescription?: (description: ReactElement) => ReactNode
 }
 
+/** A header block with a title, optional caption above it, optional actions beside it, and an optional description below. */
 export const ContainerHeader: FC<ContainerHeaderProps> = ({
   title,
   caption,

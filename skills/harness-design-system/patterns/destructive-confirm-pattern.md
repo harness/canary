@@ -1,7 +1,6 @@
 Page-level patterns compose existing components. They add no new components and no new
 tokens. Every name below is a real export from `@harnessio/ui/components` unless a line says
-otherwise; check its props in the component's `references/props.json` where one exists,
-otherwise in the installed package's `dist/components.d.ts`.
+otherwise; run `node <skill folder>/scripts/describe-component.mjs <Export>` for its props (it reads the installed package types).
 
 Labels, copy, routing, and data fetching are the consuming app's decision. This file fixes
 structure and components, not wording.
@@ -18,13 +17,13 @@ structure and components, not wording.
 - [Known gaps](#known-gaps)
 
 **Use when:** a person deletes one entity (pipeline, connector, secret, user group, template),
-deletes several selected rows at once, or takes another irreversible action whose loss cannot
-be recovered.
+or deletes several selected rows at once.
 
 **Do not use when:** the person is closing a drawer or leaving a page with unsaved changes (use
 `ExitConfirmDialog`), the person is editing something (use the
-[edit-drawer-pattern](./edit-drawer-pattern.md)), or the action is not destructive, such as
-saving, applying or creating (no confirmation is needed).
+[edit-drawer-pattern](./edit-drawer-pattern.md)), or the action is not a delete. Saving, applying, creating and non-delete actions such as
+revoking, disabling, deactivating, archiving or stopping get no destructive dialog by default
+and run directly from their trigger.
 
 Delete always uses this dialog, never a drawer, even when the delete starts inside a drawer.
 Open the dialog over the drawer.
@@ -39,9 +38,11 @@ Open the dialog over the drawer.
    delete behavior, and `AlertDialog` is built on `Dialog`. "Friction dialog", "the `danger`
    theme" and `DeleteAlertDialog` are one component. It is controlled with `open` and
    `onClose`, runs `deleteFn(identifier)` on confirm, and shows loading and error states from
-   `isLoading` and `error`.
-3. **`AlertDialog`** (optional): for a destructive or irreversible action that is not a delete.
-   Use the `warning` or `danger` theme. See [alert-dialog](../alert-dialog/SKILL.md).
+   `isLoading` and `error`. It does not close itself: Cancel calls `onClose`, but when `deleteFn`
+   succeeds you must set `open` to false yourself. On failure, keep it open and pass `error`.
+3. **`AlertDialog`** (optional): a non-delete action gets a confirmation only when the user or
+   the product asks for one. Then use `AlertDialog` with the `warning` theme, not the delete
+   dialog. See [alert-dialog](../alert-dialog/SKILL.md).
 
 **Wording:** the dialog title and the confirm button both name the action. A title of "Delete
 pipeline?" gets the button "Delete". Pass `title` and `deleteConfirmText` every time (see Known
@@ -144,6 +145,8 @@ with `undefined`, so read the selection from your own state instead of the argum
 - Don't use a different confirmation per entity type. People should meet the same dialog for
   every delete.
 - Don't use generic button labels such as "Yes", "OK" or "Confirm".
+- Don't put a destructive dialog on a non-delete action by default, such as revoke, disable,
+  archive or stop. Add a confirmation only when asked.
 - Don't use this dialog for unsaved changes. That is `ExitConfirmDialog`.
 - Don't ask for a typed name per item in a bulk delete.
 
@@ -169,6 +172,9 @@ with `undefined`, so read the selection from your own state instead of the argum
 - **Hard-coded failure title.** When a delete fails the dialog shows an alert titled "Failed
   to perform delete operation". The description comes from the `error` you pass, so pass one
   that says what happened and how to fix it.
+- **No rule for a standalone Delete button.** The anatomy covers overflow menu items and table
+  actions. Where a Delete button that is not in a menu goes, such as on a details page, is not
+  settled. Open the same dialog from it and raise placement with the design system team.
 - **Typed keyword is English.** `deletionKeyword` defaults to `DELETE`. Pass a localised
   keyword if your product is localised.
 - **No rule yet for typed confirmation.** The split above is a proposal.

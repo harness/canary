@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ManageNavigation } from '../index'
 
 // Mock dependencies
-vi.mock('@/components', () => ({
+vi.mock('../../button', () => ({
   Button: ({ children, onClick, disabled, variant, size, iconOnly, tooltipProps, ...props }: any) => (
     <button
       data-testid={`button-${typeof children === 'string' ? children.toLowerCase().replace(/\s+/g, '-') : 'custom'}`}
@@ -21,8 +21,14 @@ vi.mock('@/components', () => ({
     >
       {children}
     </button>
-  ),
-  ButtonLayout: ({ children }: { children: React.ReactNode }) => <div data-testid="button-layout">{children}</div>,
+  )
+}))
+
+vi.mock('../../button-layout', () => ({
+  ButtonLayout: ({ children }: { children: React.ReactNode }) => <div data-testid="button-layout">{children}</div>
+}))
+
+vi.mock('../../dialog', () => ({
   Dialog: {
     Root: ({
       children,
@@ -63,10 +69,16 @@ vi.mock('@/components', () => ({
         {children}
       </button>
     )
-  },
+  }
+}))
+
+vi.mock('../../icon-v2/icon-v2', () => ({
   IconV2: ({ name, size, className }: { name: string; size?: string; className?: string }) => (
     <span data-testid={`icon-${name}`} data-size={size} className={className} />
-  ),
+  )
+}))
+
+vi.mock('../../layout', () => ({
   Layout: {
     Grid: ({ children, gapY }: { children: React.ReactNode; gapY?: string }) => (
       <div data-testid="layout-grid" data-gap-y={gapY}>
@@ -89,7 +101,10 @@ vi.mock('@/components', () => ({
         </Tag>
       )
     }
-  },
+  }
+}))
+
+vi.mock('../../text', () => ({
   Text: ({ children, variant, color, align, className, as }: any) => {
     const Tag = as || 'span'
     return (

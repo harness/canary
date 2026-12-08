@@ -1,8 +1,14 @@
 import { ChangeEvent, FC, useMemo, useState } from 'react'
 
-import { Alert, AlertDialog, Message, MessageTheme, Text, TextInput } from '@/components'
 import { useTranslation } from '@/context'
 import { getErrorMessage } from '@utils/utils'
+
+import { Alert } from '../alert'
+import { AlertDialog } from '../alert-dialog'
+import { MessageTheme } from '../form-primitives/form-primitives.types'
+import { Message } from '../form-primitives/message'
+import { TextInput } from '../inputs/text-input'
+import { Text } from '../text'
 
 export interface DeleteAlertDialogProps {
   open: boolean

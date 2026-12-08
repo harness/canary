@@ -1,5 +1,6 @@
-import { Button, IconV2, SearchInput } from '@/components'
-
+import { Button } from '../../../../button'
+import { IconV2 } from '../../../../icon-v2/icon-v2'
+import { SearchInput } from '../../../../inputs/search-input'
 import { FilterFieldConfig } from '../../../types'
 
 interface TextFilterProps {

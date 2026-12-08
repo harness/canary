@@ -1,7 +1,12 @@
 import { ChangeEvent, FC, HTMLAttributes, KeyboardEvent, PropsWithChildren, ReactNode, RefObject } from 'react'
 
-import { Button, IconV2, Illustration, Input, Text } from '@/components'
 import { cn } from '@utils/cn'
+
+import { Button } from '../button'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { Illustration } from '../illustration/illustration'
+import { Input } from '../input'
+import { Text } from '../text'
 
 const Root: FC<PropsWithChildren<HTMLAttributes<HTMLElement>>> = ({ children }) => {
   return <div className="flex size-full max-w-[460px] flex-col bg-cn-1">{children}</div>

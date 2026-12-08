@@ -1,6 +1,10 @@
-import { ButtonGroup, ButtonGroupButtonProps, ButtonProps, Text, useCopyButton } from '@/components'
 import { useRouterContext } from '@/context'
 import { getTrimmedSha } from '@/utils'
+
+import { ButtonProps } from './button'
+import { ButtonGroup, ButtonGroupButtonProps } from './button-group'
+import { useCopyButton } from './copy-button/use-copy-button'
+import { Text } from './text'
 
 interface CommitCopyActionsProps {
   sha: string

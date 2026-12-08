@@ -1,15 +1,12 @@
 import { CSSProperties, ReactNode, useCallback, useEffect, useState } from 'react'
 
-import {
-  DropdownMenu,
-  SearchInput,
-  SearchInputProps,
-  Text,
-  useSearchableDropdownKeyboardNavigation
-} from '@/components'
 import { useTranslation } from '@/context'
 import { cn } from '@utils/cn'
 import fuzzysort from 'fuzzysort'
+
+import { DropdownMenu, useSearchableDropdownKeyboardNavigation } from './dropdown-menu'
+import { SearchInput, SearchInputProps } from './inputs/search-input'
+import { Text } from './text'
 
 const markedFileClassName = 'w-full text-cn-1'
 const MAX_FILES = 50

@@ -9,7 +9,7 @@ const linkCalls: Array<Record<string, unknown>> = []
 const paginationCalls: Array<Record<string, unknown>> = []
 const textCalls: Array<Record<string, unknown>> = []
 
-vi.mock('@/components', () => {
+vi.mock('../link', () => {
   const mockLink = ({ children, onClick, ...props }: any) => {
     linkCalls.push(props)
     const { to, href, ...rest } = props
@@ -22,6 +22,12 @@ vi.mock('@/components', () => {
     )
   }
 
+  return {
+    Link: mockLink
+  }
+})
+
+vi.mock('../pagination/pagination', () => {
   const mockPagination = ({ children, getPrevPageLink, getNextPageLink, ...props }: any) => {
     paginationCalls.push({ ...props, getPrevPageLink, getNextPageLink })
     return (
@@ -31,6 +37,12 @@ vi.mock('@/components', () => {
     )
   }
 
+  return {
+    Pagination: mockPagination
+  }
+})
+
+vi.mock('../text', () => {
   const mockText = ({ children, truncate, variant, color, ...props }: any) => {
     textCalls.push({ truncate, variant, color, ...props })
     return (
@@ -47,9 +59,12 @@ vi.mock('@/components', () => {
   }
 
   return {
-    Link: mockLink,
-    Pagination: mockPagination,
-    Text: mockText,
+    Text: mockText
+  }
+})
+
+vi.mock('../tooltip', () => {
+  return {
     withTooltip: (Comp: any) => Comp
   }
 })

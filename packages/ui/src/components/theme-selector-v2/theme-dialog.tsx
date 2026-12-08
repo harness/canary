@@ -1,20 +1,17 @@
 import { FC, useState } from 'react'
 
-import {
-  Dialog,
-  getModeColorContrastFromFullTheme,
-  IconV2,
-  Select,
-  SelectValueOption,
-  Separator,
-  Text
-} from '@/components'
 import { ColorType, ContrastType, ModeType } from '@/context/theme'
 import darkModeImage from '@/svgs/theme-dark.png'
 import lightModeImage from '@/svgs/theme-light.png'
 import { cn } from '@/utils/cn'
 
+import { Dialog } from '../dialog'
+import { Select, SelectValueOption } from '../form-primitives/select'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { Separator } from '../separator'
+import { Text } from '../text'
 import { AccentColor, GrayColor, ThemeDialogProps } from './types'
+import { getModeColorContrastFromFullTheme } from './utils'
 
 const contrastOptions: SelectValueOption<ContrastType>[] = Object.entries(ContrastType).map(([key, value]) => ({
   label: key,

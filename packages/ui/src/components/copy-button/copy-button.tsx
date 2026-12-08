@@ -1,6 +1,7 @@
 import { forwardRef } from 'react'
 
-import { Button, ButtonSizes, useCopyButton, UseCopyButtonProps, type ButtonVariants } from '@/components'
+import { Button, ButtonSizes, type ButtonVariants } from '../button'
+import { useCopyButton, UseCopyButtonProps } from './use-copy-button'
 
 export interface CopyButtonProps extends Omit<UseCopyButtonProps, 'copyData'> {
   name: string | (() => string)

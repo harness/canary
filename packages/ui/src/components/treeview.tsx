@@ -1,10 +1,12 @@
 import * as React from 'react'
 import { createContext, forwardRef, useCallback, useContext, useEffect, useState } from 'react'
 
-import { IconV2, ScrollArea } from '@/components'
 import { ExecutionState } from '@/types'
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import { cn } from '@utils/cn'
+
+import { IconV2 } from './icon-v2/icon-v2'
+import { ScrollArea } from './scroll-area'
 
 type ExecutionDetail = {
   status: ExecutionState
@@ -143,7 +145,7 @@ const Tree = forwardRef<HTMLDivElement, TreeViewProps>(
               type="multiple"
               defaultValue={expendedItems}
               value={expendedItems}
-              className="gap-cn-sm flex flex-col"
+              className="flex flex-col gap-cn-sm"
               onValueChange={value => setExpendedItems(prev => [...(prev ?? []), value[0]])}
               dir={dir as Direction}
             >
@@ -176,7 +178,7 @@ const Folder = forwardRef<HTMLDivElement, FolderProps & React.HTMLAttributes<HTM
         {...props}
         ref={ref}
         value={value}
-        className="pb-cn-sm -mb-cn-sm relative size-full overflow-hidden"
+        className="relative -mb-cn-sm size-full overflow-hidden pb-cn-sm"
       >
         <AccordionPrimitive.Trigger
           className={cn(
@@ -199,21 +201,21 @@ const Folder = forwardRef<HTMLDivElement, FolderProps & React.HTMLAttributes<HTM
             className={cn('text-cn-3 mt-cn-3xs', expendedItems?.includes(value) && 'rotate-90')}
             size="2xs"
           />
-          <div className="gap-x-cn-xs flex w-full justify-between">
-            <div className="gap-x-cn-xs flex">
+          <div className="flex w-full justify-between gap-x-cn-xs">
+            <div className="flex gap-x-cn-xs">
               <div className="flex size-5 flex-none items-center justify-center">{getStatusIcon(status)}</div>
-              <span className="text-cn-1 mt-cn-4xs select-none text-left leading-cn-16">
+              <span className="mt-cn-4xs select-none text-left leading-cn-16 text-cn-1">
                 {element}&nbsp;<span className="text-cn-3">({React.Children.count(children)})</span>
               </span>
             </div>
-            <span className="text-cn-2 flex-none select-none">{duration ?? '--'}</span>
+            <span className="flex-none select-none text-cn-2">{duration ?? '--'}</span>
           </div>
         </AccordionPrimitive.Trigger>
-        <AccordionPrimitive.Content className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down px-cn-lg text-cn-size-2 relative h-full overflow-visible">
+        <AccordionPrimitive.Content className="relative h-full overflow-visible px-cn-lg text-cn-size-2 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
           <AccordionPrimitive.Root
             dir={direction}
             type="multiple"
-            className="mt-cn-sm rtl:mr-cn-lg gap-cn-sm flex flex-col"
+            className="mt-cn-sm flex flex-col gap-cn-sm rtl:mr-cn-lg"
             defaultValue={expendedItems}
             value={expendedItems}
             onValueChange={value => {
@@ -285,12 +287,12 @@ const File = forwardRef<
             selectItem(value)
           }}
         >
-          <div className="pl-cn-md gap-x-cn-xs relative flex w-full justify-between">
-            <div className="gap-x-cn-xs flex">
+          <div className="relative flex w-full justify-between gap-x-cn-xs pl-cn-md">
+            <div className="flex gap-x-cn-xs">
               <div className="flex size-5 flex-none items-center justify-center">{getStatusIcon(status)}</div>
-              <span className="text-cn-1 mt-cn-4xs select-none text-left leading-cn-16">{children}</span>
+              <span className="mt-cn-4xs select-none text-left leading-cn-16 text-cn-1">{children}</span>
             </div>
-            <span className="text-cn-2 flex-none select-none">{duration ?? '--'}</span>
+            <span className="flex-none select-none text-cn-2">{duration ?? '--'}</span>
           </div>
         </AccordionPrimitive.Trigger>
       </AccordionPrimitive.Item>
@@ -347,7 +349,7 @@ const CollapseButton = forwardRef<
     return (
       <button
         // variant={'ghost'}
-        className="p-cn-3xs bottom-cn-3xs right-cn-xs absolute h-8 w-fit"
+        className="absolute bottom-cn-3xs right-cn-xs h-8 w-fit p-cn-3xs"
         onClick={expendedItems && expendedItems.length > 0 ? closeAll : () => expendAllTree(elements)}
         ref={ref}
         {...props}

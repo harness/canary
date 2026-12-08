@@ -1,7 +1,10 @@
-import { Avatar, Button, DropdownMenu, IconV2 } from '@/components'
 import { useRouterContext } from '@/context'
 import { noop } from 'lodash-es'
 
+import { Avatar } from '../avatar'
+import { Button } from '../button'
+import { DropdownMenu } from '../dropdown-menu'
+import { IconV2 } from '../icon-v2/icon-v2'
 import { RouteDefinitions } from './types'
 
 export default function AvatarDropdown({ routes }: { routes?: RouteDefinitions }) {

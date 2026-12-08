@@ -1,10 +1,16 @@
 import { FC, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { Alert, Button, ButtonLayout, Dialog, FormInput, FormWrapper } from '@/components'
 import { UsererrorError } from '@/types'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod/v3'
+
+import { Alert } from '../alert'
+import { Button } from '../button'
+import { ButtonLayout } from '../button-layout'
+import { Dialog } from '../dialog'
+import { FormInput } from '../form-input'
+import { FormWrapper } from '../form-primitives/form-wrapper'
 
 export interface CommitSuggestionsFormType {
   message?: string

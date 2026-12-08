@@ -1,7 +1,10 @@
 import { FC } from 'react'
 
-import { Layout, Skeleton, Text } from '@/components'
 import type { TextProps } from '@/components/text'
+
+import { Layout } from './layout'
+import { Skeleton } from './skeletons'
+import { Text } from './text'
 
 type GapSize = 'none' | '4xs' | '3xs' | '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl'
 

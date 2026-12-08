@@ -1,8 +1,12 @@
 import { isValidElement, ReactNode, useCallback, useLayoutEffect, useRef, useState } from 'react'
 
-import { Layout, Separator, Skeleton, Text } from '@/components'
 import { useResizeObserver } from '@/hooks'
 import { cn, wrapConditionalObjectElement } from '@/utils'
+
+import { Layout } from './layout'
+import { Separator } from './separator'
+import { Skeleton } from './skeletons'
+import { Text } from './text'
 
 export type ViewOnlyItemLayout = 'horizontal' | 'vertical'
 
@@ -193,7 +197,7 @@ export const ViewOnly = ({
         )}
       </Layout.Grid>
 
-      <Separator className="group-last:hidden mb-cn-md" />
+      <Separator className="mb-cn-md group-last:hidden" />
     </Layout.Grid>
   )
 }

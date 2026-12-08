@@ -1,8 +1,9 @@
 import { createContext, FormHTMLAttributes, ReactNode } from 'react'
 import { FieldValues, FormProvider, UseFormReturn } from 'react-hook-form'
 
-import { InputOrientationProp } from '@/components'
 import { cn } from '@utils/cn'
+
+import { InputOrientationProp } from './control-group'
 
 interface FormWrapperProps<T extends FieldValues>
   extends FormHTMLAttributes<HTMLFormElement>,

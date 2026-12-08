@@ -1,10 +1,10 @@
 import { FC } from 'react'
 
-import { Chat } from '@/components'
+import { Chat } from './chat'
 
 export const ChatEmptyPreviewWrapper: FC = () => {
   return (
-    <div className="border-cn-3 h-[calc(100vh-var(--cn-page-nav-full-height))] border-r">
+    <div className="h-[calc(100vh-var(--cn-page-nav-full-height))] border-r border-cn-3">
       <Chat.Root>
         <Chat.Body>
           <Chat.EmptyState />

@@ -1,5 +1,5 @@
-import { Layout, Sidebar } from '@/components'
-
+import { Layout } from '../layout'
+import { Sidebar } from '../sidebar'
 import Header from './header'
 
 export const SidebarLayout = ({
@@ -19,7 +19,7 @@ export const SidebarLayout = ({
 
         <Sidebar.Rail animate className="top-[var(--cn-header-height)]" />
 
-        <Sidebar.Inset className="bg-cn-1 grid grid-cols-[auto_1fr] border border-l-0 rounded-t-cn-3 cn-content-full-height mr-cn-2xs">
+        <Sidebar.Inset className="cn-content-full-height mr-cn-2xs grid grid-cols-[auto_1fr] rounded-t-cn-3 border border-l-0 bg-cn-1">
           <div className="overflow-y-auto overflow-x-hidden">{chat}</div>
           <div className="overflow-y-auto overflow-x-hidden">{mainContent}</div>
         </Sidebar.Inset>

@@ -1,7 +1,7 @@
 import { ComponentProps, ComponentType, forwardRef, ForwardRefExoticComponent, useContext } from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 
-import { FormWrapperContext } from '@/components'
+import { FormWrapperContext } from '../../form-primitives/form-wrapper'
 
 type ControllerProps = ComponentProps<typeof Controller>
 type ControllerRenderPropsParamsType = Parameters<NonNullable<ControllerProps['render']>>[0]

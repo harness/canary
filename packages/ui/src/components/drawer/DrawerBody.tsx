@@ -1,7 +1,8 @@
 import { forwardRef } from 'react'
 
-import { ScrollArea, ScrollAreaProps, useScrollArea } from '@/components'
 import { cn } from '@/utils'
+
+import { ScrollArea, ScrollAreaProps, useScrollArea } from '../scroll-area'
 
 export const DrawerBody = forwardRef<
   HTMLDivElement,

@@ -1,6 +1,6 @@
 import { KeyboardEvent, useEffect, useState } from 'react'
 
-import { TextInput } from '@/components'
+import { TextInput } from '../inputs/text-input'
 
 const digitsOnly = (raw: string) => raw.replace(/\D/g, '')
 

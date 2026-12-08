@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { Button, ButtonLayout, Dialog, IconV2, Layout, Text } from '@/components'
 import useDragAndDrop from '@/hooks/use-drag-and-drop'
 import { MenuGroupType, NavbarItemType } from '@components/app-sidebar/types'
 import { closestCenter, DndContext } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
 
+import { Button } from '../button'
+import { ButtonLayout } from '../button-layout'
+import { Dialog } from '../dialog'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { Layout } from '../layout'
+import { Text } from '../text'
 import { DraggableItem } from './draggable-item'
 
 interface ManageNavigationProps {
@@ -154,7 +159,7 @@ export const ManageNavigation = ({
                               justify="between"
                               gapX="xs"
                               align="center"
-                              className="hover:bg-cn-3 w-full grow cursor-grab rounded active:cursor-grabbing"
+                              className="w-full grow cursor-grab rounded hover:bg-cn-3 active:cursor-grabbing"
                             >
                               <Button {...attributes} {...listeners} variant="transparent" className="justify-start">
                                 <IconV2 name="grip-dots" size="xs" />

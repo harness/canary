@@ -1,8 +1,14 @@
 import { ChangeEvent, Fragment, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 
-import { Breadcrumb, CopyButton, Layout, Tag, Text, TextInput } from '@/components'
 import { useRouterContext } from '@/context'
 import { decodeURIComponentIfValid } from '@utils/utils'
+
+import { Breadcrumb } from './breadcrumb'
+import { CopyButton } from './copy-button/copy-button'
+import { TextInput } from './inputs/text-input'
+import { Layout } from './layout'
+import { Tag } from './tag'
+import { Text } from './text'
 
 interface InputPathBreadcrumbItemProps {
   path: string

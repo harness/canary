@@ -1,19 +1,18 @@
 import { FC, useCallback, useMemo } from 'react'
 
-import {
-  DropdownMenu,
-  FileToolbarActions,
-  IconV2,
-  Layout,
-  Separator,
-  StackedList,
-  Tabs,
-  Tag,
-  Text,
-  ViewTypeValue
-} from '@/components'
 import { useCustomDialogTrigger } from '@/context'
 import { BranchSelectorTab } from '@/types'
+
+import { DropdownMenu } from '../dropdown-menu'
+import { FileToolbarActions } from '../file-toolbar-actions'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { Layout } from '../layout'
+import { Separator } from '../separator'
+import { StackedList } from '../stacked-list'
+import { Tabs } from '../tabs'
+import { Tag } from '../tag'
+import { Text } from '../text'
+import { ViewTypeValue } from './types'
 
 export interface FileViewerControlBarProps {
   view: ViewTypeValue

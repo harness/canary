@@ -1,6 +1,6 @@
-import { CopyTag, Link, Tag } from '@/components'
-
-import type { TagProps } from './tag'
+import { CopyTag } from './copy-tag'
+import { Link } from './link'
+import { Tag, type TagProps } from './tag'
 
 interface BranchTagProps {
   /** The branch to show. It is also what the copy button copies and where the link goes. */

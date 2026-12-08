@@ -1,11 +1,15 @@
 import React from 'react'
 import { FormProvider, useForm, UseFormReturn, type DefaultValues } from 'react-hook-form'
 
-import { Checkbox, FormWrapperContext, Radio, Select, TextInput } from '@/components'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { Checkbox } from '../../checkbox'
+import { FormWrapperContext } from '../../form-primitives/form-wrapper'
+import { Select } from '../../form-primitives/select'
+import { TextInput } from '../../inputs/text-input'
+import { Radio } from '../../radio'
 import { withForm } from '../components/form-hoc'
 
 const mockState = vi.hoisted(() => ({
@@ -15,12 +19,20 @@ const mockState = vi.hoisted(() => ({
   lastSelectProps: undefined as any
 }))
 
-vi.mock('@/components', () => {
-  const { forwardRef, createContext } = React
+vi.mock('../../form-primitives/form-wrapper', () => {
+  const { createContext } = React
 
   const context = createContext<{ orientation: 'vertical' | 'horizontal' }>({
     orientation: 'vertical'
   })
+
+  return {
+    FormWrapperContext: context
+  }
+})
+
+vi.mock('../../checkbox', () => {
+  const { forwardRef } = React
 
   const TextInput = forwardRef<HTMLInputElement, any>((props, ref) => {
     mockState.lastTextInputProps = props
@@ -63,6 +75,63 @@ vi.mock('@/components', () => {
   })
   Checkbox.displayName = 'CheckboxMock'
 
+  return {
+    Checkbox
+  }
+})
+
+vi.mock('../../multi-select', () => {
+  const MultiSelect = ({ onChange, value, ...props }: any) => (
+    <button
+      type="button"
+      data-testid="multi-select"
+      onClick={() => onChange?.([...(Array.isArray(value) ? value : []), 'one'])}
+      {...props}
+    >
+      MultiSelect
+    </button>
+  )
+
+  return {
+    MultiSelect
+  }
+})
+
+vi.mock('../../inputs/number-input', () => {
+  const { forwardRef } = React
+
+  const TextInput = forwardRef<HTMLInputElement, any>((props, ref) => {
+    mockState.lastTextInputProps = props
+    return (
+      <input
+        ref={ref}
+        data-testid="text-input"
+        value={props.value ?? ''}
+        data-orientation={props.orientation}
+        data-error={props.error}
+        onChange={event => props.onChange?.(event)}
+        {...props}
+      />
+    )
+  })
+  TextInput.displayName = 'TextInputMock'
+
+  const Textarea = forwardRef<HTMLTextAreaElement, any>((props, ref) => (
+    <textarea ref={ref} data-testid="textarea-input" value={props.value ?? ''} {...props} />
+  ))
+  Textarea.displayName = 'TextareaMock'
+
+  const NumberInput = forwardRef<HTMLInputElement, any>((props, ref) => (
+    <input ref={ref} data-testid="number-input" type="number" value={props.value ?? ''} {...props} />
+  ))
+  NumberInput.displayName = 'NumberInputMock'
+
+  return {
+    NumberInput
+  }
+})
+
+vi.mock('../../radio', () => {
   const RadioRoot = ({ onValueChange, value, ...props }: any) => {
     mockState.lastRadioProps = { onValueChange, value, ...props }
     return (
@@ -77,16 +146,54 @@ vi.mock('@/components', () => {
     )
   }
 
-  const MultiSelect = ({ onChange, value, ...props }: any) => (
-    <button
-      type="button"
-      data-testid="multi-select"
-      onClick={() => onChange?.([...(Array.isArray(value) ? value : []), 'one'])}
-      {...props}
-    >
-      MultiSelect
-    </button>
-  )
+  return {
+    Radio: { Root: RadioRoot }
+  }
+})
+
+vi.mock('../../form-primitives/select', () => {
+  const { forwardRef } = React
+
+  const TextInput = forwardRef<HTMLInputElement, any>((props, ref) => {
+    mockState.lastTextInputProps = props
+    return (
+      <input
+        ref={ref}
+        data-testid="text-input"
+        value={props.value ?? ''}
+        data-orientation={props.orientation}
+        data-error={props.error}
+        onChange={event => props.onChange?.(event)}
+        {...props}
+      />
+    )
+  })
+  TextInput.displayName = 'TextInputMock'
+
+  const Textarea = forwardRef<HTMLTextAreaElement, any>((props, ref) => (
+    <textarea ref={ref} data-testid="textarea-input" value={props.value ?? ''} {...props} />
+  ))
+  Textarea.displayName = 'TextareaMock'
+
+  const NumberInput = forwardRef<HTMLInputElement, any>((props, ref) => (
+    <input ref={ref} data-testid="number-input" type="number" value={props.value ?? ''} {...props} />
+  ))
+  NumberInput.displayName = 'NumberInputMock'
+
+  const Checkbox = forwardRef<HTMLInputElement, any>(({ onCheckedChange, checked, ...props }, ref) => {
+    mockState.lastCheckboxProps = { onCheckedChange, checked, ...props }
+    return (
+      <input
+        ref={ref}
+        type="checkbox"
+        data-testid="checkbox-input"
+        checked={!!checked}
+        onChange={event => onCheckedChange?.(event.target.checked)}
+        {...props}
+      />
+    )
+  })
+  Checkbox.displayName = 'CheckboxMock'
 
   const Select = forwardRef<HTMLButtonElement, any>(({ onChange, ...props }, ref) => {
     mockState.lastSelectProps = { onChange, ...props }
@@ -99,13 +206,59 @@ vi.mock('@/components', () => {
   Select.displayName = 'SelectMock'
 
   return {
-    FormWrapperContext: context,
-    Checkbox,
-    MultiSelect,
-    NumberInput,
-    Radio: { Root: RadioRoot },
-    Select,
-    Textarea,
+    Select
+  }
+})
+
+vi.mock('../../form-primitives/textarea', () => {
+  const { forwardRef } = React
+
+  const TextInput = forwardRef<HTMLInputElement, any>((props, ref) => {
+    mockState.lastTextInputProps = props
+    return (
+      <input
+        ref={ref}
+        data-testid="text-input"
+        value={props.value ?? ''}
+        data-orientation={props.orientation}
+        data-error={props.error}
+        onChange={event => props.onChange?.(event)}
+        {...props}
+      />
+    )
+  })
+  TextInput.displayName = 'TextInputMock'
+
+  const Textarea = forwardRef<HTMLTextAreaElement, any>((props, ref) => (
+    <textarea ref={ref} data-testid="textarea-input" value={props.value ?? ''} {...props} />
+  ))
+  Textarea.displayName = 'TextareaMock'
+
+  return {
+    Textarea
+  }
+})
+
+vi.mock('../../inputs/text-input', () => {
+  const { forwardRef } = React
+
+  const TextInput = forwardRef<HTMLInputElement, any>((props, ref) => {
+    mockState.lastTextInputProps = props
+    return (
+      <input
+        ref={ref}
+        data-testid="text-input"
+        value={props.value ?? ''}
+        data-orientation={props.orientation}
+        data-error={props.error}
+        onChange={event => props.onChange?.(event)}
+        {...props}
+      />
+    )
+  })
+  TextInput.displayName = 'TextInputMock'
+
+  return {
     TextInput
   }
 })

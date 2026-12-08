@@ -1,8 +1,8 @@
 import { HTMLAttributes } from 'react'
 
-import { Text } from '@/components'
 import { cn } from '@utils/cn'
 
+import { Text } from '../text'
 import { MessageTheme } from './form-primitives.types'
 
 interface MessageProps extends HTMLAttributes<HTMLDivElement> {

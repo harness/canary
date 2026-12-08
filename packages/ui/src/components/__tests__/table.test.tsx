@@ -1,7 +1,7 @@
-import type { PaginationProps } from '@/components'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
 
+import type { PaginationProps } from '../pagination/types'
 import { Table } from '../table'
 
 const paginationCalls: Array<Record<string, unknown>> = []
@@ -14,7 +14,7 @@ type RouterLinkCall = Record<string, unknown> & { onClick?: ((event?: unknown) =
 
 const routerLinkCalls: RouterLinkCall[] = []
 
-vi.mock('@/components', () => {
+vi.mock('../layout', () => {
   const Layout = {
     Horizontal: ({ children, gap, align, ...props }: any) => {
       layoutCalls.push({ gap, align, ...props })
@@ -26,6 +26,12 @@ vi.mock('@/components', () => {
     }
   }
 
+  return {
+    Layout
+  }
+})
+
+vi.mock('../text', () => {
   const Text = ({ children, as: Comp = 'span', truncate, variant, color, ...props }: any) => {
     textCalls.push({ as: Comp, truncate, variant, color, ...props })
     return (
@@ -41,6 +47,12 @@ vi.mock('@/components', () => {
     )
   }
 
+  return {
+    Text
+  }
+})
+
+vi.mock('../pagination/pagination', () => {
   const Pagination = ({ children, getPrevPageLink, getNextPageLink, ...props }: any) => {
     paginationCalls.push({ ...props, getPrevPageLink, getNextPageLink })
     return (
@@ -50,16 +62,34 @@ vi.mock('@/components', () => {
     )
   }
 
+  return {
+    Pagination
+  }
+})
+
+vi.mock('../icon-v2/icon-v2', () => {
   const IconV2 = ({ name, ...props }: any) => {
     iconCalls.push({ name, ...props })
     return <span data-testid={`icon-${name}`} {...props} />
   }
 
+  return {
+    IconV2
+  }
+})
+
+vi.mock('../separator', () => {
   const Separator = ({ orientation, ...props }: any) => {
     separatorCalls.push({ orientation, ...props })
     return <div data-testid="mock-separator" data-orientation={orientation} {...props} />
   }
 
+  return {
+    Separator
+  }
+})
+
+vi.mock('../tooltip', () => {
   const Tooltip = ({ children, content, ...props }: any) => {
     tooltipCalls.push({ content, ...props })
     return (
@@ -69,7 +99,9 @@ vi.mock('@/components', () => {
     )
   }
 
-  return { Layout, Text, Pagination, IconV2, Separator, Tooltip }
+  return {
+    Tooltip
+  }
 })
 
 vi.mock('@/context', () => ({

@@ -1,6 +1,5 @@
 // TODO: we should rethink the approach and stop using the @dnd-kit library
 
-import { Button, DropdownMenu, IconV2 } from '@/components'
 import SearchableDropdown from '@components/searchable-dropdown/searchable-dropdown'
 import { closestCenter, DndContext } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -8,6 +7,9 @@ import { CSS } from '@dnd-kit/utilities'
 import useDragAndDrop from '@hooks/use-drag-and-drop'
 import { cn } from '@utils/cn'
 
+import { Button } from '../button'
+import { DropdownMenu } from '../dropdown-menu'
+import { IconV2 } from '../icon-v2/icon-v2'
 import { useSort } from './sort-context'
 import { Direction, SortDirection, SortOption, SortValue } from './type'
 

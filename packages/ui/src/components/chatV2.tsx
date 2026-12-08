@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 
-import { Button, IconV2, Text } from '@/components'
+import { Button } from './button'
+import { IconV2 } from './icon-v2/icon-v2'
+import { Text } from './text'
 
 export const ChatV2 = () => {
   const [collapsed, setCollapsed] = useState(false)
@@ -20,7 +22,7 @@ export const ChatV2 = () => {
   return (
     <div
       ref={containerRef}
-      className="bg-cn-2 border-r p-cn-container h-full"
+      className="h-full border-r bg-cn-2 p-cn-container"
       style={{
         width: collapsed ? '80px' : '412px',
         transition: 'width 0.3s cubic-bezier(0.4,0,0.2,1)'

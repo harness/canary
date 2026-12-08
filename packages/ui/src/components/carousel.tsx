@@ -10,9 +10,11 @@ import {
   useState
 } from 'react'
 
-import { Button, IconV2 } from '@/components'
 import { cn } from '@/utils/cn'
 import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react'
+
+import { Button } from './button'
+import { IconV2 } from './icon-v2/icon-v2'
 
 type CarouselApi = UseEmblaCarouselType[1]
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>

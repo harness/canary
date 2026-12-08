@@ -1,8 +1,9 @@
 import { Children, createContext, forwardRef, isValidElement, ReactNode, useContext } from 'react'
 
-import { Button, ButtonLayout, IconV2NamesType } from '@/components'
-
+import { Button } from './button'
+import { ButtonLayout } from './button-layout'
 import { Dialog } from './dialog'
+import { IconV2NamesType } from './icon-v2/icon-v2'
 import { LogoV2NamesType } from './logo-v2'
 
 /** The tone of the dialog. Pick by what confirming does, not decoration. */

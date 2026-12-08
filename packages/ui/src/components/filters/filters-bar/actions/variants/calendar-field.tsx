@@ -1,9 +1,10 @@
 import { useState } from 'react'
 
-import { SearchInput, Calendar as UICalendar } from '@/components'
 import { cn } from '@utils/cn'
 import { format, isValid, parse } from 'date-fns'
 
+import { Calendar as UICalendar } from '../../../../calendar'
+import { SearchInput } from '../../../../inputs/search-input'
 import { FilterFieldConfig } from '../../../types'
 
 interface CalendarProps {

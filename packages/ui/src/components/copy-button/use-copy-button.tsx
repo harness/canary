@@ -1,7 +1,10 @@
 import { MouseEvent, useEffect, useState } from 'react'
 
-import { ButtonProps, IconPropsV2, IconV2, IconV2Color, toast } from '@/components'
 import copy from 'clipboard-copy'
+
+import { ButtonProps } from '../button'
+import { IconPropsV2, IconV2, IconV2Color } from '../icon-v2/icon-v2'
+import { toast } from '../toast/toasts'
 
 export interface UseCopyButtonProps {
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void

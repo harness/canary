@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import SearchableDropdown from './searchable-dropdown'
 
 // Mock dependencies
-vi.mock('@/components', () => ({
+vi.mock('../dropdown-menu', () => ({
   DropdownMenu: {
     Root: ({ children }: any) => <div data-testid="dropdown-root">{children}</div>,
     Trigger: ({ children, asChild }: any) => (
@@ -55,7 +55,10 @@ vi.mock('@/components', () => ({
     ),
     NoOptions: ({ children }: any) => <div data-testid="dropdown-no-options">{children}</div>,
     Separator: () => <div data-testid="dropdown-separator" />
-  },
+  }
+}))
+
+vi.mock('../inputs/search-input', () => ({
   SearchInput: ({ placeholder, value, searchValue, onChange }: any) => (
     <input
       data-testid="search-input"

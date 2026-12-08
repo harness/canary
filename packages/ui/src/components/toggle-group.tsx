@@ -11,18 +11,13 @@ import {
   useState
 } from 'react'
 
-import {
-  Button,
-  IconPropsV2,
-  IconV2,
-  IconV2NamesType,
-  TogglePropsIconOnly,
-  TogglePropsNotIconOnly,
-  toggleVariants
-} from '@/components'
 import { cn } from '@/utils'
 import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group'
 import { VariantProps } from 'class-variance-authority'
+
+import { Button } from './button'
+import { IconPropsV2, IconV2, IconV2NamesType } from './icon-v2/icon-v2'
+import { TogglePropsIconOnly, TogglePropsNotIconOnly, toggleVariants } from './toggle'
 
 type ToggleGroupVariant = VariantProps<typeof toggleVariants>['variant']
 type ToggleGroupSelectedVariant = 'primary' | 'secondary'

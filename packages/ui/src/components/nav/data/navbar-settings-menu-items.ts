@@ -1,5 +1,4 @@
-import { MenuGroupTypes } from '@/components'
-
+import { MenuGroupTypes } from '../../app-sidebar/types'
 import { GetNavbarMenuData } from '../types'
 
 export const getNavbarSettingsMenuData: GetNavbarMenuData = ({ t, routes, params }) => [

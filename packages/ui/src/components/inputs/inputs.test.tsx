@@ -13,7 +13,7 @@ vi.mock('@components/icon-v2', () => ({
   IconV2: ({ name, size }: any) => <span data-testid="icon" data-name={name} data-size={size} />
 }))
 
-vi.mock('@/components', () => ({
+vi.mock('../button', () => ({
   Button: ({ children, onClick, disabled, className, 'aria-label': ariaLabel, tabIndex }: any) => (
     <button
       data-testid="button"
@@ -25,8 +25,14 @@ vi.mock('@/components', () => ({
     >
       {children}
     </button>
-  ),
-  CommonInputsProp: {},
+  )
+}))
+
+vi.mock('./types', () => ({
+  CommonInputsProp: {}
+}))
+
+vi.mock('../form-primitives/control-group', () => ({
   ControlGroup: {
     Root: ({ children, className, orientation }: any) => (
       <div data-testid="control-group-root" className={className} data-orientation={orientation}>
@@ -35,12 +41,18 @@ vi.mock('@/components', () => ({
     ),
     LabelWrapper: ({ children }: any) => <div data-testid="label-wrapper">{children}</div>,
     InputWrapper: ({ children }: any) => <div data-testid="input-wrapper">{children}</div>
-  },
+  }
+}))
+
+vi.mock('../form-primitives/form-caption', () => ({
   FormCaption: ({ children, disabled, theme }: any) => (
     <div data-testid="form-caption" data-disabled={disabled} data-theme={theme}>
       {children}
     </div>
-  ),
+  )
+}))
+
+vi.mock('../form-primitives/label', () => ({
   Label: ({ children, disabled, optional, htmlFor, suffix, tooltipProps, tooltipContent }: any) => (
     <label
       data-testid="label"
@@ -53,7 +65,10 @@ vi.mock('@/components', () => ({
     >
       {children}
     </label>
-  ),
+  )
+}))
+
+vi.mock('../icon-v2/icon-v2', () => ({
   IconV2: ({ name, size }: any) => <span data-testid="icon" data-name={name} data-size={size} />
 }))
 

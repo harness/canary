@@ -1,8 +1,14 @@
 import { forwardRef, InputHTMLAttributes, ReactNode } from 'react'
 
-import { Caption, ControlGroup, IconPropsV2, IconV2, Label, Message, MessageTheme } from '@/components'
 import { cn } from '@utils/cn'
 import { cva, type VariantProps } from 'class-variance-authority'
+
+import { Caption } from './form-primitives/caption'
+import { ControlGroup } from './form-primitives/control-group'
+import { MessageTheme } from './form-primitives/form-primitives.types'
+import { Label } from './form-primitives/label'
+import { Message } from './form-primitives/message'
+import { IconPropsV2, IconV2 } from './icon-v2/icon-v2'
 
 export interface BaseInputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>,

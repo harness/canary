@@ -11,7 +11,6 @@ import {
   useState
 } from 'react'
 
-import { Button, Checkbox, IconV2, PaginationProps, Table, tableVariants } from '@/components'
 import {
   ColumnDef,
   ColumnPinningState,
@@ -32,6 +31,12 @@ import {
 } from '@tanstack/react-table'
 import { cn } from '@utils/cn'
 import { type VariantProps } from 'class-variance-authority'
+
+import { Button } from '../button'
+import { Checkbox } from '../checkbox'
+import { IconV2 } from '../icon-v2/icon-v2'
+import { PaginationProps } from '../pagination/types'
+import { Table, tableVariants } from '../table'
 
 import './types'
 

@@ -1,8 +1,8 @@
 import { ReactNode, useEffect } from 'react'
 
-import { IconV2 } from '@/components'
 import { cn } from '@/utils'
 
+import { IconV2 } from '../icon-v2/icon-v2'
 import { ParentStepProvider, useDrawerDualPaneContext } from './drawer-dual-pane-context'
 
 export type DrawerStepProps = {

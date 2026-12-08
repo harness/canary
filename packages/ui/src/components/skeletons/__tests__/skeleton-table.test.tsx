@@ -4,12 +4,15 @@ import { vi } from 'vitest'
 import { SkeletonTable, SkeletonTableProps } from '../skeleton-table'
 
 // Mock dependencies
-vi.mock('@/components', () => ({
+vi.mock('..', () => ({
   Skeleton: {
     Typography: ({ variant, className, ...props }: any) => (
       <div data-testid="skeleton-typography" data-variant={variant} className={className} {...props} />
     )
-  },
+  }
+}))
+
+vi.mock('../../table', () => ({
   Table: {
     Root: ({ children, className, disableHighlightOnHover, ...props }: any) => (
       <table data-testid="table-root" className={className} data-disable-highlight={disableHighlightOnHover} {...props}>

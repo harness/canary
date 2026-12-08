@@ -1,6 +1,7 @@
 import { FC } from 'react'
 
-import { StackedList, Tabs } from '@/components'
+import { StackedList } from '../stacked-list'
+import { Tabs } from '../tabs'
 
 export interface FileEditorControlBarProps {
   showPreview?: boolean

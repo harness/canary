@@ -1,8 +1,12 @@
 import { forwardRef, KeyboardEvent, useMemo, useRef } from 'react'
 
-import { Button, CommonInputsProp, ControlGroup, FormCaption, IconV2, Label } from '@/components'
-
+import { Button } from '../button'
+import { ControlGroup } from '../form-primitives/control-group'
+import { FormCaption } from '../form-primitives/form-caption'
+import { Label } from '../form-primitives/label'
+import { IconV2 } from '../icon-v2/icon-v2'
 import { BaseInput, InputProps } from './base-input'
+import { CommonInputsProp } from './types'
 
 export interface NumberInputProps extends CommonInputsProp, Omit<InputProps, 'type'> {
   hideStepper?: boolean
@@ -137,7 +141,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
               (!isStepperDisabled || !!suffix) && (
                 <div className="flex">
                   {!isStepperDisabled ? (
-                    <div className="flex flex-col overflow-hidden rounded-r-cn-input">
+                    <div className="rounded-r-cn-input flex flex-col overflow-hidden">
                       <Button
                         tabIndex={-1}
                         className="shrink rounded-cn-none"

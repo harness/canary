@@ -1,6 +1,7 @@
-import { Button, IconV2 } from '@/components'
 import SearchableDropdown from '@components/searchable-dropdown/searchable-dropdown'
 
+import { Button } from '../button'
+import { IconV2 } from '../icon-v2/icon-v2'
 import { useSort } from './sort-context'
 import { Direction, SortOption } from './type'
 

@@ -1,21 +1,16 @@
 import { Dispatch, FC, Fragment, ReactNode, Ref, SetStateAction } from 'react'
 
-import {
-  Button,
-  ButtonProps,
-  ButtonVariants,
-  Dialog,
-  IconPropsV2,
-  IconV2,
-  Illustration,
-  IllustrationsNameType,
-  Layout,
-  SplitButton,
-  Text
-} from '@/components'
 import { useRouterContext } from '@/context'
 import { cn } from '@utils/cn'
 import omit from 'lodash-es/omit'
+
+import { Button, ButtonProps, ButtonVariants } from './button'
+import { Dialog } from './dialog'
+import { IconPropsV2, IconV2 } from './icon-v2/icon-v2'
+import { Illustration, IllustrationsNameType } from './illustration/illustration'
+import { Layout } from './layout'
+import { SplitButton } from './split-button'
+import { Text } from './text'
 
 export interface NoDataProps {
   title: string

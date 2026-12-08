@@ -1,10 +1,10 @@
 import { ChangeEvent, KeyboardEvent, useEffect, useState } from 'react'
 
-import { TextInput } from '@/components'
 import { cn } from '@utils/cn'
 import { isValid, parse } from 'date-fns'
 import { formatInTimeZone } from 'date-fns-tz'
 
+import { TextInput } from '../inputs/text-input'
 import { shiftCivilDateTimeHours } from './timezone-utils'
 import type { CivilDateTime } from './types'
 

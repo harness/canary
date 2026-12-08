@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { MarkdownViewer } from '../index'
 
-vi.mock('@/components', async importOriginal => ({
-  ...(await importOriginal<typeof import('@/components')>()),
+vi.mock('../../copy-button/copy-button', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../copy-button/copy-button')>()),
   CopyButton: () => null
 }))
 

@@ -1,17 +1,11 @@
 import { ElementRef, forwardRef, MouseEvent, PropsWithoutRef, useCallback, useState } from 'react'
 
-import {
-  Button,
-  ButtonProps,
-  ButtonPropsIconOnlyRequired,
-  ButtonPropsRegular,
-  IconPropsV2,
-  IconV2,
-  IconV2NamesType
-} from '@/components'
 import * as TogglePrimitive from '@radix-ui/react-toggle'
 import { cn } from '@utils/cn'
 import { cva, type VariantProps } from 'class-variance-authority'
+
+import { Button, ButtonProps, ButtonPropsIconOnlyRequired, ButtonPropsRegular } from './button'
+import { IconPropsV2, IconV2, IconV2NamesType } from './icon-v2/icon-v2'
 
 export const toggleVariants = cva('cn-toggle', {
   variants: {

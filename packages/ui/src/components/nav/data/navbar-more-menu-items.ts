@@ -1,5 +1,4 @@
-import { MenuGroupTypes, NavbarItemType } from '@/components'
-
+import { MenuGroupTypes, NavbarItemType } from '../../app-sidebar/types'
 import { GetNavbarMenuData, NavEnum } from '../types'
 
 export const NavItems: Map<NavEnum, Omit<NavbarItemType, 'to'>> = new Map([

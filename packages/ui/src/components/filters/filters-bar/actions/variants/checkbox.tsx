@@ -1,7 +1,10 @@
 import { ReactNode, useCallback, useEffect, useState } from 'react'
 
-import { DropdownMenu, ScrollArea, SearchInput, useSearchableDropdownKeyboardNavigation } from '@/components'
 import { CheckboxOptions } from '@components/filters/types'
+
+import { DropdownMenu, useSearchableDropdownKeyboardNavigation } from '../../../../dropdown-menu'
+import { SearchInput } from '../../../../inputs/search-input'
+import { ScrollArea } from '../../../../scroll-area'
 
 interface CheckboxFilterProps {
   filter: Array<CheckboxOptions>

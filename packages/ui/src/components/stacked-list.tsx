@@ -1,9 +1,14 @@
 import { ComponentProps, FC, forwardRef, ReactNode } from 'react'
 
-import { Link, LinkProps, Pagination, PaginationProps, Text, TextProps, withTooltip } from '@/components'
 import { Slot, Slottable } from '@radix-ui/react-slot'
 import { cn } from '@utils/cn'
 import { cva, type VariantProps } from 'class-variance-authority'
+
+import { Link, LinkProps } from './link'
+import { Pagination } from './pagination/pagination'
+import { PaginationProps } from './pagination/types'
+import { Text, TextProps } from './text'
+import { withTooltip } from './tooltip'
 
 export const stackedListVariants = cva('cn-stacked-list', {
   variants: {

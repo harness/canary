@@ -1,5 +1,6 @@
-import { NavbarItemType } from '@/components'
 import { TFunctionWithFallback } from '@/context'
+
+import { NavbarItemType } from '../../app-sidebar/types'
 
 /**
  * No pinned menu items by default

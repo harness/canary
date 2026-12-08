@@ -1,9 +1,12 @@
 import * as React from 'react'
 
-import { Dialog, IconV2, ScrollArea, ScrollAreaProps } from '@/components'
 import { type DialogProps } from '@radix-ui/react-dialog'
 import { cn } from '@utils/cn'
 import { Command as CommandPrimitive } from 'cmdk'
+
+import { Dialog } from './dialog'
+import { IconV2 } from './icon-v2/icon-v2'
+import { ScrollArea, ScrollAreaProps } from './scroll-area'
 
 const CommandRoot = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,

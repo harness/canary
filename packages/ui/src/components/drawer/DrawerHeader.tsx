@@ -1,9 +1,11 @@
 import { Children, forwardRef, HTMLAttributes, ReactNode } from 'react'
 
-import { Button, IconV2, IconV2NamesType, LogoV2, LogoV2NamesType } from '@/components'
 import { cn, getComponentDisplayName } from '@/utils'
 import { Drawer as DrawerPrimitive } from 'vaul'
 
+import { Button } from '../button'
+import { IconV2, IconV2NamesType } from '../icon-v2/icon-v2'
+import { LogoV2, LogoV2NamesType } from '../logo-v2/logo-v2'
 import { DrawerHeaderV2, type DrawerHeaderV2Props } from './drawer-header-v2'
 import { DrawerTagline } from './Drawer.Tagline'
 
@@ -78,7 +80,7 @@ export const DrawerHeader = forwardRef<HTMLDivElement, DrawerHeaderProps>((props
   return (
     <div className={cn('cn-drawer-header', className)} ref={ref} {...rest}>
       {(!!titleChildren.length || !!IconOrLogoComp) && (
-        <div className="cn-drawer-header-top gap-cn-xs flex items-center">
+        <div className="cn-drawer-header-top flex items-center gap-cn-xs">
           {IconOrLogoComp}
           <div className="cn-drawer-header-title flex-1 overflow-hidden">{titleChildren}</div>
           {!hideClose && (

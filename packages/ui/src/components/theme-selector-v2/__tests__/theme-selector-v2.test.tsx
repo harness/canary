@@ -54,9 +54,7 @@ Object.defineProperty(window, 'matchMedia', {
 vi.mock('@/svgs/theme-dark.png', () => ({ default: 'dark-image' }))
 vi.mock('@/svgs/theme-light.png', () => ({ default: 'light-image' }))
 
-vi.mock('@/components', async () => {
-  const { getModeColorContrastFromFullTheme } = await vi.importActual<typeof import('../utils')>('../utils')
-
+vi.mock('../../dialog', async () => {
   const Dialog = {
     Root: ({ open, onOpenChange, children }: any) => (
       <div data-testid="dialog-root" data-open={String(open)}>
@@ -70,12 +68,26 @@ vi.mock('@/components', async () => {
     Body: ({ children }: { children: React.ReactNode }) => <section>{children}</section>
   }
 
+  return {
+    __esModule: true,
+    Dialog
+  }
+})
+
+vi.mock('../../icon-v2/icon-v2', async () => {
   const IconV2 = ({ name }: { name: string }) => (
     <span data-testid={`icon-${name}`} data-name={name}>
       {name}
     </span>
   )
 
+  return {
+    __esModule: true,
+    IconV2
+  }
+})
+
+vi.mock('../../form-primitives/select', async () => {
   const Select = ({
     value,
     options,
@@ -94,10 +106,24 @@ vi.mock('@/components', async () => {
     </div>
   )
 
+  return {
+    __esModule: true,
+    Select
+  }
+})
+
+vi.mock('../../separator', async () => {
   const Separator = ({ className }: { className?: string }) => (
     <div data-testid="separator" data-class={className ?? ''} />
   )
 
+  return {
+    __esModule: true,
+    Separator
+  }
+})
+
+vi.mock('../../text', async () => {
   const Text = ({
     children,
     as: Component = 'span',
@@ -112,11 +138,15 @@ vi.mock('@/components', async () => {
 
   return {
     __esModule: true,
-    Dialog,
-    IconV2,
-    Select,
-    Separator,
-    Text,
+    Text
+  }
+})
+
+vi.mock('../utils', async () => {
+  const { getModeColorContrastFromFullTheme } = await vi.importActual<typeof import('../utils')>('../utils')
+
+  return {
+    __esModule: true,
     getModeColorContrastFromFullTheme
   }
 })

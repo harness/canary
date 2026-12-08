@@ -14,7 +14,7 @@ vi.mock('@/context', () => ({
   })
 }))
 
-vi.mock('@/components', () => ({
+vi.mock('../../button', () => ({
   Button: ({ children, onClick, disabled, type, form, variant, theme, ...props }: any) => (
     <button
       data-testid="button"
@@ -28,12 +28,18 @@ vi.mock('@/components', () => ({
     >
       {children}
     </button>
-  ),
+  )
+}))
+
+vi.mock('../../button-layout', () => ({
   ButtonLayout: ({ children, ...props }: any) => (
     <div data-testid="button-layout" {...props}>
       {children}
     </div>
-  ),
+  )
+}))
+
+vi.mock('../../dialog', () => ({
   Dialog: {
     Root: ({ children, open, onOpenChange: _onOpenChange, ...props }: any) => (
       <div data-testid="dialog-root" data-open={open} {...props}>
@@ -70,12 +76,18 @@ vi.mock('@/components', () => ({
         {children}
       </button>
     )
-  },
+  }
+}))
+
+vi.mock('../../form-primitives/form-wrapper', () => ({
   FormWrapper: ({ children, id, onSubmit, ...props }: any) => (
     <form data-testid="form-wrapper" id={id} onSubmit={onSubmit} {...props}>
       {children}
     </form>
-  ),
+  )
+}))
+
+vi.mock('../../form-input', () => ({
   FormInput: {
     Text: React.forwardRef(function FormInputText(
       { id, label, placeholder, autoFocus, optional, ...props }: any,
@@ -119,12 +131,18 @@ vi.mock('@/components', () => ({
         </div>
       )
     })
-  },
+  }
+}))
+
+vi.mock('../../form-primitives/control-group', () => ({
   ControlGroup: ({ children, className, ...props }: any) => (
     <div data-testid="control-group" className={className} {...props}>
       {children}
     </div>
-  ),
+  )
+}))
+
+vi.mock('../../radio', () => ({
   Radio: {
     Item: ({ id, value, label, caption, ...props }: any) => (
       <div data-testid={`radio-item-${id}`} data-value={value} {...props}>
@@ -133,7 +151,10 @@ vi.mock('@/components', () => ({
         {caption && <div data-testid={`radio-caption-${id}`}>{caption}</div>}
       </div>
     )
-  },
+  }
+}))
+
+vi.mock('../../tag', () => ({
   Tag: ({ value, variant, theme, icon, className, ...props }: any) => (
     <span
       data-testid="tag"
@@ -146,20 +167,32 @@ vi.mock('@/components', () => ({
     >
       {value}
     </span>
-  ),
+  )
+}))
+
+vi.mock('../../link', () => ({
   Link: ({ children, to, target, ...props }: any) => (
     <a data-testid="link" href={to} target={target} {...props}>
       {children}
     </a>
-  ),
+  )
+}))
+
+vi.mock('../../form-primitives/message', () => ({
   Message: ({ children, theme, className, ...props }: any) => (
     <div data-testid="message" data-theme={theme} className={className} {...props}>
       {children}
     </div>
-  ),
+  )
+}))
+
+vi.mock('../../form-primitives/form-primitives.types', () => ({
   MessageTheme: {
     ERROR: 'error'
-  },
+  }
+}))
+
+vi.mock('../types', () => ({
   CommitToGitRefOption: {
     DIRECTLY: 'directly',
     NEW_BRANCH: 'new-branch'

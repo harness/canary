@@ -63,7 +63,7 @@ const mockUseScrollArea = vi.fn((_props?: any) => ({
   onScrollTop: vi.fn(),
   onScrollBottom: vi.fn()
 }))
-vi.mock('@/components', () => {
+vi.mock('../../button', () => {
   const mockButton = forwardRef<HTMLButtonElement, any>(({ children, onClick, tooltipProps, ...props }, ref) => (
     <button data-testid="button" ref={ref} data-tooltip={tooltipProps?.content} onClick={onClick} {...props}>
       {children}
@@ -71,7 +71,61 @@ vi.mock('@/components', () => {
   ))
   mockButton.displayName = 'MockButton'
 
+  return {
+    Button: mockButton
+  }
+})
+
+vi.mock('../../icon-v2/icon-v2', () => {
   const mockIcon = ({ name }: any) => <span data-testid="icon" data-name={name} />
+
+  return {
+    IconV2: mockIcon
+  }
+})
+
+vi.mock('../../layout', () => {
+  const mockHorizontal = ({ children, className, ...props }: any) => (
+    <div data-testid="layout-horizontal" className={className} {...props}>
+      {children}
+    </div>
+  )
+
+  return {
+    Layout: {
+      Horizontal: mockHorizontal
+    }
+  }
+})
+
+vi.mock('../../scroll-area', () => {
+  const mockScrollArea = vi.fn((props: any) => <div data-testid="scroll-area" {...props} />)
+
+  return {
+    ScrollArea: mockScrollArea,
+    useScrollArea: (props: any) => mockUseScrollArea(props)
+  }
+})
+
+vi.mock('../../separator', () => {
+  const mockButton = forwardRef<HTMLButtonElement, any>(({ children, onClick, tooltipProps, ...props }, ref) => (
+    <button data-testid="button" ref={ref} data-tooltip={tooltipProps?.content} onClick={onClick} {...props}>
+      {children}
+    </button>
+  ))
+  mockButton.displayName = 'MockButton'
+
+  const separator = forwardRef<HTMLDivElement, any>(({ className, ...props }, ref) => (
+    <div data-testid="separator" ref={ref} className={className} {...props} />
+  ))
+  separator.displayName = 'Separator'
+
+  return {
+    Separator: separator
+  }
+})
+
+vi.mock('../../text', () => {
   const mockText = ({ children, className, color, onMouseEnter, onMouseLeave, ...props }: any) => (
     <span
       data-testid="text"
@@ -85,29 +139,8 @@ vi.mock('@/components', () => {
     </span>
   )
 
-  const mockHorizontal = ({ children, className, ...props }: any) => (
-    <div data-testid="layout-horizontal" className={className} {...props}>
-      {children}
-    </div>
-  )
-
-  const mockScrollArea = vi.fn((props: any) => <div data-testid="scroll-area" {...props} />)
-
-  const separator = forwardRef<HTMLDivElement, any>(({ className, ...props }, ref) => (
-    <div data-testid="separator" ref={ref} className={className} {...props} />
-  ))
-  separator.displayName = 'Separator'
-
   return {
-    Button: mockButton,
-    IconV2: mockIcon,
-    Layout: {
-      Horizontal: mockHorizontal
-    },
-    ScrollArea: mockScrollArea,
-    Separator: separator,
-    Text: mockText,
-    useScrollArea: (props: any) => mockUseScrollArea(props)
+    Text: mockText
   }
 })
 

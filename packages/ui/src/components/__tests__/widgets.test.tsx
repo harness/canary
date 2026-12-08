@@ -5,7 +5,7 @@ import { Widgets } from '../widgets'
 
 const tMock = vi.fn((key: string, fallback?: string) => fallback ?? key)
 
-vi.mock('@/components', () => ({
+vi.mock('../layout', () => ({
   Layout: {
     Vertical: ({ children, className, ...props }: any) => (
       <div data-component="layout-vertical" data-testid="layout-vertical" className={className} {...props}>
@@ -17,17 +17,26 @@ vi.mock('@/components', () => ({
         {children}
       </div>
     )
-  },
+  }
+}))
+
+vi.mock('../link', () => ({
   Link: ({ children, to, suffixIcon, ...props }: any) => (
     <a data-component="link" data-suffix-icon={suffixIcon} href={to} {...props}>
       {children}
     </a>
-  ),
+  )
+}))
+
+vi.mock('../scroll-area', () => ({
   ScrollArea: ({ children, classNameContent, ...props }: any) => (
     <div data-component="scroll-area" data-testid="scroll-area" data-class-name-content={classNameContent} {...props}>
       {children}
     </div>
-  ),
+  )
+}))
+
+vi.mock('../text', () => ({
   Text: ({ children, as, variant, ...props }: any) => (
     <span data-component="text" data-as={as} data-variant={variant} {...props}>
       {children}

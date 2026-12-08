@@ -1,7 +1,10 @@
-import { NavbarItemType, Sidebar, SidebarItemProps } from '@/components'
 import { useTranslation } from '@/context'
 import { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
 import { wrapConditionalArrayElements } from '@utils/mergeUtils'
+
+import { Sidebar } from '../sidebar'
+import { SidebarItemProps } from '../sidebar/sidebar-item'
+import { NavbarItemType } from './types'
 
 interface NavbarItemProps {
   item: NavbarItemType

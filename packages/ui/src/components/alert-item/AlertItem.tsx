@@ -1,10 +1,11 @@
 import { Children, ComponentProps, forwardRef, isValidElement, ReactElement, ReactNode } from 'react'
 
-import { Link, LinkProps, TimeAgoCard } from '@/components'
 import { Layout } from '@components/layout'
 import { cn } from '@utils/cn'
 import { cva, type VariantProps } from 'class-variance-authority'
 
+import { Link, LinkProps } from '../link'
+import { TimeAgoCard } from '../time-ago-card'
 import { AlertItemDescription } from './AlertItemDescription'
 import { AlertItemLink } from './AlertItemLink'
 import { AlertItemTitle } from './AlertItemTitle'

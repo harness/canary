@@ -1,7 +1,9 @@
 import { useCallback, useRef, useState } from 'react'
 
-import { DropdownMenu, SearchInput } from '@/components'
 import { MenuGroupType, NavbarItemType } from '@components/app-sidebar/types'
+
+import { DropdownMenu } from '../dropdown-menu'
+import { SearchInput } from '../inputs/search-input'
 
 const filterItems = (categories: MenuGroupType[], query: string): MenuGroupType[] => {
   if (!query.trim()) return categories

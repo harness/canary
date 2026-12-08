@@ -1,9 +1,13 @@
 import { forwardRef, useMemo } from 'react'
 
-import { CommonInputsProp, ControlGroup, FormCaption, IconPropsV2, IconV2, Label } from '@/components'
 import { cn } from '@utils/cn'
 
+import { ControlGroup } from './form-primitives/control-group'
+import { FormCaption } from './form-primitives/form-caption'
+import { Label } from './form-primitives/label'
+import { IconPropsV2, IconV2 } from './icon-v2/icon-v2'
 import { BaseInput, InputProps } from './inputs/base-input'
+import { CommonInputsProp } from './inputs/types'
 
 export interface TimeInputProps extends CommonInputsProp, Omit<InputProps, 'type'> {
   /** Leading icon name. Defaults to 'clock'. Pass undefined to hide. */
@@ -68,7 +72,7 @@ const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>((props, ref) => {
         {icon ? (
           <span className="relative">
             <IconV2
-              className="left-cn-sm text-cn-3 pointer-events-none absolute top-1/2 z-[1] -translate-y-1/2"
+              className="pointer-events-none absolute left-cn-sm top-1/2 z-[1] -translate-y-1/2 text-cn-3"
               name={icon}
               size="xs"
             />

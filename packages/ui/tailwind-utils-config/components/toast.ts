@@ -12,7 +12,6 @@ export default {
     borderRadius: 'var(--cn-toast-radius)',
     borderWidth: 'var(--cn-toast-border)',
     boxShadow: 'var(--cn-shadow-3)',
-    userSelect: 'none',
     '@apply relative bg-cn-3 border-cn-2 text-cn-1': '',
 
     '&:has(.cn-toast-description-container-expanded)': {

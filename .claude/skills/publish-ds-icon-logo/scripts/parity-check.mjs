@@ -11,7 +11,7 @@
  * re-derives it through lib.mjs. If the result is byte-identical to the
  * committed file, the pipeline is faithful AND the bridge's exportAsync output
  * matches what the Figma REST API returns. If it differs, do not ship from the
- * bridge — fall back to the PAT path.
+ * bridge — use Route M, or the PAT path as a last resort.
  *
  * Usage:
  *   # list assets already committed, to pick a fixture that's still on the Figma page
@@ -228,7 +228,7 @@ async function main() {
         `     check its git log, then reconcile.\n` +
         `  3. The fixture was edited in Figma since it was exported, so the committed\n` +
         `     file is genuinely stale. Try a different fixture before concluding anything.\n\n` +
-        `Fall back to the PAT path (pnpm update:${type}s) until this passes.\n`
+        `Use Route M (preferred), or as a last resort the PAT path (pnpm update:${type}s), until this passes.\n`
     )
     process.exit(1)
   }

@@ -15,7 +15,7 @@ than gospel.
 | `figma_get_status` shows a different file | The bridge attaches per-file, and `HDS \| Components 3.0` is usually the one open. `figma_navigate` to `https://www.figma.com/design/NYeN8I4D3anR9it8ds0lyr/` with `lock: true`. |
 | `page not found` | Compare against the returned page list. The icon page is `icons-to-dev`, the logo page is `brands-to-dev` — not the emoji-prefixed designer pages. |
 | `component not found` | The name must be dot-prefixed and the node type must be `COMPONENT`. A frame or group will not be found. |
-| Parity check fails | Do not ship from the bridge. Switch to Route B. The script prints ranked causes — most often `exportAsync` settings not matching the REST API defaults. |
+| Parity check fails | Do not ship from the bridge. Switch to Route M (preferred), or Route B as a last resort. The script prints ranked causes — most often `exportAsync` settings not matching the REST API defaults. |
 | Export returns a huge byte count | You selected a section or page rather than the 16×16/22×22 component. A single icon is a few hundred bytes. |
 
 ### Route B — PAT script
@@ -32,8 +32,8 @@ than gospel.
 | Empty diff | The component is not on main's export page (Figma branch not merged yet), it is not on the export page, it is not a `COMPONENT`, or it is nested more than two levels deep. |
 | Many missing map entries | Downloads failed. Look for `❌ Failed to download` in the output. Fix the cause, restore from `main`, re-run. |
 
-**The export scripts catch their own errors and still exit 0.** Read the output for `💥` and `❌`
-lines; never treat the exit code as success.
+**The export scripts exit non-zero on a failed download or API error**, but read the output for
+`💥` and `❌` lines too, and check `Failed Downloads: 0` before treating a run as clean.
 
 ### Diff noise on Route B — expected, not a bug
 

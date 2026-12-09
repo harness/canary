@@ -348,7 +348,7 @@ node ../../.claude/skills/publish-ds-icon-logo/scripts/parity-check.mjs \
 # logos additionally need --hex '<brand hex from the component description>'
 ```
 
-**If parity fails, stop and switch to Route B.** Do not ship from the bridge. The script prints the
+**If parity fails, stop and switch to Route M (preferred), or Route B as a last resort.** Do not ship from the bridge. The script prints the
 likely causes ranked.
 
 ### Then export the real asset
@@ -427,7 +427,7 @@ defeat the size classes).
 
 ## Step 4B — Export via the PAT script
 
-Only if Route A is unavailable. Create `packages/ui/.env` — in this worktree, since `.env` is
+Backup only: use it when neither Route M nor Route A is available. Create `packages/ui/.env` — in this worktree, since `.env` is
 gitignored and does not carry over:
 
 ```
@@ -445,8 +445,8 @@ named like `sizexs.svg`). Confirm `git status --short` does not list `.env`.
 cd packages/ui && pnpm update:icons    # or pnpm update:logos
 ```
 
-Takes 60–90s. **The script catches its own errors and still exits 0 — read the output, not the exit
-code.** Look for `Failed Downloads: 0` and a `Downloaded ... <name>.svg` line for your asset.
+Takes 60–90s. **The script exits non-zero on a failed download or API error, but still read the output, not
+just the exit code.** Look for `Failed Downloads: 0` and a `Downloaded ... <name>.svg` line for your asset.
 
 Then isolate your asset from the diff, which is the unavoidable cost of this route:
 

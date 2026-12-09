@@ -12,7 +12,12 @@
     "baseUrl": ".",
     "paths": {
       "@harnessio/ui": ["../dist/index.d.ts"],
-      "@harnessio/ui/components": ["../dist/components.d.ts"]
+      "@harnessio/ui/components": ["../dist/components.d.ts"],
+      "@harnessio/ui/components/chat-diff-viewer": ["../dist/chat-diff-viewer.d.ts"],
+      "@harnessio/ui/components/chat-preview-wrapper": ["../dist/chat-preview-wrapper.d.ts"],
+      "@harnessio/ui/components/diff-viewer": ["../dist/diff-viewer.d.ts"],
+      "@harnessio/ui/components/markdown-viewer": ["../dist/markdown-viewer.d.ts"],
+      "@harnessio/ui/components/message-bubble": ["../dist/message-bubble.d.ts"]
     }
   },
   "include": ["./consumer.tsx"]

@@ -21,7 +21,7 @@ export const commitDetailsStore: ICommitDetailsStore = {
               newNumber: 2
             },
             {
-              content: "+import { MarkdownViewer } from '@harnessio/ui/components'",
+              content: "+import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'",
               type: 'insert',
               newNumber: 3
             },
@@ -132,7 +132,7 @@ export const commitDetailsStore: ICommitDetailsStore = {
       contentId: 'content-/dev/null::::apps/design-system/src/components/docs-page/code-block.tsx',
       fileId: '/dev/null::::apps/design-system/src/components/docs-page/code-block.tsx',
       filePath: 'apps/design-system/src/components/docs-page/code-block.tsx',
-      raw: "diff --git a/apps/design-system/src/components/docs-page/code-block.tsx b/apps/design-system/src/components/docs-page/code-block.tsx\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..29e67d052254a294ca3d36fc7a0eecd890e3f862\n--- /dev/null\n+++ b/apps/design-system/src/components/docs-page/code-block.tsx\n@@ -0,0 +1,20 @@\n+import { FC } from 'react'\n+\n+import { MarkdownViewer } from '@harnessio/ui/components'\n+\n+export interface CodeBlockProps {\n+  code: string\n+  language?: string\n+}\n+\n+const CodeBlock: FC<CodeBlockProps> = ({ code, language = 'typescript tsx' }) => (\n+  <MarkdownViewer\n+    source={`\n+\\`\\`\\`${language}\n+${code}\n+\\`\\`\\`\n+`}\n+  />\n+)\n+\n+export default CodeBlock\n"
+      raw: "diff --git a/apps/design-system/src/components/docs-page/code-block.tsx b/apps/design-system/src/components/docs-page/code-block.tsx\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..29e67d052254a294ca3d36fc7a0eecd890e3f862\n--- /dev/null\n+++ b/apps/design-system/src/components/docs-page/code-block.tsx\n@@ -0,0 +1,20 @@\n+import { FC } from 'react'\n+\n+import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'\n+\n+export interface CodeBlockProps {\n+  code: string\n+  language?: string\n+}\n+\n+const CodeBlock: FC<CodeBlockProps> = ({ code, language = 'typescript tsx' }) => (\n+  <MarkdownViewer\n+    source={`\n+\\`\\`\\`${language}\n+${code}\n+\\`\\`\\`\n+`}\n+  />\n+)\n+\n+export default CodeBlock\n"
     },
     {
       blocks: [

@@ -1,6 +1,5 @@
 import { forwardRef, HTMLAttributes, ReactNode, useEffect, useState } from 'react'
 
-import { MarkdownViewer, MarkdownViewerProps } from '@components/markdown-viewer'
 import { Text, TextProps } from '@components/text'
 import { cn } from '@utils/cn'
 
@@ -86,22 +85,9 @@ const MessageBubbleText = ({ children, ...props }: MessageBubbleTextProps) => {
 
 MessageBubbleText.displayName = 'MessageBubbleText'
 
-export interface MessageBubbleMarkdownProps extends Omit<MarkdownViewerProps, 'source'> {
-  children: string
-}
-
-const MessageBubbleMarkdown = ({ children, className, ...props }: MessageBubbleMarkdownProps) => {
-  return (
-    <MarkdownViewer variant="sm" markdownClassName={cn('bg-transparent', className)} source={children} {...props} />
-  )
-}
-
-MessageBubbleMarkdown.displayName = 'MessageBubbleMarkdown'
-
-export const MessageBubble = {
+export const MessageBubbleBase = {
   Root: MessageBubbleRoot,
   Content: MessageBubbleContent,
   Text: MessageBubbleText,
-  Markdown: MessageBubbleMarkdown,
   Footer: MessageBubbleFooter
 }

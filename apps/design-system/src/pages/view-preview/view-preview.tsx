@@ -57,7 +57,8 @@ import { ViewOnlyView } from '@subjects/views/templates/view-only'
 import UnifiedPipelineStudioWrapper from '@subjects/views/unified-pipeline-studio/unified-pipeline-studio'
 import WaterfallProgressDemo from '@subjects/views/waterfall-progress-demo'
 
-import { ChatEmptyPreviewWrapper, ChatPreviewWrapper } from '@harnessio/ui/components'
+import { ChatEmptyPreviewWrapper } from '@harnessio/ui/components'
+import { ChatPreviewWrapper } from '@harnessio/ui/components/chat-preview-wrapper'
 import { NotFoundPage } from '@harnessio/views'
 
 import { AppViewWrapper } from './app-view-wrapper'

@@ -8,9 +8,9 @@ import {
   getIsMarkdown,
   GitCommitDialog,
   GitCommitFormType,
-  MarkdownViewer,
   Tabs
 } from '@harnessio/ui/components'
+import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
 import { BranchSelectorTab, CodeModes, PathActionBar } from '@harnessio/views'
 import { CodeDiffEditor, CodeEditor } from '@harnessio/yaml-editor'
 

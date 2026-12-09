@@ -30,7 +30,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { CodeSuggestionBlock, SuggestionBlock } from './CodeSuggestionBlock'
 import { applyAllowedClasses, type MarkdownViewerPlugin } from './markdown-plugin-classes'
 
-export const getIsMarkdown = (language?: string) => language === 'markdown'
+export { getIsMarkdown } from './get-is-markdown'
 
 const isHeadingElement = (tagName: string) => /^h(1|2|3|4|5|6)/.test(tagName)
 const isRelativeLink = (href: string) =>

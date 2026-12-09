@@ -1,0 +1,62 @@
+import { gzipSync } from 'node:zlib'
+
+import { build } from 'vite'
+
+const MAX_LIGHT_GZIP_BYTES = 700_000
+const heavyModulePattern = /(markdown-viewer|diff-viewer|message-bubble-with-markdown|highlight\.js|refractor|shiki)/
+
+let bundle
+await build({
+  root: process.cwd(),
+  configFile: false,
+  logLevel: 'silent',
+  define: {
+    'process.env': JSON.stringify({}),
+    'process.env.NODE_ENV': JSON.stringify('production')
+  },
+  plugins: [
+    {
+      name: 'light-consumer-entry',
+      resolveId(id) {
+        if (id === '/light-consumer.js') return id
+      },
+      load(id) {
+        if (id === '/light-consumer.js') {
+          return `import { Alert, Button, getIsMarkdown, Layout, NoData, Skeleton, Text } from '@harnessio/ui/components'
+console.log(Alert, Button, getIsMarkdown, Layout, NoData, Skeleton, Text)`
+        }
+      }
+    },
+    {
+      name: 'capture-consumer-bundle',
+      generateBundle(_options, output) {
+        bundle = output
+      }
+    }
+  ],
+  build: {
+    write: false,
+    sourcemap: false,
+    rollupOptions: { input: '/light-consumer.js' }
+  }
+})
+
+const chunks = Object.values(bundle).filter(output => output.type === 'chunk')
+const entry = chunks.find(chunk => chunk.isEntry)
+if (!entry) throw new Error('No consumer entry chunk was emitted')
+
+const heavyModules = [...new Set(chunks.flatMap(chunk => chunk.moduleIds).filter(id => heavyModulePattern.test(id)))]
+if (heavyModules.length) {
+  throw new Error(`Light consumer retained heavy modules:\n${heavyModules.join('\n')}`)
+}
+if (chunks.length !== 1) {
+  throw new Error(`Expected one light consumer chunk, received ${chunks.length}`)
+}
+
+const rawBytes = Buffer.byteLength(entry.code)
+const gzipBytes = gzipSync(entry.code).length
+if (gzipBytes > MAX_LIGHT_GZIP_BYTES) {
+  throw new Error(`Light consumer is ${gzipBytes} gzip bytes; limit is ${MAX_LIGHT_GZIP_BYTES}`)
+}
+
+console.log(JSON.stringify({ chunks: chunks.length, rawBytes, gzipBytes, heavyModules: heavyModules.length }))

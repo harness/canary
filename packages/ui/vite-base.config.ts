@@ -1,5 +1,5 @@
 import { createHash } from 'crypto'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs'
 import { basename, extname, join, resolve } from 'path'
 
 import react from '@vitejs/plugin-react-swc'
@@ -132,12 +132,45 @@ function buildThemesPlugin(): Plugin {
   }
 }
 
+/**
+ * api-extractor rolls each entry's types up on its own and leaves imports of
+ * types the entries share pointing at paths that don't exist in dist
+ * (`'..'`, `'.'`, `'./page'`, ...). Those resolve to `any` for consumers (for
+ * example Drawer.Body and Skeleton.* props). The shared types are exported by
+ * components.d.ts, so point the dangling imports there.
+ */
+function fixSharedTypeImportsPlugin(): Plugin {
+  let distDir = 'dist'
+  return {
+    name: 'fix-shared-type-imports',
+    apply: 'build',
+    configResolved(config) {
+      distDir = resolve(config.root, config.build.outDir)
+    },
+    closeBundle: {
+      order: 'post',
+      handler() {
+        for (const file of ['index.d.ts', 'components.d.ts']) {
+          const path = join(distDir, file)
+          if (!existsSync(path)) continue
+          const content = readFileSync(path, 'utf8')
+          const fixed = content.replace(/^(import .+ from )'(\.{1,2}(?:\/[\w.-]+)?)';$/gm, (line, head, spec) =>
+            existsSync(join(distDir, `${spec}.d.ts`)) ? line : `${head}'./components';`
+          )
+          if (fixed !== content) writeFileSync(path, fixed)
+        }
+      }
+    }
+  }
+}
+
 export default defineConfig({
   plugins: [
     react(),
     svgr({ include: '**/*.svg' }),
     tsConfigPaths(),
     dts({ rollupTypes: true }),
+    fixSharedTypeImportsPlugin(),
     extractCssFontsPlugin(resolve(__dirname, 'src/fonts')),
     buildThemesPlugin()
   ],

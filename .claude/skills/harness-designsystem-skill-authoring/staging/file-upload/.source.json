@@ -1,5 +1,0 @@
-{
-  "export": "FileUpload",
-  "source": "packages/ui/src/components/file-upload.tsx",
-  "slug": "file-upload"
-}

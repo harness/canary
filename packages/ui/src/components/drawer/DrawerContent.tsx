@@ -2,7 +2,8 @@ import { ComponentPropsWithoutRef, ElementRef, forwardRef, useCallback, useLayou
 
 import { usePortal, useRegisterDialog } from '@/context'
 import { cn, useMergeRefs } from '@/utils'
-import { cva, VariantProps } from 'class-variance-authority'
+import type { Expect, SameValues } from '@utils/assert-types'
+import { cva, type VariantProps } from 'class-variance-authority'
 import { Drawer as DrawerPrimitive } from 'vaul'
 
 import { DEFAULT_MAX_STACK_DEPTH, DRAWER_SIZE_ORDER, useDrawerContext } from './drawer-context'
@@ -68,16 +69,23 @@ function animateProp(
 
 const drawerContentVariants = cva('cn-drawer-content', {
   variants: {
+    /**
+     * Panel width, set on Drawer.Content. Pick the smallest size that fits the widest field. Don't set width through className or style.
+     */
     size: {
       '2xs': 'cn-drawer-content-2xs',
       xs: 'cn-drawer-content-xs',
+      /** @whenToUse Forms. */
       sm: 'cn-drawer-content-sm',
+      /** @whenToUse Forms with wider fields. */
       md: 'cn-drawer-content-md',
       lg: 'cn-drawer-content-lg',
       xl: 'cn-drawer-content-xl',
       full: 'cn-drawer-content-full'
     },
+    /** Edge the drawer opens from. Set on Drawer.Root, not Drawer.Content. */
     direction: {
+      /** @whenToUse Every create and edit drawer. */
       right: 'cn-drawer-content-right',
       left: 'cn-drawer-content-left',
       top: 'cn-drawer-content-top',
@@ -90,13 +98,42 @@ const drawerContentVariants = cva('cn-drawer-content', {
   }
 })
 
-export type DrawerContentVariantsSize = VariantProps<typeof drawerContentVariants>['size']
-export type DrawerContentVariantsDirection = VariantProps<typeof drawerContentVariants>['direction']
+/**
+ * Panel width, set on Drawer.Content. Pick the smallest size that fits the widest field. Don't set width through className or style.
+ */
+export type DrawerContentVariantsSize =
+  | '2xs'
+  | 'xs'
+  /** @whenToUse Forms. */
+  | 'sm'
+  /** @whenToUse Forms with wider fields. */
+  | 'md'
+  | 'lg'
+  | 'xl'
+  | 'full'
+
+/** Edge the drawer opens from. Set on Drawer.Root, not Drawer.Content. */
+export type DrawerContentVariantsDirection =
+  /** @whenToUse Every create and edit drawer. */
+  'right' | 'left' | 'top' | 'bottom'
+
+// Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
+type _DrawerSize = Expect<
+  SameValues<DrawerContentVariantsSize, NonNullable<VariantProps<typeof drawerContentVariants>['size']>>
+>
+type _DrawerDirection = Expect<
+  SameValues<DrawerContentVariantsDirection, NonNullable<VariantProps<typeof drawerContentVariants>['direction']>>
+>
 
 export type DrawerContentProps = ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
-  size?: DrawerContentVariantsSize
+  size?: DrawerContentVariantsSize | null
+  /** Classes for the backdrop overlay. Drawer.Content only. */
   overlayClassName?: string
+  /** Shows the backdrop overlay on a non-modal drawer. Drawer.Content only. */
   forceWithOverlay?: boolean
+  /**
+   * Keeps this drawer at its own width when another drawer opens on top, instead of shrinking. Drawer.Content only.
+   */
   staticStackWidth?: boolean
 }
 

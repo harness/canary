@@ -1,5 +1,0 @@
-{
-  "export": "LoadingBar",
-  "source": "packages/ui/src/components/loading-bar/loading-bar.tsx",
-  "slug": "loading-bar"
-}

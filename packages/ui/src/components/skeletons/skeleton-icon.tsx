@@ -23,7 +23,7 @@ const skeletonIconVariants: typeof iconVariants = cva('cn-skeleton-icon', {
 })
 
 export interface SkeletonIconProps {
-  size: VariantProps<typeof skeletonIconVariants>['size']
+  size?: VariantProps<typeof skeletonIconVariants>['size']
   className?: string
 }
 

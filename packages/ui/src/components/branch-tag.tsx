@@ -3,30 +3,48 @@ import { CopyTag, Link, Tag } from '@/components'
 import type { TagProps } from './tag'
 
 interface BranchTagProps {
+  /** The branch to show. It is also what the copy button copies and where the link goes. */
   branchName: string
+  /** The space the repo is in. Add it when the repo is inside a space. */
   spaceId?: string
+  /** The repo the link opens. Always pass it, or the link breaks. */
   repoId?: string
+  /** Removes the branch icon before the name. */
   hideBranchIcon?: boolean
+  /** Removes the copy button. The tag still links. */
   hideCopyButton?: boolean
+  /** Same values as Tag's theme. The default is gray. */
   theme?: TagProps['theme']
+  /** Same values as Tag's variant. The default is secondary, unlike Tag. */
   variant?: TagProps['variant']
+  /** Same values as Tag's size. The default is md. */
   size?: TagProps['size']
+  /** Set when the branch lives in a fork. The tag then shows the fork's repo and branch with a fork icon, and branchName, repoId and spaceId are ignored. */
   forkData?: {
     branchName: string
     path: string
     repoId: string
   }
+  /** Builds the link for a fork tag from the fork's path. Without it a fork tag does not link. */
   toUpstreamRepo?: (path: string, subPath?: string) => string
 }
 
 interface ForkTagProps {
+  /** The fork's repo. Shown before the branch, as repo:branch. */
   repoIdentifier: string
+  /** The fork's repo path. It is passed to toUpstreamRepo to build the link. */
   repoPath: string
+  /** The branch in the fork. It is also what the copy button copies. */
   branchName: string
+  /** Builds the link from the fork's path. Without it the tag does not link. */
   toUpstreamRepo?: (path: string, subPath?: string) => string
+  /** Same values as Tag's theme. The default is gray. */
   theme?: TagProps['theme']
+  /** Same values as Tag's variant. The default is secondary, unlike Tag. */
   variant?: TagProps['variant']
+  /** Same values as Tag's size. The default is md. */
   size?: TagProps['size']
+  /** Removes the copy button. The tag still links. */
   hideCopyButton?: boolean
 }
 

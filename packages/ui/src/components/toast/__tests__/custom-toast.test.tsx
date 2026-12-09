@@ -106,6 +106,20 @@ describe('CustomToast', () => {
     expect(container.firstElementChild).toHaveClass('cn-toast', 'cn-toast-info', className)
   })
 
+  it('does not let pointer down on title or description text reach the swipe handler', () => {
+    const onPointerDown = vi.fn()
+    render(
+      <div onPointerDown={onPointerDown}>
+        <CustomToast toastId="1" variant="danger" title="Error title" description="Error details" />
+      </div>
+    )
+
+    fireEvent.pointerDown(screen.getByText('Error title'))
+    fireEvent.pointerDown(screen.getByText('Error details'))
+
+    expect(onPointerDown).not.toHaveBeenCalled()
+  })
+
   it('does not apply a severity border class when severity is omitted', () => {
     const { container } = render(<CustomToast toastId="1" variant="info" title="Info" />)
 

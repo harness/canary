@@ -1,5 +1,0 @@
-{
-  "export": "WaterfallProgress",
-  "source": "packages/ui/src/components/waterfall-progress.tsx",
-  "slug": "waterfall-progress"
-}

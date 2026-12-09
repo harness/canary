@@ -1,6 +1,6 @@
 # AlertDialog Pattern Guide
 
-> Props, values and defaults are in [props.json](./props.json). This file is judgment only:
+> Props, values and defaults are in the component types (`node <skill folder>/scripts/describe-component.mjs`). This file is judgment only:
 > when to use it, how to compose it, and known gaps.
 
 ## Contents
@@ -17,15 +17,21 @@
 ## Overview
 
 <!-- SOURCE: intake §1 (purpose), §2 (use / do-not-use). One paragraph, then the two lists. -->
-TODO(designer): what AlertDialog is, in one or two sentences.
+An Alert Dialog is a modal dialog that stops the person to confirm an action before it happens. It has a title, a short explanation of the consequence, and a Cancel and a Confirm button.
 
 **Use when:**
 
-- TODO(designer)
+- The action destroys something or cannot be undone, such as deleting.
+- The change is hard to reverse, such as overwriting or publishing.
+- The action changes things for other people, such as removing a member.
+- The person would lose work, such as leaving or closing with unsaved changes.
 
 **Do not use when:**
 
-- TODO(designer): condition → **OtherComponent**
+- The person needs to fill in or read more than a confirmation, such as a form → **Dialog**
+- The message only informs and needs no decision → **Alert**
+- Something already happened and you are confirming it → **Toast**
+- The action is routine, reversible and low risk. Do not ask; just do it.
 
 ---
 
@@ -35,7 +41,9 @@ TODO(designer): what AlertDialog is, in one or two sentences.
 
 | Question | Answer | Component |
 | -------- | ------ | --------- |
-| TODO(designer) | Yes | AlertDialog |
+| Does the person need to decide before the action happens? | Yes | AlertDialog |
+| Is it only information, and it must stay until dealt with? | Yes | Alert |
+| Is it only information, and it can disappear on its own? | Yes | Toast |
 
 ### Ambiguous cases
 
@@ -49,10 +57,12 @@ TODO(designer): what AlertDialog is, in one or two sentences.
 
 ### ✅ Do
 
+- Put `AlertDialog.Cancel` and `AlertDialog.Confirm` inside `AlertDialog.Content`, as children after the body text. `Content` moves them into the footer.
 - TODO(designer)
 
 ### ❌ Don't
 
+- Don't place `AlertDialog.Cancel` or `AlertDialog.Confirm` next to `AlertDialog.Content` inside `Root`. They render outside the dialog, as loose buttons on the page, even while it is closed.
 - TODO(designer)
 
 ---
@@ -61,7 +71,7 @@ TODO(designer): what AlertDialog is, in one or two sentences.
 
 ### ✅ Correct
 
-<!-- Every prop and value used here is checked against props.json by the lint. Examples must obey rules.md. -->
+<!-- Every prop and value used here is checked against the component source by the lint. Examples must obey rules.md. -->
 
 ```tsx
 TODO(designer)

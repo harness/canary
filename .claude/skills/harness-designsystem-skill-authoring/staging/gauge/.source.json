@@ -1,5 +1,0 @@
-{
-  "export": "Gauge",
-  "source": "packages/ui/src/components/gauge.tsx",
-  "slug": "gauge"
-}

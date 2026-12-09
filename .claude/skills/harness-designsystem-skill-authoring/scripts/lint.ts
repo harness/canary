@@ -17,6 +17,7 @@ const strict = argv.includes('--strict')
 const errors: string[] = []
 const warns: string[] = []
 const err = (f: string, m: string) => errors.push(`${f}: ${m}`)
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const warn = (f: string, m: string) => warns.push(`${f}: ${m}`)
 
 const srcMeta = argv.includes('--export')
@@ -27,7 +28,9 @@ const skillPath = path.join(dir, 'SKILL.md')
 const propsPath = path.join(dir, 'references/props.json')
 const patPath = path.join(dir, 'references/pattern.md')
 const skill = fs.readFileSync(skillPath, 'utf8')
-const doc = JSON.parse(fs.readFileSync(propsPath, 'utf8'))
+// props.json is optional now: the contract is inferred from the source types and JSDoc. If a guide still has one (extra guidance), it is cross-examined as before.
+const doc: any = fs.existsSync(propsPath) ? JSON.parse(fs.readFileSync(propsPath, 'utf8')) : { code: { import: skill.match(/^Import: `([^`]+)`/m)?.[1] ?? '' }, props: [] }
+const hasProps = fs.existsSync(propsPath)
 const pattern = fs.readFileSync(patPath, 'utf8')
 
 // 1. SKILL.md frontmatter and boilerplate
@@ -35,9 +38,12 @@ const fm = skill.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? ''
 for (const k of ['name:', 'description:', 'metadata:', '  category:', '  use-when:']) if (!fm.includes(k)) err('SKILL.md', `frontmatter missing "${k}"`)
 const name = fm.match(/^name:\s*(.+)$/m)?.[1]?.trim()
 if (name && name !== path.basename(dir)) err('SKILL.md', `name "${name}" != folder "${path.basename(dir)}"`)
-for (const s of ['references/props.json', 'references/pattern.md', '../rules.md', '../components.md', 'Import only from `@harnessio/ui/components`'])
+for (const s of [...(hasProps ? ['references/props.json'] : []), 'scripts/describe-component.mjs', 'references/pattern.md', '../rules.md', '../components.md', 'Import only from `@harnessio/ui/components`'])
   if (!skill.includes(s)) err('SKILL.md', `boilerplate missing "${s}"`)
-if (!skill.includes(doc.code.import)) err('SKILL.md', `import line does not match props.json (${doc.code.import})`)
+if (!doc.code.import) err('SKILL.md', 'no "Import: `...`" line')
+else if (!skill.includes(doc.code.import)) err('SKILL.md', `import line does not match props.json (${doc.code.import})`)
+else if (!hasProps && !new RegExp(`\\b${esc(srcMeta.export.split(".")[0])}\\b`).test(doc.code.import)) err('SKILL.md', `import line does not name the source export ${srcMeta.export}`)
+if (!hasProps && skill.includes('props.json')) err('SKILL.md', 'mentions props.json but the guide has none')
 
 // 2. props.json vs source (the cross-exam)
 const spec = srcMeta.parts ? srcMeta.parts.map((p: string) => (p === '.' ? srcMeta.export : `${srcMeta.export}.${p}`)).join(',') : srcMeta.export
@@ -46,7 +52,9 @@ const truth = JSON.parse(
 )
 const truthByName = new Map<string, any[]>()
 for (const p of truth.props) truthByName.set(p.name, [...(truthByName.get(p.name) ?? []), p])
-const docByName = new Map<string, any>(doc.props.map((p: any) => [p.name, p]))
+// Without a props.json the source is the contract: examples are checked against it, and missing JSDoc is flagged.
+const docByName = new Map<string, any>((hasProps ? doc.props : truth.props).map((p: any) => [p.name, p]))
+if (!hasProps) for (const p of truth.props) if (!p.description || /TODO\(designer\)/.test(p.description)) warn('source', `prop "${p.name}" has no JSDoc description`)
 // The same name can be a different prop on different parts (Tabs value). Match a documented entry to the source entry whose parts its description names.
 const matched = new Set<any>()
 const pickTruth = (p: any) => {
@@ -56,7 +64,7 @@ const pickTruth = (p: any) => {
   return c.sort((x, y) => score(y) - score(x))[0]
 }
 // Props documented but not in source (e.g. inherited HTML attrs like className/title) are allowed only if not enum-typed.
-for (const p of doc.props) {
+for (const p of hasProps ? doc.props : []) {
   const n = p.name
   const t = pickTruth(p)
   if (t) matched.add(t)
@@ -73,7 +81,7 @@ for (const p of doc.props) {
   for (const v of dv) if (!sv.has(v)) err('props.json', `${n}: value "${v}" does not exist in source`)
   for (const v of sv) if (!dv.has(v)) err('props.json', `${n}: source value "${v}" missing from guide`)
 }
-for (const [n, list] of truthByName) for (const t of list) if (!matched.has(t)) err('props.json', `source prop "${n}"${t.parts ? ` (${t.parts.join(', ')})` : ''} missing from guide`)
+if (hasProps) for (const [n, list] of truthByName) for (const t of list) if (!matched.has(t)) err('props.json', `source prop "${n}"${t.parts ? ` (${t.parts.join(', ')})` : ''} missing from guide`)
 
 // 3. pattern.md structure
 for (const h of ['Overview', 'Decision Framework', "Do's and Don'ts", 'Examples', 'Accessibility', 'Known Gaps'])
@@ -97,17 +105,18 @@ const rules: [RegExp, string][] = [
   [/from ['"][^'"]*(\/src\/|\/dist\/)/, 'public-imports']
 ]
 for (const [re, id] of rules) if (re.test(good)) err('pattern.md', `✅ example violates rules.md (${id})`)
-const tagRe = new RegExp(`<${srcMeta.export}\\b([^>]*)>`, 'g')
+const tagRe = new RegExp(`<${esc(srcMeta.export)}\\b([^>]*)>`, 'g')
 for (const m of good.matchAll(tagRe))
   for (const a of m[1].matchAll(/\b([a-zA-Z][\w-]*)=(?:"([^"]*)"|\{'([^']*)'\})/g)) {
     const p = docByName.get(a[1]); const val = a[2] ?? a[3]
-    if (!p) { if (!/^(id|className|aria-.*|data-.*|href|onClick|title|htmlFor)$/.test(a[1])) warn('pattern.md', `✅ example uses <${srcMeta.export} ${a[1]}> not in props.json`) ; continue }
+    if (!p) { if (!/^(id|className|aria-.*|data-.*|href|onClick|title|htmlFor)$/.test(a[1])) warn('pattern.md', `✅ example uses <${srcMeta.export} ${a[1]}> not a prop in the source`) ; continue }
     if (p.type === 'enum' && !(p.values ?? []).some((v: any) => v.name === val)) err('pattern.md', `✅ example: ${a[1]}="${val}" is not a valid value`)
   }
 
 // 5. unfinished judgment text
 const todo = (f: string, s: string) => { const n = (s.match(/TODO\((designer|review)\)/g) ?? []).length; if (n) (strict ? err : warn)(f, `${n} unfilled TODO marker(s)`) }
-todo('SKILL.md', skill); todo('pattern.md', pattern); todo('props.json', JSON.stringify(doc))
+todo('SKILL.md', skill); todo('pattern.md', pattern); if (hasProps) todo('props.json', JSON.stringify(doc))
+else for (const p of truth.props) { const n = (p.values ?? []).filter((v: any) => /TODO\(designer\)/.test(JSON.stringify(v))).length; if (n) (strict ? err : warn)('source', `${p.name}: ${n} value(s) with no @whenToUse JSDoc`) }
 
 for (const w of warns) console.log('warn  ' + w)
 for (const e of errors) console.log('ERROR ' + e)

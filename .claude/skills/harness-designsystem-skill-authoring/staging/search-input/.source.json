@@ -1,5 +1,0 @@
-{
-  "export": "SearchInput",
-  "source": "packages/ui/src/components/inputs/search-input.tsx",
-  "slug": "search-input"
-}

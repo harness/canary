@@ -41,6 +41,7 @@ export interface SpacerProps extends ComponentProps<'div'>, VariantProps<typeof 
 //    - Retain Spacer primarily for higher-level product or page layouts where Tailwind classes are avoided,
 //      and a reusable abstraction for spacing is beneficial.
 
+/** Adds vertical space above itself (a top margin) using the spacing scale; `size` defaults to 4. */
 const Spacer = ({ className, size, ...props }: SpacerProps) => (
   <div aria-hidden className={cn(spacerVariants({ size, className }))} {...props} />
 )

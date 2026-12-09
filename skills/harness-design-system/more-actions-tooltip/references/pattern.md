@@ -1,6 +1,6 @@
 # MoreActionsTooltip Pattern Guide
 
-> Props, values and defaults are in [props.json](./props.json). This file is judgment only:
+> Props, values and defaults are in the component types (`node <skill folder>/scripts/describe-component.mjs`). This file is judgment only:
 > when to use it, how to compose it, and known gaps.
 
 ## Contents
@@ -49,6 +49,7 @@ TODO(designer): what MoreActionsTooltip is, in one or two sentences.
 
 ### ✅ Do
 
+- Follow the item rules in the [DropdownMenu guide](../../dropdown-menu/references/pattern.md#dos-and-donts): icons on all items or none, unfilled icons, and Delete, Remove and Revoke last and neutral.
 - TODO(designer)
 
 ### ❌ Don't
@@ -61,7 +62,7 @@ TODO(designer): what MoreActionsTooltip is, in one or two sentences.
 
 ### ✅ Correct
 
-<!-- Every prop and value used here is checked against props.json by the lint. Examples must obey rules.md. -->
+<!-- Every prop and value used here is checked against the component source by the lint. Examples must obey rules.md. -->
 
 ```tsx
 TODO(designer)

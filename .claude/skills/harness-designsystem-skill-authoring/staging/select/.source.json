@@ -1,5 +1,0 @@
-{
-  "export": "Select",
-  "source": "packages/ui/src/components/form-primitives/select.tsx",
-  "slug": "select"
-}

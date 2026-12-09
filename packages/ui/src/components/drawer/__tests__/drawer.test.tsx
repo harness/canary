@@ -840,6 +840,79 @@ describe('Drawer', () => {
         expect(Drawer.Footer.displayName).toBe('DrawerFooter')
       })
     })
+
+    describe('Structured mode', () => {
+      const renderFooter = (footer: React.ReactNode) =>
+        renderComponent(
+          <Drawer.Root open>
+            <Drawer.Content>{footer}</Drawer.Content>
+          </Drawer.Root>
+        )
+
+      test.each([['primaryButton'], ['secondaryButton'], ['tertiaryButton']])(
+        'is selected when %s is provided',
+        prop => {
+          const { container } = renderFooter(<Drawer.Footer {...{ [prop]: <button>Action</button> }} />)
+
+          expect(container.querySelector('.cn-drawer-footer-action-bar')).toBeInTheDocument()
+          expect(screen.getByText('Action')).toBeInTheDocument()
+        }
+      )
+
+      test('renders tertiary, secondary and primary in order', () => {
+        const { container } = renderFooter(
+          <Drawer.Footer
+            tertiaryButton={<button>Back</button>}
+            secondaryButton={<button>Cancel</button>}
+            primaryButton={<button>Save</button>}
+          />
+        )
+
+        const bar = container.querySelector('.cn-drawer-footer-action-bar') as HTMLElement
+        const actions = bar.querySelector('.cn-drawer-footer-actions') as HTMLElement
+
+        expect(bar.firstElementChild).toHaveTextContent('Back')
+        expect(Array.from(actions.children).map(el => el.textContent)).toEqual(['Cancel', 'Save'])
+      })
+
+      test('renders children above the action bar', () => {
+        const { container } = renderFooter(
+          <Drawer.Footer primaryButton={<button>Save</button>}>
+            <p>Custom slot</p>
+          </Drawer.Footer>
+        )
+
+        const footer = container.querySelector('.cn-drawer-footer') as HTMLElement
+        expect(footer.firstElementChild).toHaveTextContent('Custom slot')
+        expect(footer.lastElementChild).toHaveClass('cn-drawer-footer-action-bar')
+      })
+
+      test('renders no action bar when all buttons are falsy', () => {
+        const { container } = renderFooter(
+          <Drawer.Footer primaryButton={null} secondaryButton={false} tertiaryButton={undefined}>
+            <p>Only children</p>
+          </Drawer.Footer>
+        )
+
+        expect(container.querySelector('.cn-drawer-footer-action-bar')).not.toBeInTheDocument()
+        expect(screen.getByText('Only children')).toBeInTheDocument()
+      })
+
+      test('applies className and passes remaining props to the wrapper', () => {
+        const { container } = renderFooter(
+          <Drawer.Footer
+            className="custom-footer"
+            primaryButton={<button>Save</button>}
+            {...({ id: 'footer-id', 'data-testid': 'footer' } as object)}
+          />
+        )
+
+        const footer = container.querySelector('.cn-drawer-footer') as HTMLElement
+        expect(footer).toHaveClass('custom-footer')
+        expect(footer).toHaveAttribute('id', 'footer-id')
+        expect(footer).toHaveAttribute('data-testid', 'footer')
+      })
+    })
   })
 
   describe('Drawer.Title', () => {

@@ -12,6 +12,8 @@ export interface ContainerHeaderProps {
   className?: string
   /** Applied to the description text — e.g. to clamp it to a fixed number of lines. */
   descriptionClassName?: string
+  /** Applied to the wrapper around `actions`. */
+  actionsClassName?: string
   /** Optional wrapper for the title element (e.g. DrawerPrimitive.Title asChild). */
   renderTitle?: (title: ReactElement) => ReactNode
   /** Optional wrapper for the description element (e.g. DrawerPrimitive.Description asChild). */
@@ -26,6 +28,7 @@ export const ContainerHeader: FC<ContainerHeaderProps> = ({
   actions,
   className,
   descriptionClassName,
+  actionsClassName,
   renderTitle,
   renderDescription
 }) => {
@@ -47,7 +50,7 @@ export const ContainerHeader: FC<ContainerHeaderProps> = ({
       <Layout.Horizontal align="center">
         {renderTitle ? renderTitle(titleElement) : titleElement}
         {actions && (
-          <Layout.Horizontal gap="xs" align="center">
+          <Layout.Horizontal gap="xs" align="center" className={actionsClassName}>
             {actions}
           </Layout.Horizontal>
         )}

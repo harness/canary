@@ -11,19 +11,6 @@ import {
 } from 'react'
 
 import {
-  Alert,
-  Avatar,
-  Button,
-  ButtonLayout,
-  ButtonVariants,
-  IconV2,
-  IconV2NamesType,
-  Layout,
-  MarkdownViewer,
-  Tabs,
-  Text
-} from '@harnessio/ui/components'
-import {
   DiffBlock,
   HandleAiPullRequestSummaryType,
   handleFileDrop,
@@ -34,10 +21,23 @@ import {
   ToolbarAction,
   type PrincipalPropsType
 } from '@views'
-import { cn } from '@harnessio/ui/utils'
-import { getErrorMessage } from '@harnessio/ui/utils'
 import { SideWithBoth } from '@views/repo/pull-request/components/extended-diff-view/extended-diff-view-types'
 import { isEmpty, isUndefined } from 'lodash-es'
+
+import {
+  Alert,
+  Avatar,
+  Button,
+  ButtonLayout,
+  ButtonVariants,
+  IconV2,
+  IconV2NamesType,
+  Layout,
+  Tabs,
+  Text
+} from '@harnessio/ui/components'
+import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
+import { cn, getErrorMessage } from '@harnessio/ui/utils'
 
 import { getLinesFromBlocks } from './diff-utils'
 import { PullRequestCommentTextarea } from './pull-request-comment-textarea'

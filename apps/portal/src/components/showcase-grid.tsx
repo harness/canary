@@ -30,9 +30,6 @@ import {
   Popover,
   DropdownMenu,
   Tooltip,
-  DiffViewer,
-  MarkdownViewer,
-  MessageBubble,
   PromptInput,
   TypingAnimation,
   Shimmer,
@@ -46,6 +43,9 @@ import {
   Text,
   NoData,
 } from "@harnessio/ui/components";
+import { DiffViewer } from "@harnessio/ui/components/diff-viewer";
+import { MarkdownViewer } from "@harnessio/ui/components/markdown-viewer";
+import { MessageBubble } from "@harnessio/ui/components/message-bubble";
 
 const ShowcaseGrid: FC = () => {
   const [sameAsShipping, setSameAsShipping] = useState(false);

@@ -6,13 +6,37 @@
  * if the built types regress to `any` (e.g. a dangling import in dist/*.d.ts), the line stops erroring and this file fails.
  */
 
-import { Button, Drawer, Skeleton, Tag } from '@harnessio/ui/components'
+import {
+  Button,
+  Drawer,
+  getIsMarkdown,
+  Skeleton,
+  Tag,
+  type DiffViewerProps,
+  type MarkdownViewerProps,
+  type MessageBubbleMarkdownProps
+} from '@harnessio/ui/components'
+import { ChatDiffViewer } from '@harnessio/ui/components/chat-diff-viewer'
+import { ChatPreviewWrapper } from '@harnessio/ui/components/chat-preview-wrapper'
+import { DiffModeEnum, DiffViewer } from '@harnessio/ui/components/diff-viewer'
+import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
+import { MessageBubble } from '@harnessio/ui/components/message-bubble'
+
+const markdownProps: MarkdownViewerProps = { source: '# Hello' }
+const diffProps: DiffViewerProps = { oldCode: 'old', newCode: 'new', diffViewMode: DiffModeEnum.Split }
+const messageBubbleMarkdownProps: MessageBubbleMarkdownProps = { children: '**Hello**' }
+export const isMarkdown = getIsMarkdown('markdown')
 
 export const Valid = () => (
   <>
     <Button variant="primary" size="md">
       Save
     </Button>
+    <MarkdownViewer {...markdownProps} />
+    <DiffViewer {...diffProps} />
+    <ChatDiffViewer data="" />
+    <ChatPreviewWrapper />
+    <MessageBubble.Markdown {...messageBubbleMarkdownProps} />
     <Tag value="env" theme="blue" />
     <Skeleton.List linesCount={3} hasActions />
     <Drawer.Root open>

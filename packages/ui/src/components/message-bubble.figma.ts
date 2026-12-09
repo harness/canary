@@ -19,7 +19,7 @@ export default {
       ${hasFooter ? figma.code`<MessageBubble.Footer>${timestamp}</MessageBubble.Footer>` : ''}
     </MessageBubble.Root>
   `,
-  imports: ['import { MessageBubble } from "@harnessio/ui/components"'],
+  imports: ['import { MessageBubble } from "@harnessio/ui/components/message-bubble"'],
   id: 'message-bubble',
   metadata: {
     nestable: true

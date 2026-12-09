@@ -8,7 +8,7 @@ export default {
   example: figma.code`
     <DiffViewer oldCode={oldCode} newCode={newCode} diffViewMode={DiffModeEnum.Unified} />
   `,
-  imports: ['import { DiffViewer, DiffModeEnum } from "@harnessio/ui/components"'],
+  imports: ['import { DiffViewer, DiffModeEnum } from "@harnessio/ui/components/diff-viewer"'],
   id: 'diff-viewer-wide',
   metadata: {
     nestable: false

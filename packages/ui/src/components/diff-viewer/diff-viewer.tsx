@@ -9,7 +9,7 @@ import { useTheme } from '@/context'
 
 import { useDiffHighlighter } from './use-diff-highlighter'
 
-interface DiffViewerProps {
+export interface DiffViewerProps {
   oldCode: string
   newCode: string
   lang?: DiffHighlighterLang

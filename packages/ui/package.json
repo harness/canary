@@ -8,6 +8,26 @@
   "exports": {
     ".": "./dist/index.js",
     "./components": "./dist/components.js",
+    "./components/chat-diff-viewer": {
+      "types": "./dist/chat-diff-viewer.d.ts",
+      "default": "./dist/components/chat-diff-viewer.js"
+    },
+    "./components/chat-preview-wrapper": {
+      "types": "./dist/chat-preview-wrapper.d.ts",
+      "default": "./dist/components/chat-preview-wrapper.js"
+    },
+    "./components/diff-viewer": {
+      "types": "./dist/diff-viewer.d.ts",
+      "default": "./dist/components/diff-viewer.js"
+    },
+    "./components/markdown-viewer": {
+      "types": "./dist/markdown-viewer.d.ts",
+      "default": "./dist/components/markdown-viewer.js"
+    },
+    "./components/message-bubble": {
+      "types": "./dist/message-bubble.d.ts",
+      "default": "./dist/components/message-bubble.js"
+    },
     "./utils": "./dist/utils.js",
     "./hooks": "./dist/hooks.js",
     "./locales": "./dist/locales.js",
@@ -58,6 +78,7 @@
     "test:changed": "vitest --run --changed=origin/main",
     "typecheck": "tsc -b",
     "check:consumer-types": "tsc -p consumer-check/tsconfig.json",
+    "check:consumer-bundle": "node consumer-check/bundle-check.mjs",
     "contracts": "node ../../skills/harness-design-system/scripts/describe-component.mjs --emit dist/component-contracts.json --cwd .",
     "extract": "i18next --config './i18n.config.ts'",
     "update:icons": "node scripts/icons.js",

@@ -1,5 +1,5 @@
 import { Button } from '@components/button'
-import { MessageBubble } from '@components/chat'
+import { MessageBubbleBase as MessageBubble } from '@components/chat/message-bubble'
 import { CopyButton } from '@components/copy-button'
 import { IconV2 } from '@components/icon-v2'
 import { Text } from '@components/text'

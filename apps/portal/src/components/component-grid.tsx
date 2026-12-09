@@ -35,8 +35,8 @@ import {
   DataTable,
   DropdownMenu,
   Tooltip,
-  MessageBubble,
 } from "@harnessio/ui/components";
+import { MessageBubble } from "@harnessio/ui/components/message-bubble";
 
 class PreviewErrorBoundary extends Component<
   { children: ReactNode },

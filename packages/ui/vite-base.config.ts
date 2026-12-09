@@ -185,6 +185,11 @@ export default defineConfig({
       cssFileName: 'styles',
       entry: {
         components: resolve(__dirname, 'src/components/index.ts'),
+        'components/chat-diff-viewer': resolve(__dirname, 'src/components/chat/chat-diff-viewer.tsx'),
+        'components/chat-preview-wrapper': resolve(__dirname, 'src/components/chat/chat-preview-wrapper.tsx'),
+        'components/diff-viewer': resolve(__dirname, 'src/components/diff-viewer/diff-viewer.tsx'),
+        'components/markdown-viewer': resolve(__dirname, 'src/components/markdown-viewer/index.tsx'),
+        'components/message-bubble': resolve(__dirname, 'src/components/chat/message-bubble-with-markdown.tsx'),
         utils: resolve(__dirname, 'src/utils/index.ts'),
         hooks: resolve(__dirname, 'src/hooks/index.ts'),
         locales: resolve(__dirname, 'locales/index.ts'),

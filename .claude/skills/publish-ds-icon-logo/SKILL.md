@@ -317,14 +317,14 @@ If parity fails, stop and switch to Route A or B.
 
 ### First, run the parity check. Mandatory before the first asset in any session.
 
-This is what makes Route A trustworthy. It covers **both halves** of the replica:
+This is what makes Route A trustworthy. It covers **both halves** of the shared pipeline (`packages/ui/scripts/shared/`, used by this skill and by the backup `pnpm update:*` scripts):
 
 | Half | What it does | Fixture needed |
 |---|---|---|
-| **SVG pipelines** | Re-derives an already-committed asset from a fresh Figma export and asserts byte-identity. Proves the replica matches `scripts/{icons,logos}.js` *and* that `exportAsync` matches the Figma REST API. | Yes — an export |
+| **SVG pipelines** | Re-derives an already-committed asset from a fresh Figma export and asserts byte-identity. Proves the shared pipeline still reproduces the committed assets *and* that `exportAsync` matches the Figma REST API. | Yes — an export |
 | **Name-map templates + sort** | Re-renders each committed map from its own filename list and asserts byte-identity. Proves the LiquidJS templates, the `localeCompare` sort and the import-line format still match. | No |
 
-The map half matters independently: a template or sort change upstream would sail past the SVG
+The map half matters independently: a template or sort change in the shared module would sail past the SVG
 check, `add-asset.mjs` would insert at the wrong position or format, and the next full regen would
 reorder every entry in the map. It runs automatically on every `parity-check.mjs` invocation, and
 standalone — no Figma needed, so it costs nothing to run first:
@@ -674,9 +674,9 @@ After merge:
 | Path | Purpose |
 |---|---|
 | `scripts/names.mjs` | Name/sort rules, dependency-free so the linter runs anywhere |
-| `scripts/lib.mjs` | Replica of the upstream SVGO pipelines and name-map templates |
+| `scripts/lib.mjs` | Skill glue: imports the shared pipelines from `packages/ui/scripts/shared/` (also used by the backup `update:*` scripts), plus `PATHS` and the MCP fill-strip |
 | `scripts/add-asset.mjs` | Process one raw SVG → write asset(s) + insert map entries |
-| `scripts/parity-check.mjs` | Prove the replica still matches upstream output |
+| `scripts/parity-check.mjs` | Prove the shared pipeline still matches the committed output |
 | `scripts/lint-page.mjs` | **Guard A** — catch malformed Figma components before exporting |
 | `scripts/check-regressions.mjs` | **Guard B** — catch clobbered or vanished assets after exporting |
 | `scripts/check-typecheck.mjs` | Run typecheck and prove any failure is pre-existing, not yours |

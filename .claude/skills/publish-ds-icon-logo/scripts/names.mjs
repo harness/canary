@@ -1,49 +1,20 @@
 /**
  * Name helpers shared by every script in this skill.
  *
- * Deliberately dependency-free (no svgo, no liquidjs) so the linter can run
- * from any directory. lib.mjs re-exports these, so there is exactly one
- * definition of each rule.
+ * The naming rules themselves (sanitizeFilename, toComponentName, toAssetKey,
+ * sortFilenames) are defined once in packages/ui/scripts/shared/names.mjs and
+ * shared with the backup Figma download scripts. They are re-exported here.
  *
- * These mirror packages/ui/scripts/{icons,logos}.js. See lib.mjs for why that
- * duplication exists and how parity-check.mjs contains the risk.
+ * Deliberately dependency-free (no svgo, no liquidjs) so the linter can run from
+ * any directory. Only skill-only helpers are defined in this file.
  */
 
-/** Figma component name (e.g. `.agent-dlc`) -> on-disk basename (`agent-dlc`). */
-export function sanitizeFilename(name) {
-  return name
-    .replace(/[<>:"/\\|?*]/g, '_')
-    .replace(/\s+/g, '_')
-    .replace(/[^\w\-_.]/g, '')
-    .replace(/^\./, '')
-    .toLowerCase()
-}
-
-/** `agent-dlc.svg` -> `AgentDlc` (the TS import identifier). */
-export function toComponentName(filename) {
-  return filename
-    .replace(/\.svg$/, '')
-    .split(/[-_]/)
-    .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-    .join('')
-}
-
-/** `agent-dlc.svg` -> `agent-dlc` (the map key consumers use). */
-export function toAssetKey(filename) {
-  return filename.replace(/\.svg$/, '').toLowerCase()
-}
-
-/**
- * The upstream sort. Verified against all three committed maps (every icon, logo
- * and symbol at the time of writing) — reproduces their exact order, so inserting at the
- * position this implies keeps a future full regen diff-free.
- *
- * Sorts on the FULL filename including `.svg`, which is why `aws-ec2.svg`
- * precedes `aws.svg`.
- */
-export function sortFilenames(filenames) {
-  return [...filenames].sort((a, b) => a.localeCompare(b))
-}
+export {
+  sanitizeFilename,
+  toComponentName,
+  toAssetKey,
+  sortFilenames
+} from '../../../../packages/ui/scripts/shared/names.mjs'
 
 /**
  * The naming rule that actually breaks the build: a dot in the name (node.js)

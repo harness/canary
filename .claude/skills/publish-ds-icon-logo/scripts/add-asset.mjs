@@ -6,13 +6,13 @@
  * position a full `pnpm update:icons` / `pnpm update:logos` regen would put
  * them, so the next person's regen produces no reorder noise.
  *
- * This touches ONE asset. That is the whole point: the upstream scripts rebuild
+ * This touches ONE asset. That is the whole point: the backup `update:*` scripts rebuild
  * every icon and logo from the Figma page every run, which is where the
  * playbook's "isolate your icon from the diff" cleanup comes from. Here there
  * is nothing to isolate.
  *
- * Run parity-check.mjs first. This script refuses to guess whether the replica
- * pipeline is still faithful.
+ * Run parity-check.mjs first. This script refuses to guess whether the shared
+ * pipeline still reproduces the committed output.
  *
  * Usage (from packages/ui):
  *   node ../../.claude/skills/publish-ds-icon-logo/scripts/add-asset.mjs \
@@ -29,15 +29,14 @@
  * replacing a shipped asset is a breaking change for consumers — see the
  * playbooks before doing this).
  */
-
 import { promises as fs } from 'fs'
 import path from 'path'
 
 import {
-  PATHS,
   assertRunFromPackagesUi,
   parseArgs,
   parseMapFilenames,
+  PATHS,
   processIcon,
   processLogo,
   processSymbol,
@@ -99,7 +98,7 @@ async function rollback() {
 function validateName(name, type) {
   if (sanitizeFilename(name) !== name) {
     fail(
-      `Name "${name}" is not already filename-safe — the upstream sanitizer would ` +
+      `Name "${name}" is not already filename-safe — the shared sanitizer would ` +
         `rewrite it to "${sanitizeFilename(name)}". Rename the Figma component ` +
         `(without the leading dot) to exactly the name you want on disk.`
     )

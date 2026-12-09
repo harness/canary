@@ -4,10 +4,10 @@ import path from 'path'
 import { URL } from 'url'
 
 import { config as dotenvConfig } from 'dotenv'
-import { Liquid } from 'liquidjs'
-import { optimize } from 'svgo'
 
-const engine = new Liquid()
+import { renderMap } from './shared/name-map.mjs'
+import { sanitizeFilename } from './shared/names.mjs'
+import { processLogo, processSymbol } from './shared/svg-pipeline.mjs'
 
 // Load environment variables from .env file
 dotenvConfig()
@@ -190,145 +190,11 @@ class FigmaLogoDownloader {
     })
   }
 
+  // The pipelines live in ./shared/svg-pipeline.mjs, shared with the
+  // publish-ds-icon-logo skill so the two workflows cannot drift apart.
   processSvgForTheming(svgContent, fillColor) {
     try {
-      // Create a custom SVGO plugin that adds a background rect and centers the logo with padding
-      const addBackgroundAndCenterLogoPlugin = {
-        name: 'addBackgroundAndCenterLogo',
-        type: 'perItem',
-        fn: item => {
-          // console.log('-----------');
-          // console.log('item.type', item.type);
-          // console.log('item', JSON.stringify(item, null, 2))
-          // console.log('-----------');
-
-          // Only process the root SVG element
-          if (item.type === 'root' && item.children?.[0]?.name === 'svg') {
-            const svgElement = item.children[0]
-
-            // Add shape-rendering for better antialiasing
-            svgElement.attributes = {
-              ...svgElement.attributes,
-              'shape-rendering': 'geometricPrecision'
-            }
-
-            // console.log('svgElement', svgElement)
-
-            // Create a group to wrap all existing children with a transform for perfect centering
-            if (svgElement.children && svgElement.children.length > 0) {
-              // Clone the existing children
-              const existingChildren = [...svgElement.children]
-
-              // Get viewBox values to calculate proper centering
-              let viewBox = svgElement.attributes?.viewBox || '0 0 22 22'
-              let [minX, minY, width, height] = viewBox.split(' ').map(Number)
-
-              // Default to 22x22 if viewBox parsing fails
-              if (isNaN(width) || isNaN(height)) {
-                width = height = 22
-                minX = minY = 0
-              }
-
-              // Calculate center points
-              const centerX = minX + width / 2
-              const centerY = minY + height / 2
-
-              // Calculate the transformation that will:
-              // 1. First translate to the center point
-              // 2. Apply scaling (using same 0.625 scale factor)
-              // 3. Translate back by the scaled center point
-              // This ensures perfect centering with proper scaling
-              const scale = 0.7
-              const transformValue = `translate(${centerX}, ${centerY}) scale(${scale}) translate(${-centerX}, ${-centerY})`
-
-              // Add wrapper group for perfect centering
-              const centeringGroup = {
-                type: 'element',
-                name: 'g',
-                attributes: {
-                  transform: transformValue
-                },
-                children: existingChildren
-              }
-
-              // Replace the SVG's children with just the group and optional background
-              if (fillColor) {
-                // Create a background rect element with fill only
-                const bgRectElement = {
-                  type: 'element',
-                  name: 'rect',
-                  attributes: {
-                    width: String(width),
-                    height: String(height),
-                    rx: '3',
-                    ry: '3',
-                    fill: fillColor
-                  },
-                  children: []
-                }
-
-                // Create a stroke rect element on top of everything (inside stroke effect)
-                // For inside stroke: offset by half stroke-width (0.3) and reduce size by stroke-width (0.6)
-                const strokeWidth = 0.6
-                const strokeRectElement = {
-                  type: 'element',
-                  name: 'rect',
-                  attributes: {
-                    x: String(minX + strokeWidth / 2),
-                    y: String(minY + strokeWidth / 2),
-                    width: String(width - strokeWidth),
-                    height: String(height - strokeWidth),
-                    rx: '3',
-                    ry: '3',
-                    fill: 'none',
-                    stroke: 'var(--cn-comp-avatar-shadow)',
-                    'stroke-width': String(strokeWidth)
-                  },
-                  children: []
-                }
-
-                // Order: background -> logo -> stroke overlay
-                svgElement.children = [bgRectElement, centeringGroup, strokeRectElement]
-              } else {
-                svgElement.children = [centeringGroup]
-              }
-            }
-          }
-        }
-      }
-
-      // Optimize the SVG with our custom plugin
-      const result = optimize(svgContent, {
-        plugins: [
-          {
-            name: 'preset-default',
-            params: {
-              overrides: {
-                // Disable some plugins from the preset
-                removeViewBox: false,
-                // Keep important attributes
-                removeUnknownsAndDefaults: {
-                  keepRoleAttr: true,
-                  keepAriaAttrs: true
-                }
-              }
-            }
-          },
-
-          // Remove width/height attributes from root SVG
-          {
-            name: 'removeAttrs',
-            params: {
-              attrs: ['width', 'height']
-            }
-          },
-
-          // Our custom plugin to add background and center the logo with padding
-          addBackgroundAndCenterLogoPlugin
-        ]
-      })
-
-      return result.data
+      return processLogo(svgContent, fillColor)
     } catch (error) {
       console.error('Error processing SVG with SVGO:', error)
       // Fallback to the original SVG content if SVGO processing fails
@@ -338,85 +204,11 @@ class FigmaLogoDownloader {
 
   processSvgForSymbol(svgContent) {
     try {
-      // Create a custom SVGO plugin that replaces all fills with currentColor
-      const replaceWithCurrentColorPlugin = {
-        name: 'replaceWithCurrentColor',
-        fn: () => {
-          return {
-            element: {
-              enter: node => {
-                // Replace fill colors with currentColor (except 'none')
-                if (node.attributes?.fill && node.attributes.fill !== 'none') {
-                  node.attributes.fill = 'currentColor'
-                }
-                // Replace stroke colors with currentColor (except 'none')
-                if (node.attributes?.stroke && node.attributes.stroke !== 'none') {
-                  node.attributes.stroke = 'currentColor'
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // Optimize the SVG for symbol usage
-      const result = optimize(svgContent, {
-        plugins: [
-          {
-            name: 'preset-default',
-            params: {
-              overrides: {
-                removeViewBox: false,
-                removeUnknownsAndDefaults: {
-                  keepRoleAttr: true,
-                  keepAriaAttrs: true
-                }
-              }
-            }
-          },
-          // Remove width/height attributes from root SVG
-          {
-            name: 'removeAttrs',
-            params: {
-              attrs: ['width', 'height']
-            }
-          },
-          // Replace colors with currentColor
-          replaceWithCurrentColorPlugin
-        ]
-      })
-
-      return result.data
+      return processSymbol(svgContent)
     } catch (error) {
       console.error('Error processing SVG for symbol:', error)
       return svgContent
     }
-  }
-
-  sanitizeFilename(name) {
-    // Remove or replace invalid filename characters
-    return name
-      .replace(/[<>:"/\\|?*]/g, '_')
-      .replace(/\s+/g, '_')
-      .replace(/[^\w\-_.]/g, '')
-      .replace(/^\./, '') // Remove leading period/fullstop
-      .toLowerCase()
-  }
-
-  // Convert a filename to a valid TypeScript variable name (PascalCase)
-  toComponentName(filename) {
-    // Remove extension and convert to PascalCase
-    return filename
-      .replace(/\.svg$/, '')
-      .split(/[-_]/)
-      .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-      .join('')
-  }
-
-  // Convert a filename to a kebab-case key for the logo map
-  toLogoKey(filename) {
-    // Remove extension and ensure kebab-case
-    return filename.replace(/\.svg$/, '').toLowerCase()
   }
 
   /**
@@ -437,57 +229,17 @@ class FigmaLogoDownloader {
         return
       }
 
-      // Data for the LiquidJS template
-      const templateData = {
-        logos: successfulDownloads.map(download => ({
-          filename: download.filename,
-          componentName: this.toComponentName(download.filename),
-          logoKey: this.toLogoKey(download.filename)
-        }))
-      }
-
-      // Logo map template
-      const logoTemplate = `/**
- * Harness Design System
- * Generated logo map - DO NOT EDIT DIRECTLY
- */
-{% for logo in logos %}
-import {{ logo.componentName }} from './logos/{{ logo.filename }}'
-{%- endfor %}
-
-export const LogoNameMapV2 = {
-{%- for logo in logos %}
-  {% if logo.logoKey contains '-' %}'{{ logo.logoKey }}'{% else %}{{ logo.logoKey }}{% endif %}: {{ logo.componentName }}{%- unless forloop.last %},
-{%- endunless %}
-{%- endfor %}
-}
-`
-
-      // Symbol map template
-      const symbolTemplate = `/**
- * Harness Design System
- * Generated symbol map - DO NOT EDIT DIRECTLY
- */
-{% for logo in logos %}
-import {{ logo.componentName }} from './symbols/{{ logo.filename }}'
-{%- endfor %}
-
-export const SymbolNameMap = {
-{%- for logo in logos %}
-  {% if logo.logoKey contains '-' %}'{{ logo.logoKey }}'{% else %}{{ logo.logoKey }}{% endif %}: {{ logo.componentName }}{%- unless forloop.last %},
-{%- endunless %}
-{%- endfor %}
-}
-`
+      // Template, sort and naming live in ./shared/name-map.mjs (shared with the skill)
+      const filenames = successfulDownloads.map(download => download.filename)
 
       // Render and write logo map
-      const logoMapContent = await engine.parseAndRender(logoTemplate, templateData)
+      const logoMapContent = await renderMap(filenames, 'logo')
       const logoMapFilePath = path.join(this.config.OUTPUT_DIR, '..', 'logo-name-map.ts')
       await fs.writeFile(logoMapFilePath, logoMapContent, 'utf8')
       console.log(`✅ Generated logo map at: ${logoMapFilePath}`)
 
       // Render and write symbol map
-      const symbolMapContent = await engine.parseAndRender(symbolTemplate, templateData)
+      const symbolMapContent = await renderMap(filenames, 'symbol')
       const symbolMapFilePath = path.join(this.config.OUTPUT_DIR, '..', 'symbol-name-map.ts')
       await fs.writeFile(symbolMapFilePath, symbolMapContent, 'utf8')
       console.log(`✅ Generated symbol map at: ${symbolMapFilePath}`)
@@ -508,7 +260,7 @@ export const SymbolNameMap = {
   async pruneOrphanedLogos(logos, failed) {
     // The live set is every component on the page, NOT just this run's successful
     // downloads — a transient download failure must never delete a valid asset.
-    const expected = new Set(logos.map(logo => `${this.sanitizeFilename(logo.name)}.${this.config.FORMAT}`))
+    const expected = new Set(logos.map(logo => `${sanitizeFilename(logo.name)}.${this.config.FORMAT}`))
 
     // The logo and symbol directories are generated from the same page, so the
     // same expected set prunes both.
@@ -618,6 +370,7 @@ export const SymbolNameMap = {
       console.log(`✅ Found ${logos.length} logos`)
 
       if (logos.length === 0) {
+        process.exitCode = 1
         console.log('❌ No logos found. Check your page name and logo structure.')
         return false
       }
@@ -643,7 +396,7 @@ export const SymbolNameMap = {
             return { success: false, logo: logo.name, error: 'No URL' }
           }
 
-          const filename = `${this.sanitizeFilename(logo.name)}.${this.config.FORMAT}`
+          const filename = `${sanitizeFilename(logo.name)}.${this.config.FORMAT}`
           const filepath = path.join(this.config.OUTPUT_DIR, filename)
           const symbolFilepath = path.join(this.config.SYMBOLS_OUTPUT_DIR, filename)
 
@@ -668,6 +421,8 @@ export const SymbolNameMap = {
 
       console.log(`\n🎉 Download complete!`)
 
+      if (failed > 0) process.exitCode = 1
+
       // Display results in table format
       console.table({
         'Logo Status': {
@@ -686,6 +441,8 @@ export const SymbolNameMap = {
       return true
     } catch (error) {
       console.error('💥 Error downloading logos:', error.message)
+      // Exit non-zero so callers (CI, `pnpm update:*`, assist) can tell this failed
+      process.exitCode = 1
     }
   }
 }

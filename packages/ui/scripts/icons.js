@@ -4,10 +4,10 @@ import path from 'path'
 import { URL } from 'url'
 
 import { config as dotenvConfig } from 'dotenv'
-import { Liquid } from 'liquidjs'
-import { optimize } from 'svgo'
 
-const engine = new Liquid()
+import { renderMap } from './shared/name-map.mjs'
+import { sanitizeFilename } from './shared/names.mjs'
+import { processIcon } from './shared/svg-pipeline.mjs'
 
 // Load environment variables from .env file
 dotenvConfig()
@@ -182,103 +182,16 @@ class FigmaIconDownloader {
     })
   }
 
+  // The pipeline itself lives in ./shared/svg-pipeline.mjs, shared with the
+  // publish-ds-icon-logo skill so the two workflows cannot drift apart.
   processSvgForTheming(svgContent) {
     try {
-      const result = optimize(svgContent, {
-        plugins: [
-          {
-            name: 'preset-default',
-            params: {
-              overrides: {
-                // Disable some plugins from the preset
-                removeViewBox: false,
-                // Keep important attributes
-                removeUnknownsAndDefaults: {
-                  keepRoleAttr: true,
-                  keepAriaAttrs: true
-                }
-              }
-            }
-          },
-          // Remove width/height attributes from root SVG
-          {
-            name: 'removeAttrs',
-            params: {
-              attrs: ['width', 'height']
-            }
-          },
-          // Custom plugin to replace fill/stroke with currentColor
-          {
-            name: 'themify',
-            type: 'visitor',
-            fn: () => {
-              return {
-                element: {
-                  enter: node => {
-                    // Process style attribute
-                    if (node.attributes.style) {
-                      const styleAttr = node.attributes.style
-                      // Replace fill and stroke color values with currentColor
-                      node.attributes.style = styleAttr.replace(
-                        /(fill|stroke)\s*:\s*([^;]+)/g,
-                        (match, prop, value) => {
-                          if (value.trim() === 'none') {
-                            return match
-                          }
-                          return `${prop}:currentColor`
-                        }
-                      )
-                    }
-
-                    // Process fill attribute
-                    if (node.attributes.fill && node.attributes.fill !== 'none') {
-                      node.attributes.fill = 'currentColor'
-                    }
-
-                    // Process stroke attribute
-                    if (node.attributes.stroke && node.attributes.stroke !== 'none') {
-                      node.attributes.stroke = 'currentColor'
-                    }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      })
-
-      return result.data
+      return processIcon(svgContent)
     } catch (error) {
       console.error('Error processing SVG with SVGO:', error)
       // Fallback to the original SVG content if SVGO processing fails
       return svgContent
     }
-  }
-
-  sanitizeFilename(name) {
-    // Remove or replace invalid filename characters
-    return name
-      .replace(/[<>:"/\\|?*]/g, '_')
-      .replace(/\s+/g, '_')
-      .replace(/[^\w\-_.]/g, '')
-      .replace(/^\./, '') // Remove leading period/fullstop
-      .toLowerCase()
-  }
-
-  // Convert a filename to a valid TypeScript variable name (PascalCase)
-  toComponentName(filename) {
-    // Remove extension and convert to PascalCase
-    return filename
-      .replace(/\.svg$/, '')
-      .split(/[-_]/)
-      .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-      .join('')
-  }
-
-  // Convert a filename to a kebab-case key for the icon map
-  toIconKey(filename) {
-    // Remove extension and ensure kebab-case
-    return filename.replace(/\.svg$/, '').toLowerCase()
   }
 
   /**
@@ -299,34 +212,11 @@ class FigmaIconDownloader {
         return
       }
 
-      // Data for the LiquidJS template
-      const templateData = {
-        icons: successfulDownloads.map(download => ({
-          filename: download.filename,
-          componentName: this.toComponentName(download.filename),
-          iconKey: this.toIconKey(download.filename)
-        }))
-      }
-
-      // File template
-      const template = `/**
- * Harness Design System
- * Generated icon map - DO NOT EDIT DIRECTLY
- */
-{% for icon in icons %}
-import {{ icon.componentName }} from './icons/{{ icon.filename }}'
-{%- endfor %}
-
-export const IconNameMapV2 = {
-{%- for icon in icons %}
-  {% if icon.iconKey contains '-' %}'{{ icon.iconKey }}'{% else %}{{ icon.iconKey }}{% endif %}: {{ icon.componentName }}{%- unless forloop.last %},
-{%- endunless %}
-{%- endfor %}
-}
-`
-
-      // Render the template with the data
-      const mapFileContent = await engine.parseAndRender(template, templateData)
+      // Template, sort and naming live in ./shared/name-map.mjs (shared with the skill)
+      const mapFileContent = await renderMap(
+        successfulDownloads.map(download => download.filename),
+        'icon'
+      )
 
       // Write the map file
       const mapFilePath = path.join(this.config.OUTPUT_DIR, '..', 'icon-name-map.ts')
@@ -350,7 +240,7 @@ export const IconNameMapV2 = {
   async pruneOrphanedIcons(icons, failed) {
     // The live set is every component on the page, NOT just this run's successful
     // downloads — a transient download failure must never delete a valid icon.
-    const expected = new Set(icons.map(icon => `${this.sanitizeFilename(icon.name)}.${this.config.FORMAT}`))
+    const expected = new Set(icons.map(icon => `${sanitizeFilename(icon.name)}.${this.config.FORMAT}`))
 
     let onDisk
     try {
@@ -443,6 +333,7 @@ export const IconNameMapV2 = {
       console.log(`✅ Found ${icons.length} icons`)
 
       if (icons.length === 0) {
+        process.exitCode = 1
         console.log('❌ No icons found. Check your page name and icon structure.')
         return false
       }
@@ -467,7 +358,7 @@ export const IconNameMapV2 = {
             return { success: false, icon: icon.name, error: 'No URL' }
           }
 
-          const filename = `${this.sanitizeFilename(icon.name)}.${this.config.FORMAT}`
+          const filename = `${sanitizeFilename(icon.name)}.${this.config.FORMAT}`
           const filepath = path.join(this.config.OUTPUT_DIR, filename)
 
           try {
@@ -491,6 +382,8 @@ export const IconNameMapV2 = {
 
       console.log(`\n🎉 Download complete!`)
 
+      if (failed > 0) process.exitCode = 1
+
       // Display results in table format
       console.table({
         'Icon Status': {
@@ -509,6 +402,8 @@ export const IconNameMapV2 = {
       return true
     } catch (error) {
       console.error('💥 Error downloading icons:', error.message)
+      // Exit non-zero so callers (CI, `pnpm update:*`, assist) can tell this failed
+      process.exitCode = 1
     }
   }
 }

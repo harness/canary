@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * parity-check.mjs — proves the replica pipeline in lib.mjs still matches the
- * real `pnpm update:icons` / `pnpm update:logos` output.
+ * parity-check.mjs — proves the shared pipeline (packages/ui/scripts/shared/, also used by
+ * `pnpm update:icons` / `pnpm update:logos`) still matches the committed output.
  *
  * This is the guardrail that makes the no-PAT Figma-console export path
  * trustworthy. Run it BEFORE processing a brand-new asset.
@@ -9,7 +9,7 @@
  * How it works: you export an asset that is ALREADY COMMITTED to the repo out
  * of Figma via the Desktop Bridge, feed the raw SVG in here, and this
  * re-derives it through lib.mjs. If the result is byte-identical to the
- * committed file, the replica is faithful AND the bridge's exportAsync output
+ * committed file, the pipeline is faithful AND the bridge's exportAsync output
  * matches what the Figma REST API returns. If it differs, do not ship from the
  * bridge — fall back to the PAT path.
  *
@@ -26,15 +26,14 @@
  *
  * Exit code 0 = parity holds. Exit code 1 = mismatch or misuse.
  */
-
 import { promises as fs } from 'fs'
 import path from 'path'
 
 import {
-  PATHS,
   assertRunFromPackagesUi,
   parseArgs,
   parseMapFilenames,
+  PATHS,
   processIcon,
   processLogo,
   processSymbol,
@@ -87,10 +86,7 @@ async function listCommitted(type) {
 
   console.log(`${names.length} live ${kind}s in ${mapPath}:\n`)
   console.log(names.join('\n'))
-  console.log(
-    `\nPick any one of these, export it via the Desktop Bridge, and pass it back with ` +
-      `--name/--raw.`
-  )
+  console.log(`\nPick any one of these, export it via the Desktop Bridge, and pass it back with ` + `--name/--raw.`)
   if (orphans > 0) {
     console.log(
       `\nNote: ${onDisk} .svg files exist on disk but only ${names.length} are in the map. The ` +
@@ -104,15 +100,15 @@ async function listCommitted(type) {
  * Map-template parity. Needs no Figma export, so it runs on every invocation.
  *
  * The SVG checks below cover processIcon/processLogo/processSymbol only. This
- * covers the OTHER half of the replica: the LiquidJS templates in
- * `buildTemplate`, the `localeCompare` sort in `sortFilenames`, and the
- * import-line format. Without it, an upstream change to a template or the sort
+ * covers the OTHER half of the pipeline: the LiquidJS templates in
+ * shared/name-map.mjs, the `localeCompare` sort in `sortFilenames`, and the
+ * import-line format. Without it, a change to a template or the sort
  * order would pass the SVG check silently, `add-asset.mjs` would insert at the
  * wrong position or in the wrong format, and the next full regen would reorder
  * every entry in the map.
  *
  * Method: take the committed map's own filename list, re-render it through the
- * replica, and require byte-identity. Self-contained — no fixture needed.
+ * shared renderer, and require byte-identity. Self-contained — no fixture needed.
  */
 async function checkMaps() {
   console.log('Map-template parity (templates + sort order)\n')
@@ -141,11 +137,11 @@ async function checkMaps() {
   }
   if (!allOk) {
     console.error(
-      `\n❌ The name-map replica has DRIFTED from the committed maps.\n\n` +
+      `\n❌ The name-map output has DRIFTED from the committed maps.\n\n` +
         `  Do not run add-asset.mjs — it would insert at the wrong position or in the wrong\n` +
         `  format, and the next full regen would reorder every entry.\n\n` +
-        `  Mirror the current template and sort from packages/ui/scripts/{icons,logos}.js into\n` +
-        `  lib.mjs (buildTemplate / sortFilenames), then re-run this check.\n`
+        `  Reconcile packages/ui/scripts/shared/name-map.mjs (template) and names.mjs (sort) with\n` +
+        `  the committed maps, then re-run this check.\n`
     )
   }
   return allOk
@@ -169,7 +165,7 @@ async function main() {
   await assertRunFromPackagesUi()
 
   // Map-template parity needs no fixture, so it runs first and always. It is
-  // the only guard on the template/sort half of the replica.
+  // the only guard on the template/sort half of the pipeline.
   if (args.maps) {
     console.log('')
     process.exit((await checkMaps()) ? 0 : 1)
@@ -218,7 +214,7 @@ async function main() {
 
   if (results.every(Boolean)) {
     console.log(
-      `\n✅ Parity holds. The replica pipeline and the bridge export both match ` +
+      `\n✅ Parity holds. The shared pipeline and the bridge export both match ` +
         `the committed output — safe to process a new ${type} this way.\n`
     )
   } else {
@@ -228,8 +224,8 @@ async function main() {
         `  1. exportAsync settings differ from the Figma REST API defaults. The bridge\n` +
         `     call must use { format: 'SVG', svgOutlineText: true, svgIdAttribute: false,\n` +
         `     svgSimplifyStroke: true }.\n` +
-        `  2. The committed file predates a change to packages/ui/scripts/${type}s.js —\n` +
-        `     check its git log, then mirror any change into lib.mjs.\n` +
+        `  2. The committed file predates a change to packages/ui/scripts/shared/ —\n` +
+        `     check its git log, then reconcile.\n` +
         `  3. The fixture was edited in Figma since it was exported, so the committed\n` +
         `     file is genuinely stale. Try a different fixture before concluding anything.\n\n` +
         `Fall back to the PAT path (pnpm update:${type}s) until this passes.\n`

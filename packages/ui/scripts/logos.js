@@ -5,7 +5,8 @@ import { URL } from 'url'
 
 import { config as dotenvConfig } from 'dotenv'
 
-import { renderMap } from './shared/name-map.mjs'
+import { parseCliArgs, selectByName } from './shared/cli.mjs'
+import { parseMapFilenames, renderMap } from './shared/name-map.mjs'
 import { sanitizeFilename } from './shared/names.mjs'
 import { processLogo, processSymbol } from './shared/svg-pipeline.mjs'
 
@@ -29,8 +30,14 @@ const DEFAULT_CONFIG = {
 const MAX_AUTO_PRUNE = 20
 
 class FigmaLogoDownloader {
-  constructor(config) {
+  /**
+   * @param {object} config
+   * @param {{ only?: string[], dryRun?: boolean }} [options] see ./shared/cli.mjs
+   */
+  constructor(config, options = {}) {
     this.config = config
+    this.only = options.only ?? []
+    this.dryRun = Boolean(options.dryRun)
     this.baseUrl = 'https://api.figma.com/v1'
   }
 
@@ -229,22 +236,36 @@ class FigmaLogoDownloader {
         return
       }
 
-      // Template, sort and naming live in ./shared/name-map.mjs (shared with the skill)
-      const filenames = successfulDownloads.map(download => download.filename)
-
-      // Render and write logo map
-      const logoMapContent = await renderMap(filenames, 'logo')
+      const downloaded = successfulDownloads.map(download => download.filename)
       const logoMapFilePath = path.join(this.config.OUTPUT_DIR, '..', 'logo-name-map.ts')
+      const symbolMapFilePath = path.join(this.config.OUTPUT_DIR, '..', 'symbol-name-map.ts')
+
+      // --only: add to the committed maps instead of rebuilding them from this partial run. Each
+      // list comes from its map, never a readdir, so on-disk orphans are not folded in.
+      const filenamesFor = async (mapFilePath, kind) => {
+        if (this.only.length === 0) return downloaded
+        let existing
+        try {
+          existing = parseMapFilenames(await fs.readFile(mapFilePath, 'utf8'), kind)
+        } catch {
+          throw new Error(`--only needs the existing map at ${mapFilePath} to add to; run without --only first`)
+        }
+        return [...new Set([...existing, ...downloaded])]
+      }
+
+      // Template, sort and naming live in ./shared/name-map.mjs (shared with the skill)
+      // Render and write logo map
+      const logoMapContent = await renderMap(await filenamesFor(logoMapFilePath, 'logo'), 'logo')
       await fs.writeFile(logoMapFilePath, logoMapContent, 'utf8')
       console.log(`✅ Generated logo map at: ${logoMapFilePath}`)
 
       // Render and write symbol map
-      const symbolMapContent = await renderMap(filenames, 'symbol')
-      const symbolMapFilePath = path.join(this.config.OUTPUT_DIR, '..', 'symbol-name-map.ts')
+      const symbolMapContent = await renderMap(await filenamesFor(symbolMapFilePath, 'symbol'), 'symbol')
       await fs.writeFile(symbolMapFilePath, symbolMapContent, 'utf8')
       console.log(`✅ Generated symbol map at: ${symbolMapFilePath}`)
     } catch (error) {
       console.error('❌ Error generating logo map:', error.message)
+      process.exitCode = 1
     }
   }
 
@@ -319,6 +340,53 @@ class FigmaLogoDownloader {
     console.log(`🧹 Pruned ${orphans.length} orphaned logo/symbol file(s) with no component on the Figma page.`)
   }
 
+  /**
+   * --dry-run: say what a real run would add or prune, and write nothing. SVG bodies are not
+   * downloaded, so it cannot tell whether an existing file's content would change.
+   */
+  async reportDryRun(logos, targets) {
+    const { OUTPUT_DIR, SYMBOLS_OUTPUT_DIR, FORMAT } = this.config
+    const ext = `.${FORMAT}`
+    const list = async dir => (await fs.readdir(dir).catch(() => [])).filter(f => f.toLowerCase().endsWith(ext))
+    const logosOnDisk = new Set(await list(OUTPUT_DIR))
+    const symbolsOnDisk = new Set(await list(SYMBOLS_OUTPUT_DIR))
+    const readMap = async (file, kind) =>
+      new Set(parseMapFilenames(await fs.readFile(path.join(OUTPUT_DIR, '..', file), 'utf8').catch(() => ''), kind))
+    const inLogoMap = await readMap('logo-name-map.ts', 'logo')
+    const inSymbolMap = await readMap('symbol-name-map.ts', 'symbol')
+
+    const names = targets.map(logo => `${sanitizeFilename(logo.name)}${ext}`)
+    const added = names.filter(f => !logosOnDisk.has(f) || !symbolsOnDisk.has(f))
+    const overwritten = names.filter(f => logosOnDisk.has(f) && symbolsOnDisk.has(f))
+    const mapAdds = names.filter(f => !inLogoMap.has(f) || !inSymbolMap.has(f))
+
+    console.log('\n🔎 Dry run: nothing will be written.')
+    console.log(
+      `  ${targets.length} of ${logos.length} component(s) would be downloaded (each writes a logo and a symbol)`
+    )
+    console.log(`  ${added.length} new file(s)${added.length ? ': ' + added.join(', ') : ''}`)
+    console.log(`  ${overwritten.length} existing file(s) would be re-downloaded and overwritten`)
+    console.log(`  ${mapAdds.length} map entr${mapAdds.length === 1 ? 'y' : 'ies'} would be added`)
+
+    if (this.only.length > 0) {
+      console.log('  Orphan prune and full map rebuild are skipped with --only.')
+      return
+    }
+
+    const expected = new Set(logos.map(logo => `${sanitizeFilename(logo.name)}${ext}`))
+    const orphans = [
+      ...[...logosOnDisk].filter(f => !expected.has(f)).map(f => `logo/${f}`),
+      ...[...symbolsOnDisk].filter(f => !expected.has(f)).map(f => `symbol/${f}`)
+    ]
+    const droppedFromMap = [...inLogoMap].filter(f => !expected.has(f))
+    const refused = orphans.length > MAX_AUTO_PRUNE && !process.env.FORCE_PRUNE
+    console.log(`  ${droppedFromMap.length} map entr${droppedFromMap.length === 1 ? 'y' : 'ies'} would be dropped`)
+    console.log(
+      `  ${orphans.length} orphaned logo/symbol file(s) would be ${refused ? `left in place (more than ${MAX_AUTO_PRUNE}; set FORCE_PRUNE=1 to delete)` : 'pruned'}` +
+        (orphans.length ? `: ${orphans.join(', ')}` : '')
+    )
+  }
+
   async ensureDirectoryExists(dir) {
     try {
       await fs.access(dir)
@@ -375,12 +443,28 @@ class FigmaLogoDownloader {
         return false
       }
 
+      // --only: narrow to the named components
+      let targets = logos
+      if (this.only.length > 0) {
+        const { selected, missing } = selectByName(logos, this.only)
+        if (missing.length > 0) {
+          throw new Error(`--only: no component named ${missing.join(', ')} on page "${this.config.PAGE_NAME}"`)
+        }
+        targets = selected
+        console.log(`🎯 --only: ${targets.length} of ${logos.length} logos`)
+      }
+
+      if (this.dryRun) {
+        await this.reportDryRun(logos, targets)
+        return true
+      }
+
       // Ensure output directories exist
       await this.ensureDirectoryExists(this.config.OUTPUT_DIR)
       await this.ensureDirectoryExists(this.config.SYMBOLS_OUTPUT_DIR)
 
       // Get image URLs
-      const nodeIds = logos.map(logo => logo.id)
+      const nodeIds = targets.map(logo => logo.id)
       const imageData = await this.getImageUrls(nodeIds, this.config.FORMAT, this.config.SCALE)
 
       if (imageData.err) {
@@ -388,7 +472,7 @@ class FigmaLogoDownloader {
       }
 
       // Prepare download tasks
-      const downloadTasks = logos.map((logo, index) => {
+      const downloadTasks = targets.map((logo, index) => {
         return async () => {
           const imageUrl = imageData.images[logo.id]
           if (!imageUrl) {
@@ -402,7 +486,7 @@ class FigmaLogoDownloader {
 
           try {
             await this.downloadFile(imageUrl, filepath, logo.fillColor, symbolFilepath)
-            console.log(`✅ Downloaded ${index + 1}/${logos.length}: ${filename} (+ symbol)`)
+            console.log(`✅ Downloaded ${index + 1}/${targets.length}: ${filename} (+ symbol)`)
             return { success: true, logo: logo.name, filename }
           } catch (error) {
             console.error(`❌ Failed to download ${logo.name}: ${error.message}`)
@@ -435,8 +519,13 @@ class FigmaLogoDownloader {
       // Generate logo-name-map.ts file
       await this.generateLogoNameMap(results)
 
-      // Delete any on-disk SVGs no longer backed by a Figma component.
-      await this.pruneOrphanedLogos(logos, failed)
+      // Delete any on-disk SVGs no longer backed by a Figma component. Never on a partial
+      // (--only) run: it only knows about the components it was asked for.
+      if (this.only.length > 0) {
+        console.log('⏭️  --only: skipping the orphan prune')
+      } else {
+        await this.pruneOrphanedLogos(logos, failed)
+      }
 
       return true
     } catch (error) {
@@ -453,8 +542,17 @@ class FigmaLogoDownloader {
  * @returns {Promise<boolean>} - Returns true if successful
  */
 async function downloadLogos() {
+  let options
   try {
-    const downloader = new FigmaLogoDownloader(DEFAULT_CONFIG)
+    options = parseCliArgs()
+  } catch (error) {
+    console.error(`❌ ${error.message}`)
+    process.exitCode = 1
+    return false
+  }
+
+  try {
+    const downloader = new FigmaLogoDownloader(DEFAULT_CONFIG, options)
     return await downloader.downloadAllLogos()
   } catch (error) {
     console.error('❌ Error:', error.message)

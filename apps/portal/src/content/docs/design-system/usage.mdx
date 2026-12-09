@@ -198,6 +198,10 @@ The primary way to publish icons and logos is the `publish-ds-icon-logo` Claude 
 cd packages/ui
 pnpm update:icons     # Themed SVGs (inherit currentColor)
 pnpm update:logos     # Brand logos (retain original colors)
+
+# Narrow or preview a run (works for both scripts)
+pnpm update:icons --only arrow-down   # just this component; keeps the diff small
+pnpm update:icons --dry-run           # list what would change, write nothing
 ```
 
 <LinkCard

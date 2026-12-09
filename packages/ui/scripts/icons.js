@@ -5,7 +5,8 @@ import { URL } from 'url'
 
 import { config as dotenvConfig } from 'dotenv'
 
-import { renderMap } from './shared/name-map.mjs'
+import { parseCliArgs, selectByName } from './shared/cli.mjs'
+import { parseMapFilenames, renderMap } from './shared/name-map.mjs'
 import { sanitizeFilename } from './shared/names.mjs'
 import { processIcon } from './shared/svg-pipeline.mjs'
 
@@ -28,8 +29,14 @@ const DEFAULT_CONFIG = {
 const MAX_AUTO_PRUNE = 20
 
 class FigmaIconDownloader {
-  constructor(config) {
+  /**
+   * @param {object} config
+   * @param {{ only?: string[], dryRun?: boolean }} [options] see ./shared/cli.mjs
+   */
+  constructor(config, options = {}) {
     this.config = config
+    this.only = options.only ?? []
+    this.dryRun = Boolean(options.dryRun)
     this.baseUrl = 'https://api.figma.com/v1'
   }
 
@@ -212,19 +219,31 @@ class FigmaIconDownloader {
         return
       }
 
+      const mapFilePath = path.join(this.config.OUTPUT_DIR, '..', 'icon-name-map.ts')
+      let filenames = successfulDownloads.map(download => download.filename)
+
+      // --only: add to the committed map instead of rebuilding it from this partial run. The list
+      // comes from the map itself, never a readdir, so on-disk orphans are not folded in.
+      if (this.only.length > 0) {
+        let existing
+        try {
+          existing = parseMapFilenames(await fs.readFile(mapFilePath, 'utf8'), 'icon')
+        } catch {
+          throw new Error(`--only needs the existing map at ${mapFilePath} to add to; run without --only first`)
+        }
+        filenames = [...new Set([...existing, ...filenames])]
+      }
+
       // Template, sort and naming live in ./shared/name-map.mjs (shared with the skill)
-      const mapFileContent = await renderMap(
-        successfulDownloads.map(download => download.filename),
-        'icon'
-      )
+      const mapFileContent = await renderMap(filenames, 'icon')
 
       // Write the map file
-      const mapFilePath = path.join(this.config.OUTPUT_DIR, '..', 'icon-name-map.ts')
       await fs.writeFile(mapFilePath, mapFileContent, 'utf8')
 
       console.log(`✅ Generated icon map at: ${mapFilePath}`)
     } catch (error) {
       console.error('❌ Error generating icon map:', error.message)
+      process.exitCode = 1
     }
   }
 
@@ -285,6 +304,45 @@ class FigmaIconDownloader {
     console.log(`🧹 Pruned ${orphans.length} orphaned icon(s) with no component on the Figma page.`)
   }
 
+  /**
+   * --dry-run: say what a real run would add or prune, and write nothing. SVG bodies are not
+   * downloaded, so it cannot tell whether an existing file's content would change.
+   */
+  async reportDryRun(icons, targets) {
+    const { OUTPUT_DIR, FORMAT } = this.config
+    const ext = `.${FORMAT}`
+    const read = async dir => fs.readdir(dir).catch(() => [])
+    const onDisk = new Set((await read(OUTPUT_DIR)).filter(f => f.toLowerCase().endsWith(ext)))
+    const mapFilePath = path.join(OUTPUT_DIR, '..', 'icon-name-map.ts')
+    const inMap = new Set(parseMapFilenames(await fs.readFile(mapFilePath, 'utf8').catch(() => ''), 'icon'))
+
+    const names = targets.map(icon => `${sanitizeFilename(icon.name)}${ext}`)
+    const added = names.filter(f => !onDisk.has(f))
+    const overwritten = names.filter(f => onDisk.has(f))
+    const mapAdds = names.filter(f => !inMap.has(f))
+
+    console.log('\n🔎 Dry run: nothing will be written.')
+    console.log(`  ${targets.length} of ${icons.length} component(s) would be downloaded`)
+    console.log(`  ${added.length} new file(s)${added.length ? ': ' + added.join(', ') : ''}`)
+    console.log(`  ${overwritten.length} existing file(s) would be re-downloaded and overwritten`)
+    console.log(`  ${mapAdds.length} map entr${mapAdds.length === 1 ? 'y' : 'ies'} would be added`)
+
+    if (this.only.length > 0) {
+      console.log('  Orphan prune and full map rebuild are skipped with --only.')
+      return
+    }
+
+    const expected = new Set(icons.map(icon => `${sanitizeFilename(icon.name)}${ext}`))
+    const orphans = [...onDisk].filter(f => !expected.has(f))
+    const droppedFromMap = [...inMap].filter(f => !expected.has(f))
+    const refused = orphans.length > MAX_AUTO_PRUNE && !process.env.FORCE_PRUNE
+    console.log(`  ${droppedFromMap.length} map entr${droppedFromMap.length === 1 ? 'y' : 'ies'} would be dropped`)
+    console.log(
+      `  ${orphans.length} orphaned file(s) would be ${refused ? `left in place (more than ${MAX_AUTO_PRUNE}; set FORCE_PRUNE=1 to delete)` : 'pruned'}` +
+        (orphans.length ? `: ${orphans.join(', ')}` : '')
+    )
+  }
+
   async ensureDirectoryExists(dir) {
     try {
       await fs.access(dir)
@@ -338,11 +396,27 @@ class FigmaIconDownloader {
         return false
       }
 
+      // --only: narrow to the named components
+      let targets = icons
+      if (this.only.length > 0) {
+        const { selected, missing } = selectByName(icons, this.only)
+        if (missing.length > 0) {
+          throw new Error(`--only: no component named ${missing.join(', ')} on page "${this.config.PAGE_NAME}"`)
+        }
+        targets = selected
+        console.log(`🎯 --only: ${targets.length} of ${icons.length} icons`)
+      }
+
+      if (this.dryRun) {
+        await this.reportDryRun(icons, targets)
+        return true
+      }
+
       // Ensure output directory exists
       await this.ensureDirectoryExists(this.config.OUTPUT_DIR)
 
       // Get image URLs
-      const nodeIds = icons.map(icon => icon.id)
+      const nodeIds = targets.map(icon => icon.id)
       const imageData = await this.getImageUrls(nodeIds, this.config.FORMAT, this.config.SCALE)
 
       if (imageData.err) {
@@ -350,7 +424,7 @@ class FigmaIconDownloader {
       }
 
       // Prepare download tasks
-      const downloadTasks = icons.map((icon, index) => {
+      const downloadTasks = targets.map((icon, index) => {
         return async () => {
           const imageUrl = imageData.images[icon.id]
           if (!imageUrl) {
@@ -363,7 +437,7 @@ class FigmaIconDownloader {
 
           try {
             await this.downloadFile(imageUrl, filepath)
-            console.log(`✅ Downloaded ${index + 1}/${icons.length}: ${filename}`)
+            console.log(`✅ Downloaded ${index + 1}/${targets.length}: ${filename}`)
             return { success: true, icon: icon.name, filename }
           } catch (error) {
             console.error(`❌ Failed to download ${icon.name}: ${error.message}`)
@@ -396,8 +470,13 @@ class FigmaIconDownloader {
       // Generate icon-name-map.ts file
       await this.generateIconNameMap(results)
 
-      // Delete any on-disk SVGs no longer backed by a Figma component.
-      await this.pruneOrphanedIcons(icons, failed)
+      // Delete any on-disk SVGs no longer backed by a Figma component. Never on a partial
+      // (--only) run: it only knows about the components it was asked for.
+      if (this.only.length > 0) {
+        console.log('⏭️  --only: skipping the orphan prune')
+      } else {
+        await this.pruneOrphanedIcons(icons, failed)
+      }
 
       return true
     } catch (error) {
@@ -414,8 +493,17 @@ class FigmaIconDownloader {
  * @returns {Promise<boolean>} - Returns true if successful
  */
 async function downloadIcons() {
+  let options
   try {
-    const downloader = new FigmaIconDownloader(DEFAULT_CONFIG)
+    options = parseCliArgs()
+  } catch (error) {
+    console.error(`❌ ${error.message}`)
+    process.exitCode = 1
+    return false
+  }
+
+  try {
+    const downloader = new FigmaIconDownloader(DEFAULT_CONFIG, options)
     return await downloader.downloadAllIcons()
   } catch (error) {
     console.error('❌ Error:', error.message)

@@ -77,8 +77,8 @@ files, so this is for editors and admins.
 **Route B — `pnpm update:icons` / `pnpm update:logos`. Needs a Figma PAT.**
 The backup path. The skill (Routes M and A) is the primary way to publish; these scripts stay
 available as a fallback. They re-download every icon and logo and regenerate the maps wholesale,
-so they need a manual diff-isolation cleanup. Use only when M and A are unavailable or their
-parity check fails.
+so a bare run needs a manual diff-isolation cleanup (pass `--only <name>` to avoid it). Use only when
+M and A are unavailable or their parity check fails.
 
 ```
 Official Figma MCP tools available (get_metadata / download_assets)?  -> Route M
@@ -442,8 +442,13 @@ Never echo the token, never paste it into the conversation, and never set the pa
 named like `sizexs.svg`). Confirm `git status --short` does not list `.env`.
 
 ```bash
-cd packages/ui && pnpm update:icons    # or pnpm update:logos
+cd packages/ui && pnpm update:icons --only <name>    # or pnpm update:logos --only <name>
 ```
+
+Always pass `--only <name>` (comma-separate or repeat for several): it downloads just your component,
+adds to the committed map instead of rebuilding it, and skips the orphan prune, so the diff is only
+your asset. Add `--dry-run` first to see what a run would add or prune without writing anything. A
+bare `pnpm update:icons` still regenerates everything and needs the diff-isolation cleanup below.
 
 Takes 60–90s. **The script exits non-zero on a failed download or API error, but still read the output, not
 just the exit code.** Look for `Failed Downloads: 0` and a `Downloaded ... <name>.svg` line for your asset.

@@ -51,12 +51,11 @@ Contributors who are not technical use `pnpm assist` instead of raw commands. Pr
 | `save-and-push` | Confirm files, commit (`type: [JIRA]: description`), push, ask, then open the PR compare link |
 | `start:portal` | Build packages, run the portal |
 | `start:design-system` | Build packages, run the design-system preview |
+| `update:icons` / `update:logos` | Backup only: run the UI package icon / logo update (the `publish-ds-icon-logo` skill is the primary path) |
 | `build:ui` | Build `@harnessio/ui` |
 | `publish:yalc` | Build `@harnessio/ui` and `yalc publish` |
 | `format` / `lint` / `typecheck` / `test` | Run the quality checks |
 | `check-all` | `format`, `lint`, `typecheck`, `test` in order |
 | `install` / `uninstall` | Add / remove the global `assist` command (macOS/Linux) |
-
-Publishing icons and logos is not an Assist task. The `publish-ds-icon-logo` skill handles it end to end (export from Figma, name maps, branch, commit, Jira ticket and PR), so do not use `save-and-push` for those PRs.
 
 If a needed action is not in this list, use the raw command instead. When a task fails, details are in `.assist/last-error.log`. The task list lives in `scripts/assist/registry.ts`; see `docs/assist-cli-design.md` for the design.

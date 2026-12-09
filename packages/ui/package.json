@@ -59,7 +59,9 @@
     "typecheck": "tsc -b",
     "check:consumer-types": "tsc -p consumer-check/tsconfig.json",
     "contracts": "node ../../skills/harness-design-system/scripts/describe-component.mjs --emit dist/component-contracts.json --cwd .",
-    "extract": "i18next --config './i18n.config.ts'"
+    "extract": "i18next --config './i18n.config.ts'",
+    "update:icons": "node scripts/icons.js",
+    "update:logos": "node scripts/logos.js"
   },
   "types": "./dist/index.d.ts",
   "style": "./dist/styles.css",

@@ -3,7 +3,8 @@
  * add-asset.mjs — turn one raw Figma SVG export into a committed-ready asset.
  *
  * Writes the processed SVG(s) and inserts the import + map entry at the exact
- * position the name-map sort order implies, so the maps stay in canonical order.
+ * position a full `pnpm update:icons` / `pnpm update:logos` regen would put
+ * them, so the next person's regen produces no reorder noise.
  *
  * This touches ONE asset. That is the whole point: the upstream scripts rebuild
  * every icon and logo from the Figma page every run, which is where the

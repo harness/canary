@@ -192,6 +192,14 @@ When tokens change, re-run the build — all CSS vars update, no code changes ne
 pnpm build
 ```
 
+The primary way to publish icons and logos is the `publish-ds-icon-logo` Claude skill. These scripts are a backup for syncing icons or logos from Figma:
+
+```bash
+cd packages/ui
+pnpm update:icons     # Themed SVGs (inherit currentColor)
+pnpm update:logos     # Brand logos (retain original colors)
+```
+
 <LinkCard
   href="/foundations/variables"
   title="CSS Variables"

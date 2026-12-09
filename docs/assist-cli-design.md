@@ -53,7 +53,7 @@ scripts/assist/
     start-new-feature.ts
     save-and-push.ts
     apps.ts           start:portal, start:design-system
-    ui-package.ts     build:ui, publish:yalc
+    ui-package.ts     update:icons, update:logos, build:ui, publish:yalc
     quality.ts        format, lint, typecheck, test, check-all
 ```
 
@@ -73,10 +73,10 @@ One flat list with category separators. Each item has a description line beneath
 - `start:design-system` — Build the packages and run the design-system preview.
 
 **UI package**
+- `update:icons` — Refresh the icon set (backup; the `publish-ds-icon-logo` skill is the primary path).
+- `update:logos` — Refresh the logo set.
 - `build:ui` — Build the UI package.
 - `publish:yalc` — Build the UI package and publish it locally with yalc.
-
-Icon and logo publishing is deliberately not a menu item. It is handled by the `publish-ds-icon-logo` Claude skill (`.claude/skills/publish-ds-icon-logo/SKILL.md`), which does its own export, branch, commit and PR. `save-and-push` is not needed for those PRs.
 
 **Quality**
 - `format` — Fix code formatting.
@@ -120,6 +120,8 @@ Steps run in sequence; the first failure stops the run (section 10).
 3. Print the local URL and "Press Ctrl+C to stop".
 
 ### 8.5 UI package tasks
+- `update:icons`: runs the existing `update:icons` script in `packages/ui`.
+- `update:logos`: runs the existing `update:logos` script in `packages/ui`.
 - `build:ui`: runs the `build` script in `packages/ui`.
 - `publish:yalc`: builds `@harnessio/ui`, then runs `yalc publish` in `packages/ui`. It does not push to any target app.
 

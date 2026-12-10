@@ -12,7 +12,7 @@ import {
 import { DrawerDescription } from './DrawerDescription'
 import { DrawerDualPane } from './DrawerDualPane'
 import { DrawerDualPaneMain } from './DrawerDualPaneMain'
-import { DrawerFooter } from './DrawerFooter'
+import { DrawerFooter, type DrawerFooterProps } from './DrawerFooter'
 import { DrawerHeader, DrawerHeaderProps } from './DrawerHeader'
 import { DrawerRail, type DrawerRailProps } from './DrawerRail'
 import { DrawerRoot } from './DrawerRoot'
@@ -30,6 +30,7 @@ export type {
   DrawerContentProps,
   DrawerHeaderProps,
   DrawerHeaderV2Props,
+  DrawerFooterProps,
   DrawerRailProps,
   DrawerStepProps,
   DrawerStepsProps,
@@ -42,8 +43,9 @@ export const Drawer = {
   Content: DrawerContent,
   Header: DrawerHeader,
   /**
-   * @deprecated Use `Drawer.Header` with the structured props (`title`, `tagline`,
-   * `description`, `actions`, `tabs`, `isLoading`) instead — it now embeds this layout.
+   * Recommended header for new usage. A structured header driven by props (`title`, `tagline`,
+   * `description`, `icon`/`logo`, `actions`, `tabs`, `isLoading`). `Drawer.Header` with children
+   * remains the compositional layout.
    */
   HeaderV2: DrawerHeaderV2,
   Body: DrawerBody,

@@ -37,7 +37,8 @@ export type DrawerHeaderLegacyProps = DrawerHeaderBaseProps &
 
 /**
  * Structured API — a single standardized header driven by props (tagline, description,
- * actions, tabs, loading state). Prefer this for new usage.
+ * actions, tabs, loading state). Also available as `Drawer.HeaderV2`, the recommended
+ * header for new usage.
  */
 export type DrawerHeaderStructuredProps = DrawerHeaderV2Props
 
@@ -54,8 +55,8 @@ export const DrawerHeader = forwardRef<HTMLDivElement, DrawerHeaderProps>((props
 
   const { className, children, icon, logo, hideClose = false, ...rest } = props
   const IconOrLogoComp =
-    (!!icon && <IconV2 className="cn-drawer-header-icon cn-drawer-header-icon-color" name={icon} size="xl" />) ||
-    (!!logo && <LogoV2 className="cn-drawer-header-icon" name={logo} size="md" />) ||
+    (!!icon && <IconV2 className="cn-drawer-header-icon" name={icon} size="lg" />) ||
+    (!!logo && <LogoV2 className="cn-drawer-header-icon" name={logo} size="sm" />) ||
     null
 
   const { titleChildren, otherChildren } = Children.toArray(children).reduce<{
@@ -75,10 +76,18 @@ export const DrawerHeader = forwardRef<HTMLDivElement, DrawerHeaderProps>((props
     { titleChildren: [], otherChildren: [] }
   )
 
+  const hasTagline = titleChildren.some(child => getComponentDisplayName(child) === DrawerTagline.displayName)
+
   return (
     <div className={cn('cn-drawer-header', className)} ref={ref} {...rest}>
       {(!!titleChildren.length || !!IconOrLogoComp) && (
-        <div className="cn-drawer-header-top gap-cn-xs flex items-center">
+        <div
+          className={cn(
+            'cn-drawer-header-top gap-cn-xs flex',
+            // Tagline above the title: top-align the row and drop the icon/logo onto the title line.
+            hasTagline ? 'cn-drawer-header-top-tagline items-start' : 'items-center'
+          )}
+        >
           {IconOrLogoComp}
           <div className="cn-drawer-header-title flex-1 overflow-hidden">{titleChildren}</div>
           {!hideClose && (

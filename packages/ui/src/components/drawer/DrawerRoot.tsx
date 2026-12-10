@@ -6,6 +6,7 @@ import { Drawer as DrawerPrimitive } from 'vaul'
 import styleText from 'vaul/style.css?raw'
 
 import { DEFAULT_MAX_STACK_DEPTH, DrawerContext, useDrawerContext } from './drawer-context'
+import type { DrawerContentVariantsDirection } from './DrawerContent'
 
 export const DrawerRoot = ({
   direction = 'right',
@@ -14,7 +15,16 @@ export const DrawerRoot = ({
   onOpenChange,
   maxStackDepth: maxStackDepthProp,
   ...props
-}: ComponentProps<typeof DrawerPrimitive.Root> & { maxStackDepth?: number }) => {
+}: ComponentProps<typeof DrawerPrimitive.Root> & {
+  direction?: DrawerContentVariantsDirection
+  /** Whether the drawer is open. Keep it in the parent and pass it with onOpenChange. */
+  open?: boolean
+  /** Called with the next open state when the drawer opens or closes. Set the parent's state from it. */
+  onOpenChange?: (open: boolean) => void
+  /** Set to false to let people interact with the page behind the drawer without closing it. */
+  modal?: boolean
+  maxStackDepth?: number
+}) => {
   const { portalContainer } = usePortal()
   const [childDrawerOpen, setChildDrawerOpen] = useState(false)
   const [topmostDescendantSize, setTopmostDescendantSize] = useState<string | undefined>(undefined)

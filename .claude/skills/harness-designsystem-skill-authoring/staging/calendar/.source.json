@@ -1,5 +1,0 @@
-{
-  "export": "Calendar",
-  "source": "packages/ui/src/components/calendar.tsx",
-  "slug": "calendar"
-}

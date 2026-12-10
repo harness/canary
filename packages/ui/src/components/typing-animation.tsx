@@ -3,9 +3,13 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { Text, TextProps } from '@components/text'
 
 export interface TypingAnimationProps extends Omit<TextProps, 'children' | 'ref'> {
+  /** The full text to type out. */
   text: string
+  /** Milliseconds between typed characters. Defaults to 50. */
   typingSpeed?: number
+  /** Milliseconds to wait before typing starts. Defaults to 0. */
   delay?: number
+  /** Called once all of `text` has been typed. */
   onComplete?: () => void
 }
 

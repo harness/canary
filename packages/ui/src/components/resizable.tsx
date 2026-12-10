@@ -19,6 +19,7 @@ const ResizableHandle = ({
   className,
   ...props
 }: ComponentProps<typeof ResizablePrimitive.PanelResizeHandle> & {
+  /** Renders a visible grip handle on the divider. */
   withHandle?: boolean
 }) => (
   <ResizablePrimitive.PanelResizeHandle
@@ -29,13 +30,14 @@ const ResizableHandle = ({
     {...props}
   >
     {withHandle && (
-      <div className="bg-cn-separator-subtle z-10 flex h-4 w-3 items-center justify-center rounded-cn-1 border">
+      <div className="z-10 flex h-4 w-3 items-center justify-center rounded-cn-1 border bg-cn-separator-subtle">
         <IconV2 name="grip-dots" size="2xs" />
       </div>
     )}
   </ResizablePrimitive.PanelResizeHandle>
 )
 
+/** Resizable panel layout: `Resizable.PanelGroup` contains `Resizable.Panel`s separated by `Resizable.Handle` dividers. */
 const Resizable = {
   PanelGroup: ResizablePanelGroup,
   Panel: ResizablePanel,

@@ -1,6 +1,6 @@
 # Accordion Pattern Guide
 
-> Props, values and defaults are in [props.json](./props.json). This file is judgment only:
+> Props, values and defaults are in the component types (`node <skill folder>/scripts/describe-component.mjs`). This file is judgment only:
 > when to use it, how to compose it, and known gaps.
 
 ## Contents
@@ -154,5 +154,5 @@ import { Accordion, Text } from '@harnessio/ui/components'
 - **Closed content is not kept.** The content of a collapsed section is removed from the page,
   so anything held only in that content (uncontrolled inputs, local state) is lost when the
   section closes. Keep values in form state outside the content.
-- **No guidance yet for `size`, the reasons to choose the `card` variant, or `cardSize`.** The designer has not said how to
-  choose between the values. Use the defaults until it does.
+- **No guidance yet for the reasons to choose the `card` variant.** The designer has not said how
+  to choose between `default` and `card`. Use the default variant until it does.

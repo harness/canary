@@ -1,5 +1,0 @@
-{
-  "export": "Pagination",
-  "source": "packages/ui/src/components/pagination/pagination.tsx",
-  "slug": "pagination"
-}

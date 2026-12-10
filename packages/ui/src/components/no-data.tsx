@@ -22,6 +22,7 @@ export interface NoDataProps {
   imageName?: IllustrationsNameType
   imageSize?: number
   description: string[]
+  /** An object, not a React node: Button props plus a required `label` (and optional `icon`, `to`, `variant`), e.g. `{ label: 'Create', onClick }`. Give it the same action as the page's create button. */
   primaryButton?: ButtonProps & {
     ref?: Ref<HTMLButtonElement>
     icon?: IconPropsV2['name']
@@ -30,6 +31,7 @@ export interface NoDataProps {
     isDialogTrigger?: boolean
     variant?: ButtonVariants
   }
+  /** An object, not a React node: Button props plus a required `label` (and optional `icon`, `to`), e.g. `{ label: 'Learn more', onClick }`. */
   secondaryButton?: ButtonProps & {
     ref?: Ref<HTMLButtonElement>
     icon?: IconPropsV2['name']

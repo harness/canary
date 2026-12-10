@@ -1,5 +1,0 @@
-{
-  "export": "TextInput",
-  "source": "packages/ui/src/components/inputs/text-input.tsx",
-  "slug": "text-input"
-}

@@ -2,7 +2,7 @@
 
 Fill this in by editing the answers under each question (plain sentences are fine). Skip a question
 only by writing `n/a`. Claude turns your answers into `pattern.md` and the `whenToUse` /
-`whenToNotUse` text in `props.json`, and a cross-exam step checks every claim against the real
+`@whenToUse` / `@whenToNotUse` JSDoc on the component source, and a cross-exam step checks every claim against the real
 component props before anything is published. Nothing you write goes live unreviewed.
 
 Component: **{{Name}}**   Props available: {{propList}}

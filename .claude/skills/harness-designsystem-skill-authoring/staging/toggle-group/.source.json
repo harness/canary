@@ -1,9 +1,0 @@
-{
-  "export": "ToggleGroup",
-  "source": "packages/ui/src/components/toggle-group.tsx",
-  "slug": "toggle-group",
-  "parts": [
-    "Root",
-    "Item"
-  ]
-}

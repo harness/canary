@@ -1,5 +1,0 @@
-{
-  "export": "CounterBadge",
-  "source": "packages/ui/src/components/counter-badge.tsx",
-  "slug": "counter-badge"
-}

@@ -1,6 +1,6 @@
 # Dialog Pattern Guide
 
-> Props, values and defaults are in [props.json](./props.json). This file is judgment only:
+> Props, values and defaults are in the component types (`node <skill folder>/scripts/describe-component.mjs`). This file is judgment only:
 > when to use it, how to compose it, and known gaps.
 
 ## Contents
@@ -17,15 +17,17 @@
 ## Overview
 
 <!-- SOURCE: intake §1 (purpose), §2 (use / do-not-use). One paragraph, then the two lists. -->
-TODO(designer): what Dialog is, in one or two sentences.
+A Dialog is a modal window that holds content or a short task the person must finish or dismiss before going back to the page. `AlertDialog` is built on it.
 
 **Use when:**
 
-- TODO(designer)
+- The person needs to fill in or read more than a confirmation, such as a small form.
 
 **Do not use when:**
 
-- TODO(designer): condition → **OtherComponent**
+- The person only confirms or cancels an action, such as a delete → **AlertDialog**
+- The task is several steps, or should have its own URL → a page
+- The person creates, edits or inspects one entity from a list → **Drawer**
 
 ---
 
@@ -61,7 +63,7 @@ TODO(designer): what Dialog is, in one or two sentences.
 
 ### ✅ Correct
 
-<!-- Every prop and value used here is checked against props.json by the lint. Examples must obey rules.md. -->
+<!-- Every prop and value used here is checked against the component source by the lint. Examples must obey rules.md. -->
 
 ```tsx
 TODO(designer)

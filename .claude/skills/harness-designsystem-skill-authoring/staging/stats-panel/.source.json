@@ -1,5 +1,0 @@
-{
-  "export": "StatsPanel",
-  "source": "packages/ui/src/components/stats-panel.tsx",
-  "slug": "stats-panel"
-}

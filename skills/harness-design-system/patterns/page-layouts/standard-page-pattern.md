@@ -1,7 +1,5 @@
 Page-level patterns compose existing components. They add no new components and no new
-tokens. Every name below is a real export from `@harnessio/ui/components`; check its props in
-the component's `references/props.json` where one exists, otherwise in the installed
-package's `dist/components.d.ts`.
+tokens. Every name below is a real export from `@harnessio/ui/components`; run `node <skill folder>/scripts/describe-component.mjs <Export>` for its props (it reads the installed package types).
 
 Labels, copy, routing, and data fetching are the consuming app's decision. This file fixes
 structure and components, not wording.
@@ -32,7 +30,8 @@ Use header tabs on the standard page to switch between views of the same subject
 The app shell (the navigation sidebar and the collapsed AI chat rail) is provided by the host
 app. A page does not build it.
 
-Every page uses `Page.HeaderV2`. There is no page without it.
+Every page uses `Page.HeaderV2`. The older `Page.Header` is still exported, but do not choose it
+for new pages: use it only when the user asks for it or the page already uses it, and say so.
 
 ## Anatomy
 

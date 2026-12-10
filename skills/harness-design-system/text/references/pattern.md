@@ -80,7 +80,6 @@ Color expresses emphasis, in the order `foreground-1` (strongest) to `foreground
 `foreground-2`, except heading variants, which default to `foreground-1`.
 
 - `foreground-3` is the usual choice for secondary text, metadata and timestamps.
-- `foreground-4` is deprecated and retired in favor of `foreground-3`. Do not use it.
 - `disabled` is for disabled controls only.
 - `success`, `warning` and `danger` are for text that reports status. They are never for emphasis or branding.
 - `inherit` takes the color from a parent. `TODO(review)`: when is this appropriate?

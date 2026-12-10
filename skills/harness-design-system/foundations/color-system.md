@@ -23,8 +23,6 @@ Global color token rules sourced from the Harness design-token architecture (LCH
 
 Note: `text.2` and `border.2` are unrelated despite sharing a number.
 
-**Retired:** `text.4` / `foreground-4` has been merged into `text.3` / `foreground-3`. Use `text.3` instead; `foreground-4` is deprecated and an ESLint rule errors on it.
-
 ---
 
 ## Global status colors: success, danger, warning only

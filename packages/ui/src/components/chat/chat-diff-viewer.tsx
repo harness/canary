@@ -5,7 +5,7 @@ import { DiffFile, DiffModeEnum, DiffView } from '@git-diff-view/react'
 import { getDiffViewHighlighter } from '@git-diff-view/shiki'
 import { debounce } from 'lodash-es'
 
-interface ChatDiffViewerProps {
+export interface ChatDiffViewerProps {
   data: string
   mode?: DiffModeEnum
   lang?: string

@@ -32,7 +32,7 @@ export const Valid = () => (
     <Button variant="primary" size="md">
       Save
     </Button>
-    <MarkdownViewer {...markdownProps} />
+    <MarkdownViewer {...markdownProps} onCheckboxChange={source => source.toUpperCase()} />
     <DiffViewer {...diffProps} />
     <ChatDiffViewer data="" />
     <ChatPreviewWrapper />
@@ -57,5 +57,11 @@ export const MustFail = () => (
     <Skeleton.List notAProp />
     {/* @ts-expect-error wrong type for a Drawer.Body prop (was `any` before the d.ts import fix) */}
     <Drawer.Body scrollable="yes">x</Drawer.Body>
+    {/* @ts-expect-error ChatDiffViewer data must be a string */}
+    <ChatDiffViewer data={42} />
+    {/* @ts-expect-error DiffViewer oldCode must be a string */}
+    <DiffViewer oldCode={42} newCode="new" />
+    {/* @ts-expect-error MessageBubble.Markdown children must be a string */}
+    <MessageBubble.Markdown>{42}</MessageBubble.Markdown>
   </>
 )

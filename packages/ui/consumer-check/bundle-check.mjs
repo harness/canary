@@ -60,3 +60,62 @@ if (gzipBytes > MAX_LIGHT_GZIP_BYTES) {
 }
 
 console.log(JSON.stringify({ chunks: chunks.length, rawBytes, gzipBytes, heavyModules: heavyModules.length }))
+
+let lazyBundle
+await build({
+  root: process.cwd(),
+  configFile: false,
+  logLevel: 'silent',
+  define: {
+    'process.env': JSON.stringify({}),
+    'process.env.NODE_ENV': JSON.stringify('production')
+  },
+  plugins: [
+    {
+      name: 'lazy-consumer-entry',
+      resolveId(id) {
+        if (id === '/lazy-consumer.js') return id
+      },
+      load(id) {
+        if (id === '/lazy-consumer.js') {
+          return `import { ChatDiffViewer } from '@harnessio/ui/components/chat-diff-viewer'
+import { ChatPreviewWrapper } from '@harnessio/ui/components/chat-preview-wrapper'
+import { DiffViewer } from '@harnessio/ui/components/diff-viewer'
+import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
+import { MessageBubble } from '@harnessio/ui/components/message-bubble'
+console.log(ChatDiffViewer, ChatPreviewWrapper, DiffViewer, MarkdownViewer, MessageBubble)`
+        }
+      }
+    },
+    {
+      name: 'capture-lazy-consumer-bundle',
+      generateBundle(_options, output) {
+        lazyBundle = output
+      }
+    }
+  ],
+  build: {
+    write: false,
+    sourcemap: false,
+    rollupOptions: { input: '/lazy-consumer.js' }
+  }
+})
+
+const lazyChunks = Object.values(lazyBundle).filter(output => output.type === 'chunk')
+const lazyEntry = lazyChunks.find(chunk => chunk.isEntry)
+if (!lazyEntry) throw new Error('No lazy consumer entry chunk was emitted')
+
+const asyncChunks = lazyChunks.filter(chunk => !chunk.isEntry)
+const expectedAsyncExports = ['ChatDiffViewer', 'ChatPreviewWrapper', 'DiffViewer', 'MarkdownViewer', 'MessageBubble']
+for (const name of expectedAsyncExports) {
+  if (!asyncChunks.some(chunk => chunk.exports.includes(name))) {
+    throw new Error(`${name} was not exported from an asynchronous chunk`)
+  }
+}
+if (lazyEntry.dynamicImports.length < expectedAsyncExports.length) {
+  throw new Error(
+    `Expected at least ${expectedAsyncExports.length} dynamic imports, received ${lazyEntry.dynamicImports.length}`
+  )
+}
+
+console.log(JSON.stringify({ lazyEntryChunks: lazyChunks.length, dynamicImports: lazyEntry.dynamicImports.length }))

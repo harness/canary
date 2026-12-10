@@ -60,9 +60,10 @@ git checkout origin/main -- packages/ui/src/components/icon-v2/icon-name-map.ts
 
 ## Jira
 
-**Accepted projects: `UUI`, `CODE`, `ENGOPS`. `XD` is rejected by `messageCheck`** — firm rule, even
-though `XD` is the natural home for design-system tickets. Canary tickets live in **`UUI`
-("Unified 3.0")**.
+**Design-system tickets live in `HDS`** (board 1603). Other accepted projects: `UUI`, `CODE`, `ENGOPS`.
+**`XD` is rejected by `messageCheck`.** The `UUI`-specific values below (FF Added field, transition ids)
+were verified on `UUI`; re-check them against `HDS` (HDS tickets are type `Task`, summary format
+unchanged, and do not show `FF Added`).
 
 ### Verified working values (2026-10-06, from publishing UUI-4033)
 
@@ -73,8 +74,11 @@ Saves rediscovering these. All confirmed by a real end-to-end run.
 | Jira `cloudId` | `85cd207b-0617-4d47-81a2-6cd6e902ca59` |
 | `FF Added` field | `customfield_10785`; option `No` = id `10911` |
 | Setting it on create | `additional_fields: {"FF Added": "No"}` — resolves by name, no lookup needed |
-| Transition 1 | name `In Progress` (id 551) → status **In Progress** |
-| Transition 2 | name `Review` (id 441) → status **Under Review** |
+| Transition 1 (UUI) | name `In Progress` (id 551) → status **In Progress** |
+| Transition 2 (UUI) | name `Review` (id 441) → status **Under Review** |
+| HDS board / active sprint | board `1603`; sprint `12/07 - 12/18 Sprint 2` (id 29880, sprint field `customfield_10103`) — re-resolve each sprint |
+| HDS transition: start | `Eng Development` (id `4`) |
+| HDS transition: in review | `Eng Review` (id `7`); `Done` is id `19` |
 | Issue type | **`Task`** (id `10101`) |
 | Summary pattern | **`<type>: [<KEY>]: <description>`** — same format as the PR title, e.g. `feat: [UUI-4033]: Add ai-evals icon` |
 

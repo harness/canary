@@ -106,6 +106,7 @@ import Linux from './logos/linux.svg'
 import Liquibase from './logos/liquibase.svg'
 import Local from './logos/local.svg'
 import Lovable from './logos/lovable.svg'
+import Mastercard from './logos/mastercard.svg'
 import Maven from './logos/maven.svg'
 import McpConnector from './logos/mcp-connector.svg'
 import Mcp from './logos/mcp.svg'
@@ -293,6 +294,7 @@ export const LogoNameMapV2 = {
   liquibase: Liquibase,
   local: Local,
   lovable: Lovable,
+  mastercard: Mastercard,
   maven: Maven,
   'mcp-connector': McpConnector,
   mcp: Mcp,

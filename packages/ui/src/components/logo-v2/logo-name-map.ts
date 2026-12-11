@@ -5,6 +5,7 @@
 
 import AiVerify from './logos/ai-verify.svg'
 import Alpine from './logos/alpine.svg'
+import AmericanExpress from './logos/american-express.svg'
 import Anchore from './logos/anchore.svg'
 import Android from './logos/android.svg'
 import Ansible from './logos/ansible.svg'
@@ -192,6 +193,7 @@ import Zoom from './logos/zoom.svg'
 export const LogoNameMapV2 = {
   'ai-verify': AiVerify,
   alpine: Alpine,
+  'american-express': AmericanExpress,
   anchore: Anchore,
   android: Android,
   ansible: Ansible,

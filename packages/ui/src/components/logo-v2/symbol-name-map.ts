@@ -5,6 +5,7 @@
 
 import AiVerify from './symbols/ai-verify.svg'
 import Alpine from './symbols/alpine.svg'
+import AmericanExpress from './symbols/american-express.svg'
 import Anchore from './symbols/anchore.svg'
 import Android from './symbols/android.svg'
 import Ansible from './symbols/ansible.svg'
@@ -192,6 +193,7 @@ import Zoom from './symbols/zoom.svg'
 export const SymbolNameMap = {
   'ai-verify': AiVerify,
   alpine: Alpine,
+  'american-express': AmericanExpress,
   anchore: Anchore,
   android: Android,
   ansible: Ansible,

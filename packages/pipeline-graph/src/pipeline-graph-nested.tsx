@@ -297,6 +297,8 @@ function PipelineGraphNestedInternal(props: PipelineGraphNestedInternalProps) {
             // ports stay aligned as the box resizes; the ResizeObserver is the settle-time safety net.
             onUpdate={redraw}
             style={{
+              position: 'relative',
+              zIndex: 2,
               transformOrigin: 'top left',
               display: 'flex',
               alignItems: getFlexAlign(layout.type),

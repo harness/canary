@@ -70,6 +70,15 @@ describe('PipelineGraphInternal', () => {
     vi.restoreAllMocks()
   })
 
+  describe('layering', () => {
+    it('renders node content above SVG connectors', () => {
+      renderGraph()
+
+      const nodesContainer = document.querySelector('.PipelineGraph-NodesContainer') as HTMLElement
+      expect(nodesContainer.style.zIndex).toBe('2')
+    })
+  })
+
   describe('layout effect', () => {
     // jsdom reports zero-size rects, so the layout effect bails before sizing. Give the nodes
     // container a real size so the initialize + canvas-transform path runs.

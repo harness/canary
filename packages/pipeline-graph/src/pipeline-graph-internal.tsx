@@ -276,7 +276,8 @@ export function PipelineGraphInternal(props: PipelineGraphInternalProps) {
         style={{
           display: 'flex',
           alignItems: getFlexAlign(layout.type),
-          columnGap: `${serialContainerConfig.nodeGap}px`
+          columnGap: `${serialContainerConfig.nodeGap}px`,
+          zIndex: 2
         }}
       >
         {dataInternalRef.current?.map((node, index) =>

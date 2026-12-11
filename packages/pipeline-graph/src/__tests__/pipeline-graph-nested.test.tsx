@@ -76,6 +76,15 @@ describe('PipelineGraphNested', () => {
     vi.clearAllMocks()
   })
 
+  describe('layering', () => {
+    it('renders node content above SVG connectors', () => {
+      renderNested()
+
+      expect(bodyStyle().position).toBe('relative')
+      expect(bodyStyle().zIndex).toBe('2')
+    })
+  })
+
   describe('mount animation gate', () => {
     it('renders the row straight to its target (no mount animation) by default', () => {
       renderNested()

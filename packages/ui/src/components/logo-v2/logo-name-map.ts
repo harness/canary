@@ -66,6 +66,7 @@ import Debian from './logos/debian.svg'
 import DefaultSecretManager from './logos/default-secret-manager.svg'
 import Devin from './logos/devin.svg'
 import DigitalOcean from './logos/digital-ocean.svg'
+import DinersClub from './logos/diners-club.svg'
 import Docker from './logos/docker.svg'
 import Dynatrace from './logos/dynatrace.svg'
 import Elastic from './logos/elastic.svg'
@@ -253,6 +254,7 @@ export const LogoNameMapV2 = {
   'default-secret-manager': DefaultSecretManager,
   devin: Devin,
   'digital-ocean': DigitalOcean,
+  'diners-club': DinersClub,
   docker: Docker,
   dynatrace: Dynatrace,
   elastic: Elastic,

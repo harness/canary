@@ -51,6 +51,7 @@ import Confluence from './symbols/confluence.svg'
 import Connector from './symbols/connector.svg'
 import Cosmos from './symbols/cosmos.svg'
 import Cran from './symbols/cran.svg'
+import CreditCard from './symbols/credit-card.svg'
 import Cursor from './symbols/cursor.svg'
 import CustomDeployment from './symbols/custom-deployment.svg'
 import CustomIngest from './symbols/custom-ingest.svg'
@@ -238,6 +239,7 @@ export const SymbolNameMap = {
   connector: Connector,
   cosmos: Cosmos,
   cran: Cran,
+  'credit-card': CreditCard,
   cursor: Cursor,
   'custom-deployment': CustomDeployment,
   'custom-ingest': CustomIngest,

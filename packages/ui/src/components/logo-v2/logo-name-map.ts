@@ -51,6 +51,7 @@ import Confluence from './logos/confluence.svg'
 import Connector from './logos/connector.svg'
 import Cosmos from './logos/cosmos.svg'
 import Cran from './logos/cran.svg'
+import CreditCard from './logos/credit-card.svg'
 import Cursor from './logos/cursor.svg'
 import CustomDeployment from './logos/custom-deployment.svg'
 import CustomIngest from './logos/custom-ingest.svg'
@@ -238,6 +239,7 @@ export const LogoNameMapV2 = {
   connector: Connector,
   cosmos: Cosmos,
   cran: Cran,
+  'credit-card': CreditCard,
   cursor: Cursor,
   'custom-deployment': CustomDeployment,
   'custom-ingest': CustomIngest,

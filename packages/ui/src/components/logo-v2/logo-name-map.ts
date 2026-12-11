@@ -181,6 +181,7 @@ import Traceable from './logos/traceable.svg'
 import TravisCi from './logos/travis-ci.svg'
 import V0 from './logos/v0.svg'
 import Veracode from './logos/veracode.svg'
+import Visa from './logos/visa.svg'
 import VueJs from './logos/vue-js.svg'
 import Windows from './logos/windows.svg'
 import Windsurf from './logos/windsurf.svg'
@@ -368,6 +369,7 @@ export const LogoNameMapV2 = {
   'travis-ci': TravisCi,
   v0: V0,
   veracode: Veracode,
+  visa: Visa,
   'vue-js': VueJs,
   windows: Windows,
   windsurf: Windsurf,

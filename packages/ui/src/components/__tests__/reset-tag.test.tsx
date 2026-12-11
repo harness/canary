@@ -85,6 +85,13 @@ describe('ResetTag', () => {
   })
 
   describe('Tag Props Integration', () => {
+    test('should not allow PLG theme in the public props', () => {
+      // @ts-expect-error PLG is not supported by ResetTag.
+      const invalidResetTag = <ResetTag value="test" theme="plg" onReset={vi.fn()} />
+
+      expect(invalidResetTag).toBeDefined()
+    })
+
     test('should pass through Tag props', () => {
       const { container } = renderComponent({
         value: 'test',

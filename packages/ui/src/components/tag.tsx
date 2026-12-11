@@ -20,7 +20,7 @@ const tagVariants = cva('cn-tag', {
       sm: 'cn-tag-sm'
     },
     /**
-     * Decorative colour name, not a status. Pass the colour, never success, danger, warning or error, which don't compile.
+     * Decorative colour or PLG theme, not a status. Pass a colour name or plg, never success, danger, warning or error, which don't compile.
      */
     theme: {
       gray: 'cn-tag-gray',
@@ -40,7 +40,8 @@ const tagVariants = cva('cn-tag', {
       red: 'cn-tag-danger',
       violet: 'cn-tag-violet',
       /** @whenToNotUse A stable attribute. It looks identical to a warning. */
-      yellow: 'cn-tag-warning'
+      yellow: 'cn-tag-warning',
+      plg: 'cn-tag-plg'
     },
     rounded: {
       true: 'cn-tag-rounded'
@@ -60,7 +61,7 @@ type TagVariant = 'outline' | 'secondary'
 type TagSize = 'md' | 'sm'
 
 /**
- * Decorative colour name, not a status. Pass the colour, never success, danger, warning or error, which don't compile.
+ * Decorative colour or PLG theme, not a status. Pass a colour name or plg, never success, danger, warning or error, which don't compile.
  */
 type TagTheme =
   | 'gray'
@@ -81,6 +82,7 @@ type TagTheme =
   | 'violet'
   /** @whenToNotUse A stable attribute. It looks identical to a warning. */
   | 'yellow'
+  | 'plg'
 
 // Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
 type _TagVariant = Expect<SameValues<TagVariant, NonNullable<VariantProps<typeof tagVariants>['variant']>>>
@@ -151,7 +153,7 @@ const Tag = forwardRef<HTMLDivElement, TagProps>(
           {...{
             variant,
             size,
-            theme,
+            theme: theme as Exclude<TagTheme, 'plg'>,
             rounded,
             icon,
             actionIcon,
@@ -173,7 +175,7 @@ const Tag = forwardRef<HTMLDivElement, TagProps>(
       <div
         ref={ref}
         className={cn(
-          tagVariants({ variant, size, theme, rounded }),
+          tagVariants({ variant: theme === 'plg' ? 'outline' : variant, size, theme, rounded }),
           {
             'text-cn-disabled cursor-not-allowed': disabled,
             'cn-tag-hoverable': !disabled && (enableHover || props.onClick),
@@ -219,7 +221,11 @@ const Tag = forwardRef<HTMLDivElement, TagProps>(
 )
 Tag.displayName = 'Tag'
 
-const TagSplit = forwardRef<HTMLDivElement, TagProps>(
+type TagSplitProps = Omit<TagProps, 'theme'> & {
+  theme?: Exclude<TagTheme, 'plg'> | null
+}
+
+const TagSplit = forwardRef<HTMLDivElement, TagSplitProps>(
   (
     {
       variant,

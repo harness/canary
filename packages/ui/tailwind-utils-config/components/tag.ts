@@ -29,6 +29,34 @@ const getHoverStyles = (theme: string, isOutline: boolean) => ({
   borderColor: `var(--cn-set-${theme}-${isOutline ? 'outline-border' : 'secondary-bg-hover'})`
 })
 
+const getPlgOutlineBackground = (backgroundToken: string) =>
+  `linear-gradient(var(${backgroundToken}), var(${backgroundToken})), var(--cn-border-plg)`
+
+function createPlgTagOutlineStyles(): CSSRuleObject {
+  return {
+    '&:where(.cn-tag-plg)': {
+      color: 'var(--cn-text-1)',
+      backgroundColor: 'var(--cn-comp-tag-plg-outline-bg)',
+      backgroundImage: getPlgOutlineBackground('--cn-comp-tag-plg-outline-bg'),
+      backgroundOrigin: 'border-box',
+      backgroundClip: 'padding-box, border-box',
+      borderColor: 'transparent',
+
+      '&.cn-tag-hoverable:hover:not(.cn-tag-split *)': {
+        backgroundColor: 'var(--cn-set-gray-outline-bg-hover)',
+        backgroundImage: getPlgOutlineBackground('--cn-set-gray-outline-bg-hover')
+      },
+
+      '.cn-tag-icon': {
+        color: 'var(--cn-text-1) !important',
+        '&.text-cn-disabled': {
+          color: 'var(--cn-text-4) !important'
+        }
+      }
+    }
+  }
+}
+
 function createTagVariantStyles(variant: 'outline' | 'secondary'): CSSRuleObject {
   const styles: CSSRuleObject = {}
 
@@ -125,7 +153,8 @@ export default {
     },
 
     '&:where(.cn-tag-outline)': {
-      ...createTagVariantStyles('outline')
+      ...createTagVariantStyles('outline'),
+      ...createPlgTagOutlineStyles()
     },
     '&:where(.cn-tag-secondary)': {
       ...createTagVariantStyles('secondary')

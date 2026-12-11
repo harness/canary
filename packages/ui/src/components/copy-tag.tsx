@@ -4,7 +4,8 @@ import copy from 'clipboard-copy'
 
 import { Tag, TagProps } from './tag'
 
-type CopyTagProps = TagProps & {
+type CopyTagProps = Omit<TagProps, 'theme'> & {
+  theme?: Exclude<TagProps['theme'], 'plg'>
   actionIcon?: never
   onActionClick?: never
 }

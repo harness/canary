@@ -587,7 +587,9 @@ user, and wait:
 2. The rendered asset: the `get_screenshot` PNG from Step 4M (or `figma_capture_screenshot` on the
    bridge route). Attach it to the Jira ticket and the PR.
 3. **Drafted Jira ticket** — do not create it yet:
-   - Project: `UUI` ("Unified UI 3.0"), or `CODE` / `ENGOPS`. **`XD` is rejected by `messageCheck`.**
+   - Project: **`HDS`** (Harness Design System, board 1603:
+     https://harness.atlassian.net/jira/software/projects/HDS/boards/1603/backlog). Not `UUI`.
+     **`XD` is rejected by `messageCheck`.**
    - Type: **`Task`**.
    - Summary: **the same format as the PR title** —
 
@@ -595,25 +597,29 @@ user, and wait:
      <type>: [<TICKET-KEY>]: <description>
      ```
 
-     e.g. `feat: [UUI-4033]: Add ai-evals icon`. Same accepted types as the PR title
+     e.g. `feat: [HDS-673]: Add payment provider logos`. Same accepted types as the PR title
      (`feat` `fix` `techdebt` `hotfixpreqa` `chore`; **not** `docs`).
    - Description: one or two sentences naming the source, e.g. "Publish the `agent-dlc` icon from
      the HDS Figma `icons-to-dev` page into `@harnessio/ui` (icon-v2 set)." Name the approver.
    - Assignee: the user. Resolve their real account ID — never reuse an example ID.
-   - **`FF Added` = `No`.** A required custom field. If empty, CI fails with
-     `ERROR: The JIRA field 'FF Added' has not been updated`. Set it at creation time; do not wait
-     for CI to fail.
+   - Sprint: **the active sprint on HDS board 1603** (e.g. `12/07 - 12/18 Sprint 2`). Pass it at
+     creation (`createJiraIssue` accepts the active sprint or a sprint name); if that is not possible,
+     look up the id with `listJiraBoardSprints` (`boardId` 1603, `state` active) and move the ticket in
+     with `transitionJiraIssue`.
+   - Status: after creation, transition to **`Eng Development`** (transition id `4`).
+   - **`FF Added`:** was required on `UUI` tickets (set `No`). HDS tickets do not show it, so set it to
+     `No` only if the create form offers it. If CI fails with
+     `ERROR: The JIRA field 'FF Added' has not been updated`, set it to `No` and re-run.
 
    **The summary contains the ticket's own key, so creating it takes two steps.** You cannot know
    the key before the ticket exists:
 
-   1. Create with the description-only summary (`Add ai-evals icon`) and `FF Added` set.
+   1. Create with the description-only summary (`Add ai-evals icon`).
    2. Take the returned key and immediately edit the summary to the full
       `<type>: [<KEY>]: <description>` form.
 
-   **Do not copy older icon tickets.** UUI-3837, UUI-3854 and UUI-3855 are type `Story` with bare
-   summaries like `Add skills icon` — that is the old convention. Matching precedent here produces
-   the wrong thing.
+   **Do not copy older icon tickets.** UUI-3837, UUI-3854 and UUI-3855 are in the old `UUI` project, type
+   `Story` with bare summaries like `Add skills icon` — that is the old convention.
 4. **Drafted PR title and description** — do not open it yet. Title format is strictly enforced:
 
    ```
@@ -621,7 +627,7 @@ user, and wait:
    ```
 
    Accepted types: `feat` `fix` `techdebt` `hotfixpreqa` `chore`. **`docs` is rejected** — use
-   `chore` for docs-only changes. Example: `feat: [UUI-3837]: Add prompt-repository icon`.
+   `chore` for docs-only changes. Example: `feat: [HDS-673]: Add prompt-repository icon`.
 
    Description: what was added, the Figma component link, the brand hex and mark colour for a logo,
    confirmation that only the expected files changed (paste the `git diff --stat`), the Jira link,
@@ -652,6 +658,9 @@ mirror — it is a sync provider and the PR would never get the right checks or 
 The push output prints a "create a pull request" URL. Prefer the Harness MCP to open the PR; if it
 returns 401 or empty results its credential is scoped to the wrong account — that is not fixable by
 retrying. Fall back to handing the user the URL with the drafted title and description.
+
+Once the PR is open, transition the HDS ticket to **`Eng Review`** (transition id `7`). If you could
+not open the PR yourself, leave it in `Eng Development` and tell the user to move it when they open it.
 
 ## Step 8 — CI and after merge
 

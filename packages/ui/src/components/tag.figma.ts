@@ -14,19 +14,20 @@ const variant = instance.getEnum('variant', {
 })
 
 const theme = instance.getEnum('theme', {
-  '⚫ gray': 'gray',
-  '🔵 blue': 'blue',
-  '🟤 brown': 'brown',
-  '🔵 cyan': 'cyan',
-  '🟢 green': 'green',
-  '🔵 indigo': 'indigo',
-  '🟣 violet': 'violet',
-  '🟠 orange': 'orange',
-  '🟢 mint': 'mint',
-  '🟣 pink': 'pink',
-  '🔴 red': 'red',
-  '🟣 purple': 'purple',
-  '🟡 yellow': 'yellow'
+  gray: 'gray',
+  blue: 'blue',
+  brown: 'brown',
+  cyan: 'cyan',
+  green: 'green',
+  indigo: 'indigo',
+  violet: 'violet',
+  orange: 'orange',
+  mint: 'mint',
+  pink: 'pink',
+  red: 'red',
+  purple: 'purple',
+  yellow: 'yellow',
+  plg: 'plg'
 })
 
 const size = instance.getEnum('size', {

@@ -89,6 +89,11 @@
       "$value": "{set.brand.outline.border}",
       "$description": "Brand-colored border for active states and focus indicators. Provides branded visual feedback for user interactions and meets accessibility requirements for focus visibility.\n\nCommon uses: Focus rings, active form field borders, primary button outlines, keyboard navigation highlights, selected interactive elements."
     },
+    "plg": {
+      "$type": "color",
+      "$value": "linear-gradient(90deg, {violet.600} 0%, {violet.700} 55%, {purple.700} 100%)",
+      "$description": "Violet-to-purple gradient border for PLG components."
+    },
     "success": {
       "$type": "color",
       "$value": "{forest.500}",
@@ -2944,6 +2949,22 @@
         "$type": "color",
         "$value": "{bg.2}",
         "$description": "Elevated app-shell surface for content panels (chat, main content). Unchanged in light; unifies to bg.2 in dark for separation from the shell."
+      }
+    },
+    "tag": {
+      "plg": {
+        "outline": {
+          "bg": {
+            "$type": "color",
+            "$value": "{gray.950}",
+            "$description": "Default neutral background for outline PLG Tags."
+          },
+          "border": {
+            "$type": "color",
+            "$value": "{border.plg}",
+            "$description": "Gradient border for outline PLG Tags."
+          }
+        }
       }
     }
   },

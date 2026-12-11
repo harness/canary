@@ -11,6 +11,7 @@ import { LogoV2, type LogoV2NamesType } from '../logo-v2'
 import { type HeaderV2TabItem } from '../page/page-header-v2'
 import { Skeleton } from '../skeletons'
 import { Tabs } from '../tabs'
+import { Text } from '../text'
 import { DrawerTagline } from './Drawer.Tagline'
 
 export interface DrawerHeaderV2Props {
@@ -63,29 +64,56 @@ export const DrawerHeaderV2 = forwardRef<HTMLDivElement, DrawerHeaderV2Props>(
 
     const IconOrLogoComp =
       (!!icon && typeof icon === 'object' && (
-        <LogoV2 className="cn-drawer-header-v2-icon" name={icon.logo} size="md" />
+        <LogoV2 className="cn-drawer-header-v2-icon" name={icon.logo} size="sm" />
       )) ||
-      (!!icon && typeof icon === 'string' && <IconV2 className="cn-drawer-header-v2-icon" name={icon} size="xl" />) ||
+      (!!icon && typeof icon === 'string' && <IconV2 className="cn-drawer-header-v2-icon" name={icon} size="lg" />) ||
       null
 
     return (
-      <div ref={ref} className={cn('cn-drawer-header-v2', tabs?.length && 'border-b-0', className)}>
+      <div
+        ref={ref}
+        className={cn(
+          'cn-drawer-header-v2',
+          // Actions share the title line, so keep the tagline tight to the title.
+          !!actions && !isLoading && 'cn-drawer-header-v2-tagline-tight',
+          tabs?.length && 'border-b-0',
+          className
+        )}
+      >
         {!description && (
           <DrawerPrimitive.Description className="sr-only">
             {t('component:dialog.noDescription', 'No description available')}
           </DrawerPrimitive.Description>
         )}
-        <div className="cn-drawer-header-v2-title-row">
+        {/* Tagline spans the full header width, flush left above the icon/logo and title. */}
+        {tagline && (
+          <DrawerTagline
+            className={cn(
+              'cn-drawer-header-v2-tagline',
+              !hideClose && 'cn-drawer-header-v2-tagline-reserve-close',
+              !!actions && !isLoading && 'cn-drawer-header-v2-tagline-reserve-actions'
+            )}
+          >
+            {tagline}
+          </DrawerTagline>
+        )}
+        <div
+          className={cn(
+            'cn-drawer-header-v2-title-row',
+            // Single-line header: center the icon/logo (and close button) with the title.
+            !description && !tagline && 'cn-drawer-header-v2-title-row-centered',
+            // Tagline sits above the row: lift the actions and close button level with it.
+            !!tagline && 'cn-drawer-header-v2-title-row-tagline',
+            !!actions && !isLoading && 'cn-drawer-header-v2-title-row-actions'
+          )}
+        >
           {IconOrLogoComp}
           <ContainerHeader
             title={title}
-            caption={tagline ? <DrawerTagline>{tagline}</DrawerTagline> : undefined}
-            description={description}
-            descriptionClassName="cn-drawer-header-v2-description"
+            actionsClassName={tagline ? 'cn-drawer-header-v2-actions-raised' : undefined}
             actions={!isLoading ? actions : undefined}
             className="min-w-0 flex-1"
             renderTitle={node => <DrawerPrimitive.Title asChild>{node}</DrawerPrimitive.Title>}
-            renderDescription={node => <DrawerPrimitive.Description asChild>{node}</DrawerPrimitive.Description>}
           />
           {!hideClose && (
             <DrawerPrimitive.Close asChild>
@@ -95,6 +123,14 @@ export const DrawerHeaderV2 = forwardRef<HTMLDivElement, DrawerHeaderV2Props>(
             </DrawerPrimitive.Close>
           )}
         </div>
+        {/* Description spans the full header width, flush left under the icon/logo and title. */}
+        {description && (
+          <DrawerPrimitive.Description asChild>
+            <Text color="foreground-3" className="cn-drawer-header-v2-description">
+              {description}
+            </Text>
+          </DrawerPrimitive.Description>
+        )}
         {children && (
           <div className="cn-drawer-header-v2-metadata">
             {isLoading ? <Skeleton.Box className="h-10 w-full" /> : children}

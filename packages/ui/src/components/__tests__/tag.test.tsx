@@ -297,6 +297,14 @@ describe('Tag', () => {
     expect(rightTag).toBeInTheDocument()
   })
 
+  test('should render PLG with the outline variant even when secondary is requested', () => {
+    const { container } = render(<Tag value="Tag" theme="plg" variant="secondary" />)
+
+    const tag = container.querySelector('.cn-tag')
+    expect(tag).toHaveClass('cn-tag-outline', 'cn-tag-plg')
+    expect(tag).not.toHaveClass('cn-tag-secondary')
+  })
+
   test('should render all theme color variants', () => {
     const themes = [
       { theme: 'gray' as const, className: 'cn-tag-gray' },
@@ -312,7 +320,8 @@ describe('Tag', () => {
       { theme: 'purple' as const, className: 'cn-tag-purple' },
       { theme: 'red' as const, className: 'cn-tag-danger' },
       { theme: 'violet' as const, className: 'cn-tag-violet' },
-      { theme: 'yellow' as const, className: 'cn-tag-warning' }
+      { theme: 'yellow' as const, className: 'cn-tag-warning' },
+      { theme: 'plg' as const, className: 'cn-tag-plg' }
     ]
 
     themes.forEach(({ theme, className }) => {

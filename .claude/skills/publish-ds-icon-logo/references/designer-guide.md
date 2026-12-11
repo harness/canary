@@ -94,7 +94,7 @@ The skill stops here and shows you drafts. **Nothing is created until you approv
 
 1. Read the diff summary, the screenshot, the drafted Jira ticket and the drafted PR.
 2. Check:
-   - the title looks like `feat: [UUI-1234]: Add <name> icon`
+   - the title looks like `feat: [HDS-1234]: Add <name> icon`
    - the Figma source and the screenshot are right
    - only the expected files changed: the SVG(s), the name map(s), and the `packages/ui/package.json` version bump
 3. Reply with your approval, or ask for changes.

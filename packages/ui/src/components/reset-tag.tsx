@@ -1,6 +1,7 @@
 import { Tag, TagProps } from './tag'
 
-interface ResetTagProps extends TagProps {
+type ResetTagProps = Omit<TagProps, 'theme'> & {
+  theme?: Exclude<TagProps['theme'], 'plg'>
   onReset: () => void
   actionIcon?: never
   onActionClick?: never

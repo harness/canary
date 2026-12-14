@@ -4,6 +4,7 @@ import { useTranslation } from '@/context'
 import { Button } from '@components/button'
 import { IconNameMapV2, IconV2 } from '@components/icon-v2'
 import { useResizeObserver } from '@hooks/use-resize-observer'
+import type { Expect, SameValues } from '@utils/assert-types'
 import { cn } from '@utils/cn'
 import { cva, type VariantProps } from 'class-variance-authority'
 
@@ -30,11 +31,32 @@ const iconMap: Record<NonNullable<VariantProps<typeof alertVariants>['theme']>, 
 
 const MAX_HEIGHT = 138
 
+/** Meaning of the message, not decoration. Sets the icon and colour. */
+type AlertTheme =
+  /** @whenToUse A neutral notice. The default. */
+  | 'info'
+  /** @whenToUse Something finished successfully. */
+  | 'success'
+  /** @whenToUse Something needs attention, but the person can proceed. */
+  | 'warning'
+  /** @whenToUse An error, or something is blocked. */
+  | 'danger'
+
+// Guard: this hand-written union must list exactly the cva variants. Typecheck fails if they drift.
+type _AlertTheme = Expect<SameValues<AlertTheme, NonNullable<VariantProps<typeof alertVariants>['theme']>>>
+
 export interface AlertRootProps extends PropsWithChildren<VariantProps<typeof alertVariants>> {
+  /** Meaning of the message, not decoration. Sets the icon and colour. */
+  theme?: AlertTheme | null
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
   className?: string
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
   textWrapClassName?: string
+  /** Adds a close button. Once closed it stays hidden until the page reloads. Use for notices, not for errors people must act on. */
   dismissible?: boolean
+  /** Called after the person closes the alert. Only fires when dismissible is set. */
   onDismiss?: () => void
+  /** Collapses long content behind a Show more button. Has no effect unless the content is taller than about 138px. */
   expandable?: boolean
 }
 

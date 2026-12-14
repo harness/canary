@@ -5,7 +5,13 @@ import { cn } from '@/utils'
 
 export const DrawerBody = forwardRef<
   HTMLDivElement,
-  ScrollAreaProps & { scrollAreaClassName?: string; scrollable?: boolean }
+  ScrollAreaProps & {
+    scrollAreaClassName?: string
+    /**
+     * Whether Drawer.Body scrolls its own content. Set it to false only when the content manages its own scrolling.
+     */
+    scrollable?: boolean
+  }
 >((props, ref) => {
   const { isTop, isBottom, onScrollTop, onScrollBottom } = useScrollArea(props)
   const { className, children, scrollAreaClassName, classNameContent, scrollable = true, ...restProps } = props

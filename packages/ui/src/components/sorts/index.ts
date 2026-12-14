@@ -4,6 +4,7 @@ import { Sort as SortRoot } from './sort'
 import SortSelect from './sort-select'
 
 export { default as SimpleSort } from './simple-sort'
+export type { SortTriggerProps } from './sort-select'
 
 export const Sort = {
   Root: SortRoot,

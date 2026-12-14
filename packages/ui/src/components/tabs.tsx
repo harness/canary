@@ -105,6 +105,7 @@ const TabsContext = createContext<TabsContextType>({ type: 'tabs', orientation: 
 interface TabsProps {
   children: ReactNode
   onValueChange?: (value: string) => void
+  /** The selected tab. */
   value?: string
   defaultValue?: string
   className?: string
@@ -418,6 +419,7 @@ export interface TabBadgeProps extends Pick<StatusBadgeProps, 'size' | 'theme'> 
 }
 
 interface TabsTriggerBaseProps {
+  /** With Tabs.Root it matches a Tabs.Content value. With Tabs.NavRoot it is the route the trigger goes to. */
   value: string
   children?: ReactNode
   className?: string
@@ -426,12 +428,14 @@ interface TabsTriggerBaseProps {
 }
 
 interface TabsTriggerBasePropsWithIcon extends TabsTriggerBaseProps {
+  /** Don't set both icon and logo on the same trigger; pick one. */
   icon?: IconPropsV2['name']
   logo?: never
 }
 
 interface TabsTriggerBasePropsWithLogo extends TabsTriggerBaseProps {
   icon?: never
+  /** Don't set both icon and logo on the same trigger; pick one. */
   logo?: LogoPropsV2['name']
 }
 

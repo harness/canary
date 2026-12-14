@@ -51,6 +51,7 @@ const Root = ({ children, open, ...props }: ModalDialogRootProps) => {
 
 interface ContentProps extends DialogPrimitive.DialogContentProps, VariantProps<typeof contentVariants> {
   size?: 'sm' | 'md' | 'lg' | 'max'
+  /** Hides the close button in the top corner of the dialog. */
   hideClose?: boolean
 }
 

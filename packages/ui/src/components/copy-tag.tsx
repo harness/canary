@@ -4,11 +4,13 @@ import copy from 'clipboard-copy'
 
 import { Tag, TagProps } from './tag'
 
-type CopyTagProps = TagProps & {
+type CopyTagProps = Omit<TagProps, 'theme'> & {
+  theme?: Exclude<TagProps['theme'], 'plg'>
   actionIcon?: never
   onActionClick?: never
 }
 
+/** A Tag whose action button copies `value` to the clipboard and briefly shows a check icon. Accepts Tag props except `actionIcon` and `onActionClick`. */
 export function CopyTag({ ...props }: CopyTagProps) {
   const { value } = props
 

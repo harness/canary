@@ -1,6 +1,6 @@
 # StatusBadge Pattern Guide
 
-> Props, values and defaults are in [props.json](./props.json). This file is judgment only:
+> Props, values and defaults are in the component types (`node <skill folder>/scripts/describe-component.mjs`). This file is judgment only:
 > when to use it, how to compose it, and known gaps.
 
 ## Contents
@@ -64,6 +64,7 @@ never pass the word you were given.
 | If the request says…                                             | Use                                                 |
 | ---------------------------------------------------------------- | --------------------------------------------------- |
 | error, failed, failure, broken, critical, fatal, red             | `danger`                                            |
+| removed, deleted, revoked, aborted, cancelled                    | `danger`                                            |
 | passed, succeeded, healthy, complete, approved, green            | `success`                                           |
 | warning, warn, caution, degraded, unstable, flaky, amber, yellow | `warning`                                           |
 | neutral, inactive, idle, unknown, not started, n/a, draft, grey  | `muted`                                             |
@@ -76,6 +77,31 @@ _is_ the purple (`--cn-text-merged` resolves to `--cn-set-purple-secondary-text`
 carries "this was merged" semantics, so it is the wrong answer for a decorative purple. A
 request for purple that is not about a merge usually wants **Tag**, whose themes are
 decorative colour names and which also has a built-in dismiss action.
+
+Statuses that mean something was removed, deleted, revoked, aborted, cancelled or failed lean toward `danger`, even
+though the object itself is not "broken". Use another theme only when the user asks for one.
+
+### Common operations statuses
+
+Use these themes and icons for the statuses below, so they read the same across products.
+`Running` uses `info`, which is for CI/CD and DevOps products only.
+
+| Status                                   | Theme     | Icon             |
+| ---------------------------------------- | --------- | ---------------- |
+| Failed, Error                            | `danger`  | `xmark-circle`   |
+| Deleted                                  | `danger`  | `xmark-circle`   |
+| Aborted, Cancelled                       | `danger`  | `xmark-circle`   |
+| Terminated, Crashed                      | `danger`  | `xmark-circle`   |
+| Removed                                  | `danger`  | `minus-circle`   |
+| Revoked                                  | `danger`  | `prohibition`    |
+| Timed out                                | `danger`  | `timer`          |
+| Rolled back, Expired                     | `warning` | `warning-circle` |
+| Degraded, Unstable                       | `warning` | `warning-circle` |
+| Queued, Paused                           | `muted`   | `pause`          |
+| Pending, Provisioning, Deploying         | `muted`   | `timer`          |
+| Running, In progress                     | `info`    | `timer`          |
+| Succeeded, Healthy, Deployed, Active     | `success` | `check-circle`   |
+| Skipped, Not started, Draft              | `muted`   | none             |
 
 `risk` has no established vocabulary yet, so no everyday word maps to it.
 
@@ -100,11 +126,12 @@ AI Code Review and similar), not global UI; the rule below still applies.
   | Meaning         | Icon             |
   | --------------- | ---------------- |
   | Pass / Success  | `check-circle`   |
-  | Fail            | `xmark-circle`   |
+  | Fail / Error / Deleted / Aborted / Cancelled | `xmark-circle` |
+  | Removed         | `minus-circle`   |
   | Pending         | `timer`          |
   | Queued / Paused | `pause`          |
-  | Rejected        | `prohibition`    |
-  | Expired / Error | `warning-circle` |
+  | Rejected / Revoked | `prohibition` |
+  | Expired / Degraded | `warning-circle` |
   | Merged          | `git-merge`      |
 
 - Render **one** badge per object — if several statuses apply, show the most urgent

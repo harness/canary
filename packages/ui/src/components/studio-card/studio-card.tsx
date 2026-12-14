@@ -305,7 +305,7 @@ function Footer({ children, size = 'default', invisible }: PropsWithChildren<Stu
  * Custom actions component
  * ===========================
  */
-function CustomActions({ children }: PropsWithChildren<any>): JSX.Element {
+function CustomActions({ children }: PropsWithChildren<unknown>): JSX.Element {
   return <>{children}</>
 }
 

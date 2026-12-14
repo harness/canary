@@ -51,6 +51,7 @@ export interface ToggleGroupProps
   variant?: ToggleGroupVariant
   selectedVariant?: ToggleGroupSelectedVariant
   size?: VariantProps<typeof toggleVariants>['size']
+  /** Whether the group is disabled from user interaction. */
   disabled?: boolean
   className?: string
   unselectable?: boolean
@@ -58,7 +59,9 @@ export interface ToggleGroupProps
 }
 
 export type ToggleGroupItemPropsBase = {
+  /** A string value for the toggle group item. All items within a toggle group should use a unique value. */
   value: string
+  /** Whether the item is disabled from user interaction. */
   disabled?: boolean
   suffixIcon?: IconV2NamesType
   suffixIconProps?: PropsWithoutRef<IconPropsV2>

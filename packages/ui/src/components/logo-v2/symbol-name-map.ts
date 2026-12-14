@@ -5,6 +5,7 @@
 
 import AiVerify from './symbols/ai-verify.svg'
 import Alpine from './symbols/alpine.svg'
+import AmericanExpress from './symbols/american-express.svg'
 import Anchore from './symbols/anchore.svg'
 import Android from './symbols/android.svg'
 import Ansible from './symbols/ansible.svg'
@@ -66,6 +67,7 @@ import Debian from './symbols/debian.svg'
 import DefaultSecretManager from './symbols/default-secret-manager.svg'
 import Devin from './symbols/devin.svg'
 import DigitalOcean from './symbols/digital-ocean.svg'
+import Discover from './symbols/discover.svg'
 import Docker from './symbols/docker.svg'
 import Dynatrace from './symbols/dynatrace.svg'
 import Elastic from './symbols/elastic.svg'
@@ -106,6 +108,7 @@ import Linux from './symbols/linux.svg'
 import Liquibase from './symbols/liquibase.svg'
 import Local from './symbols/local.svg'
 import Lovable from './symbols/lovable.svg'
+import Mastercard from './symbols/mastercard.svg'
 import Maven from './symbols/maven.svg'
 import McpConnector from './symbols/mcp-connector.svg'
 import Mcp from './symbols/mcp.svg'
@@ -123,6 +126,7 @@ import Nmap from './symbols/nmap.svg'
 import NodeJs from './symbols/node-js.svg'
 import Npm from './symbols/npm.svg'
 import Nuget from './symbols/nuget.svg'
+import Nx from './symbols/nx.svg'
 import Oci from './symbols/oci.svg'
 import OpenShift from './symbols/open-shift.svg'
 import OpenTofu from './symbols/open-tofu.svg'
@@ -180,6 +184,7 @@ import Traceable from './symbols/traceable.svg'
 import TravisCi from './symbols/travis-ci.svg'
 import V0 from './symbols/v0.svg'
 import Veracode from './symbols/veracode.svg'
+import Visa from './symbols/visa.svg'
 import VueJs from './symbols/vue-js.svg'
 import Windows from './symbols/windows.svg'
 import Windsurf from './symbols/windsurf.svg'
@@ -191,6 +196,7 @@ import Zoom from './symbols/zoom.svg'
 export const SymbolNameMap = {
   'ai-verify': AiVerify,
   alpine: Alpine,
+  'american-express': AmericanExpress,
   anchore: Anchore,
   android: Android,
   ansible: Ansible,
@@ -252,6 +258,7 @@ export const SymbolNameMap = {
   'default-secret-manager': DefaultSecretManager,
   devin: Devin,
   'digital-ocean': DigitalOcean,
+  discover: Discover,
   docker: Docker,
   dynatrace: Dynatrace,
   elastic: Elastic,
@@ -292,6 +299,7 @@ export const SymbolNameMap = {
   liquibase: Liquibase,
   local: Local,
   lovable: Lovable,
+  mastercard: Mastercard,
   maven: Maven,
   'mcp-connector': McpConnector,
   mcp: Mcp,
@@ -309,6 +317,7 @@ export const SymbolNameMap = {
   'node-js': NodeJs,
   npm: Npm,
   nuget: Nuget,
+  nx: Nx,
   oci: Oci,
   'open-shift': OpenShift,
   'open-tofu': OpenTofu,
@@ -366,6 +375,7 @@ export const SymbolNameMap = {
   'travis-ci': TravisCi,
   v0: V0,
   veracode: Veracode,
+  visa: Visa,
   'vue-js': VueJs,
   windows: Windows,
   windsurf: Windsurf,

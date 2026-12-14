@@ -32,6 +32,7 @@ const THEME_OPTIONS = [
   "red",
   "violet",
   "yellow",
+  "plg",
 ];
 const VARIANT_OPTIONS = ["outline", "secondary"];
 const SIZE_OPTIONS = ["md", "sm"];
@@ -96,7 +97,11 @@ const TagPlayground: FC = () => {
   const [state, setState] = useState<State>(INITIAL_STATE);
 
   const set = <K extends keyof State>(key: K, value: State[K]) =>
-    setState((prev) => ({ ...prev, [key]: value }));
+    setState((prev) => ({
+      ...prev,
+      [key]: value,
+      ...(key === "theme" && value === "plg" ? { variant: "outline" } : {}),
+    }));
 
   const reset = () => setState(INITIAL_STATE);
 
@@ -129,7 +134,7 @@ const TagPlayground: FC = () => {
     {
       name: "variant",
       type: "select",
-      options: VARIANT_OPTIONS,
+      options: state.theme === "plg" ? ["outline"] : VARIANT_OPTIONS,
       description: "Visual style",
     },
     {

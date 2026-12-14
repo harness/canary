@@ -25,9 +25,9 @@ The rail and the main pane each have their own scroll area, so users keep contex
 
 For non-stepped content (reference, browse, anything where the rail isn't a wizard), use `Drawer.Rail`. It provides the rail's chrome — fixed width, surface, border, optional title header, and an independent scroll area — and accepts arbitrary children, so you can drop in a definition list, file tree, navigation menu, or any other content.
 
-For multi-step flows, compose the rail with `Drawer.Steps` and `Drawer.Step` — a numbered list with active / completed / upcoming states. Each step renders an indicator circle (check mark for completed, number for active or upcoming) plus a title and optional description. Put the active step content in `Drawer.DualPaneMain` with a separate scrollable `Drawer.Body`. Control the active step with `Drawer.Steps`' `value` and `onValueChange`. Any step the user has previously visited stays clickable — including steps ahead of the current one if they've already been reached — so the user can jump back and forth freely. Only steps the user has never visited are read-only.
+For multi-step flows, compose the rail with `Drawer.Rail` and the [`Stepper`](/components/navigation/stepper/) component (`Stepper.Root` and `Stepper.Step`), which provides active / completed / upcoming states with a title and optional description for each step. Put the active step content in `Drawer.DualPaneMain` with a separate scrollable `Drawer.Body`. Control the active step with `Stepper.Root`'s `value` and `onValueChange`. Any step the user has previously visited stays clickable — including steps ahead of the current one if they've already been reached — so the user can jump back and forth freely. Only steps the user has never visited are read-only.
 
-For sub-flows inside a step, nest `Drawer.SubStep` children inside a `Drawer.Step`. Substeps appear under their parent step when the parent is active, with simpler indicators (check mark for completed, dot for active, dash for upcoming) and the same navigation rules: any visited substep stays clickable. Setting `Drawer.Steps` `value` to a substep's value automatically marks the parent step as active.
+For sub-flows inside a step, nest `Stepper.Step` children inside a `Stepper.StepGroup`. Substeps appear under their parent step when the parent is active, with simpler indicators (check mark for completed, dot for active, dash for upcoming) and the same navigation rules: any visited substep stays clickable. Setting `Stepper.Root`'s `value` to a substep's value automatically marks the parent step as active.
 
 Use `size="md"`, `size="lg"`, or `size="xl"` on `Drawer.Content` so the rail and the main pane both have room. The panes never stack — the right pane stays beside the rail and shrinks with the viewport down to the `xs` drawer width as a [minimum](#sizes); past that point the dual pane scrolls horizontally. This applies at every `size` (including the fixed sizes), because `Drawer.Content` is also capped at the viewport's width.
 
@@ -67,29 +67,25 @@ Use `size="md"`, `size="lg"`, or `size="xl"` on `Drawer.Content` so the rail and
 
         <Drawer.Content size="lg">
           <Drawer.DualPane>
-            <Drawer.Steps
-              value={currentStep}
-              onValueChange={setCurrentStep}
-              title="Title"
-            >
+            <Drawer.Rail title="Title" aria-label="Steps">
+              <Stepper.Root value={currentStep} onValueChange={setCurrentStep}>
               {steps.map((step) => (
-                <Drawer.Step
+                <Stepper.Step
                   key={step.value}
                   value={step.value}
                   title={step.title}
                   description={step.description}
                 />
               ))}
-            </Drawer.Steps>
+              </Stepper.Root>
+            </Drawer.Rail>
 
             <Drawer.DualPaneMain>
-              <Drawer.Header>
-                <Drawer.Tagline>{currentIndex + 1} out of {steps.length} steps</Drawer.Tagline>
-                <Drawer.Title>{activeStep.title}</Drawer.Title>
-                {activeStep.description ? (
-                  <Drawer.Description>{activeStep.description}</Drawer.Description>
-                ) : null}
-              </Drawer.Header>
+              <Drawer.HeaderV2
+                title={activeStep.title}
+                tagline={<>{currentIndex + 1} out of {steps.length} steps</>}
+                description={activeStep.description}
+              />
 
               <Drawer.Body>
                 <div className="flex h-full items-center justify-center">
@@ -140,19 +136,21 @@ Use `size="md"`, `size="lg"`, or `size="xl"` on `Drawer.Content` so the rail and
 
   <Drawer.Content size="lg">
     <Drawer.DualPane>
-      <Drawer.Steps value={currentStep} onValueChange={setCurrentStep} title="Title">
-        <Drawer.Step value="details" title="Step Title" description="Description" />
-        <Drawer.Step value="configuration" title="Step Title" description="Description" />
-        <Drawer.Step value="permissions" title="Step Title" description="Description" />
-        <Drawer.Step value="review" title="Step Title" description="Description" />
-      </Drawer.Steps>
+      <Drawer.Rail title="Title" aria-label="Steps">
+        <Stepper.Root value={currentStep} onValueChange={setCurrentStep}>
+        <Stepper.Step value="details" title="Step Title" description="Description" />
+        <Stepper.Step value="configuration" title="Step Title" description="Description" />
+        <Stepper.Step value="permissions" title="Step Title" description="Description" />
+        <Stepper.Step value="review" title="Step Title" description="Description" />
+        </Stepper.Root>
+      </Drawer.Rail>
 
       <Drawer.DualPaneMain>
-        <Drawer.Header>
-          <Drawer.Tagline>{currentIndex + 1} out of {steps.length} steps</Drawer.Tagline>
-          <Drawer.Title>{activeStep.title}</Drawer.Title>
-          <Drawer.Description>{activeStep.description}</Drawer.Description>
-        </Drawer.Header>
+        <Drawer.HeaderV2
+          title={activeStep.title}
+          tagline={<>{currentIndex + 1} out of {steps.length} steps</>}
+          description={activeStep.description}
+        />
 
         <Drawer.Body>
           <div className="flex h-full items-center justify-center">
@@ -180,7 +178,7 @@ Use `size="md"`, `size="lg"`, or `size="xl"` on `Drawer.Content` so the rail and
 
 ## Substeps
 
-Nest `Drawer.SubStep` children inside a `Drawer.Step` to give that step its own sub-flow. Substeps appear under their parent when the parent is the active step (driven by setting `Drawer.Steps`' `value` to the parent's value or to any of its substep values). They use simpler indicators — check mark for completed, filled dot for active, dash for upcoming — and follow the same navigation rules as top-level steps: any substep the user has previously visited stays clickable so they can move freely between them, while substeps that have never been reached are read-only.
+Nest `Stepper.Step` children inside a `Stepper.StepGroup` to give that step its own sub-flow. Substeps appear under their parent when the parent is the active step (driven by setting `Stepper.Root`'s `value` to the parent's value or to any of its substep values). They use simpler indicators — check mark for completed, filled dot for active, dash for upcoming — and follow the same navigation rules as top-level steps: any substep the user has previously visited stays clickable so they can move freely between them, while substeps that have never been reached are read-only.
 
 <DocsPage.ComponentExample
   client:only
@@ -196,30 +194,23 @@ Nest `Drawer.SubStep` children inside a `Drawer.Step` to give that step its own 
 
         <Drawer.Content size="md">
           <Drawer.DualPane>
-            <Drawer.Steps
-              value={currentStep}
-              onValueChange={setCurrentStep}
-              title="Title"
-              aria-label="Workspace creation steps"
-            >
-              <Drawer.Step value="step1" title="Step 1" description="Description" />
-              <Drawer.Step value="step2" title="Step 2" description="Description">
-                <Drawer.SubStep value="step2.1" title="Step 2.1" />
-                <Drawer.SubStep value="step2.2" title="Step 2.2" />
-                <Drawer.SubStep value="step2.3" title="Step 2.3" />
-              </Drawer.Step>
-              <Drawer.Step value="step3" title="Step 3" description="Description" />
-            </Drawer.Steps>
+            <Drawer.Rail title="Title" aria-label="Workspace creation steps">
+              <Stepper.Root value={currentStep} onValueChange={setCurrentStep}>
+              <Stepper.Step value="step1" title="Step 1" description="Description" />
+              <Stepper.StepGroup value="step2" title="Step 2" description="Description">
+                <Stepper.Step value="step2.1" title="Step 2.1" />
+                <Stepper.Step value="step2.2" title="Step 2.2" />
+                <Stepper.Step value="step2.3" title="Step 2.3" />
+              </Stepper.StepGroup>
+              <Stepper.Step value="step3" title="Step 3" description="Description" />
+              </Stepper.Root>
+            </Drawer.Rail>
 
             <Drawer.DualPaneMain>
-              <Drawer.Header>
-                <Drawer.Title>{currentStep}</Drawer.Title>
-                <Drawer.Description>
-                  Click any step or substep you've already visited — even ones ahead of where you are now — to
-                  jump straight to it. Setting the rail's <code>value</code> to a substep automatically marks
-                  the parent step as active.
-                </Drawer.Description>
-              </Drawer.Header>
+              <Drawer.HeaderV2
+                title={currentStep}
+                description="Click any step or substep you've already visited — even ones ahead of where you are now — to jump straight to it. Setting the rail’s value to a substep automatically marks the parent step as active."
+              />
 
               <Drawer.Body>
                 <p>Active value: <strong>{currentStep}</strong></p>
@@ -236,18 +227,20 @@ Nest `Drawer.SubStep` children inside a `Drawer.Step` to give that step its own 
 ```typescript jsx
 const [currentStep, setCurrentStep] = useState('step2.2');
 
-<Drawer.Steps value={currentStep} onValueChange={setCurrentStep} title="Title">
-  <Drawer.Step value="step1" title="Step 1" description="Description" />
+<Drawer.Rail title="Title" aria-label="Steps">
+  <Stepper.Root value={currentStep} onValueChange={setCurrentStep}>
+  <Stepper.Step value="step1" title="Step 1" description="Description" />
 
-  {/* Drawer.Step accepts Drawer.SubStep children for sub-flows. */}
-  <Drawer.Step value="step2" title="Step 2" description="Description">
-    <Drawer.SubStep value="step2.1" title="Step 2.1" />
-    <Drawer.SubStep value="step2.2" title="Step 2.2" />
-    <Drawer.SubStep value="step2.3" title="Step 2.3" />
-  </Drawer.Step>
+  {/* Stepper.StepGroup accepts nested Stepper.Step children for sub-flows. */}
+  <Stepper.StepGroup value="step2" title="Step 2" description="Description">
+    <Stepper.Step value="step2.1" title="Step 2.1" />
+    <Stepper.Step value="step2.2" title="Step 2.2" />
+    <Stepper.Step value="step2.3" title="Step 2.3" />
+  </Stepper.StepGroup>
 
-  <Drawer.Step value="step3" title="Step 3" description="Description" />
-</Drawer.Steps>
+  <Stepper.Step value="step3" title="Step 3" description="Description" />
+  </Stepper.Root>
+</Drawer.Rail>
 ```
 
 ## Reference content
@@ -274,10 +267,10 @@ Use `Drawer.Rail` when the rail holds reference material that the user scans whi
             </Drawer.Rail>
 
             <Drawer.DualPaneMain>
-              <Drawer.Header>
-                <Drawer.Title>Title</Drawer.Title>
-                <Drawer.Description>Description</Drawer.Description>
-              </Drawer.Header>
+              <Drawer.HeaderV2
+                title="Title"
+                description="Description"
+              />
 
               <Drawer.Body>
                 <div className="flex h-full items-center justify-center">
@@ -321,10 +314,10 @@ Use `Drawer.Rail` when the rail holds reference material that the user scans whi
       </Drawer.Rail>
 
       <Drawer.DualPaneMain>
-        <Drawer.Header>
-          <Drawer.Title>Title</Drawer.Title>
-          <Drawer.Description>Description</Drawer.Description>
-        </Drawer.Header>
+        <Drawer.HeaderV2
+          title="Title"
+          description="Description"
+        />
 
         <Drawer.Body>
           <div className="flex h-full items-center justify-center">
@@ -370,17 +363,19 @@ While the nested drawer is open the parent dual pane stays mounted (its state, s
 
         <Drawer.Content size="lg">
           <Drawer.DualPane>
-            <Drawer.Steps title="Title" value={step} onValueChange={setStep} aria-label="Steps">
-              <Drawer.Step value="details" title="Step" description="Description" />
-              <Drawer.Step value="trigger" title="Step" description="Description" />
-              <Drawer.Step value="review" title="Step" description="Description" />
-            </Drawer.Steps>
+            <Drawer.Rail title="Title" aria-label="Steps">
+              <Stepper.Root value={step} onValueChange={setStep}>
+              <Stepper.Step value="details" title="Step" description="Description" />
+              <Stepper.Step value="trigger" title="Step" description="Description" />
+              <Stepper.Step value="review" title="Step" description="Description" />
+              </Stepper.Root>
+            </Drawer.Rail>
 
             <Drawer.DualPaneMain>
-              <Drawer.Header>
-                <Drawer.Title>Step Title</Drawer.Title>
-                <Drawer.Description>Description</Drawer.Description>
-              </Drawer.Header>
+              <Drawer.HeaderV2
+                title="Step Title"
+                description="Description"
+              />
 
               <Drawer.Body>
                 <Drawer.Root>
@@ -389,10 +384,10 @@ While the nested drawer is open the parent dual pane stays mounted (its state, s
                   </Drawer.Trigger>
 
                   <Drawer.Content size="sm">
-                    <Drawer.Header>
-                      <Drawer.Title>Title</Drawer.Title>
-                      <Drawer.Description>Description</Drawer.Description>
-                    </Drawer.Header>
+                    <Drawer.HeaderV2
+                      title="Title"
+                      description="Description"
+                    />
 
                     <Drawer.Body>
                       <div className="flex h-full items-center justify-center">
@@ -447,17 +442,19 @@ While the nested drawer is open the parent dual pane stays mounted (its state, s
 
   <Drawer.Content size="lg">
     <Drawer.DualPane>
-      <Drawer.Steps title="Title" value={step} onValueChange={setStep}>
-        <Drawer.Step value="details" title="Step" description="Description" />
-        <Drawer.Step value="trigger" title="Step" description="Description" />
-        <Drawer.Step value="review" title="Step" description="Description" />
-      </Drawer.Steps>
+      <Drawer.Rail title="Title" aria-label="Steps">
+        <Stepper.Root value={step} onValueChange={setStep}>
+        <Stepper.Step value="details" title="Step" description="Description" />
+        <Stepper.Step value="trigger" title="Step" description="Description" />
+        <Stepper.Step value="review" title="Step" description="Description" />
+        </Stepper.Root>
+      </Drawer.Rail>
 
       <Drawer.DualPaneMain>
-        <Drawer.Header>
-          <Drawer.Title>Step Title</Drawer.Title>
-          <Drawer.Description>Description</Drawer.Description>
-        </Drawer.Header>
+        <Drawer.HeaderV2
+          title="Step Title"
+          description="Description"
+        />
 
         <Drawer.Body>
           {/* Drawer.Root placed inside the parent's content automatically
@@ -468,10 +465,10 @@ While the nested drawer is open the parent dual pane stays mounted (its state, s
             </Drawer.Trigger>
 
               <Drawer.Content size="sm">
-                <Drawer.Header>
-                  <Drawer.Title>Title</Drawer.Title>
-                  <Drawer.Description>Description</Drawer.Description>
-                </Drawer.Header>
+                <Drawer.HeaderV2
+                  title="Title"
+                  description="Description"
+                />
                 <Drawer.Body>
                   <div className="flex h-full items-center justify-center">
                     <p className="font-heading-section text-cn-3">Content</p>
@@ -541,27 +538,25 @@ You can override the right pane's floor by setting `--cn-drawer-dual-pane-main-m
 
             <Drawer.Content size={size}>
               <Drawer.DualPane>
-                <Drawer.Steps
-                  value={currentStep}
-                  onValueChange={setCurrentStep}
-                  title={\`Size: \${size}\`}
-                >
+                <Drawer.Rail title={\`Size: \${size}\`} aria-label="Steps">
+                  <Stepper.Root value={currentStep} onValueChange={setCurrentStep}>
                   {steps.map((step) => (
-                    <Drawer.Step
+                    <Stepper.Step
                       key={step.value}
                       value={step.value}
                       title={step.title}
                       description={step.description}
                     />
                   ))}
-                </Drawer.Steps>
+                  </Stepper.Root>
+                </Drawer.Rail>
 
                 <Drawer.DualPaneMain>
-                  <Drawer.Header>
-                    <Drawer.Tagline>{currentIndex + 1} of {steps.length}</Drawer.Tagline>
-                    <Drawer.Title>Step title</Drawer.Title>
-                    <Drawer.Description>{activeStep.description}</Drawer.Description>
-                  </Drawer.Header>
+                  <Drawer.HeaderV2
+                    title="Step title"
+                    tagline={<>{currentIndex + 1} of {steps.length}</>}
+                    description={activeStep.description}
+                  />
 
                   <Drawer.Body>
                     <p className="font-body-normal">

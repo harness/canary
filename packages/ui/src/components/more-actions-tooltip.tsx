@@ -25,14 +25,19 @@ export interface ActionData {
 
 export interface MoreActionsTooltipProps {
   theme?: ButtonProps['theme']
+  /** The menu items to list; renders nothing when empty. */
   actions: ActionData[]
   isInTable?: boolean
+  /** Icon shown in the trigger button. Defaults to `more-vert`. */
   iconName?: IconPropsV2['name']
   sideOffset?: number
   alignOffset?: number
   className?: string
+  /** Variant of the trigger button. Defaults to `ghost`. */
   buttonVariant?: ButtonVariants
+  /** Size of the trigger button. Defaults to `md`. */
   buttonSize?: ButtonSizes
+  /** Disables the trigger button. */
   disabled?: boolean
   /** Accessible name and tooltip for the trigger button. Defaults to "Show more actions". */
   label?: string

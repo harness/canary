@@ -118,17 +118,24 @@ export default {
         flexShrink: '0'
       },
 
-      '&-icon-color': {
-        color: 'var(--cn-text-2)'
-      },
-
       '&-top': {
         gap: 'var(--cn-spacing-2-half)',
-        '@apply flex items-center': ''
+        '@apply flex items-center': '',
+
+        // Tagline line (20px) sits above the 24px title: center the 22px icon/logo on the title line.
+        '&-tagline > .cn-drawer-header-icon': {
+          marginTop: 'calc(var(--cn-line-height-20) + (var(--cn-line-height-24) - 22px) / 2)'
+        }
       },
 
       '&-title': {
         '@apply flex flex-col': ''
+      },
+
+      // Description directly under the title row: 4px below it (cancels the header's flex gap),
+      // matching HeaderV2. Other children (tabs, search, ...) keep the regular gap.
+      '& > .cn-drawer-header-top + .cn-drawer-description': {
+        marginTop: 'calc(var(--cn-spacing-1) - var(--cn-drawer-gap))'
       }
     },
 
@@ -187,7 +194,21 @@ export default {
       borderTopColor: 'var(--cn-border-3)',
       gap: 'var(--cn-drawer-gap)',
       padding: 'var(--cn-drawer-container)',
-      '@apply flex flex-col border-t': ''
+      '@apply flex flex-col border-t': '',
+
+      // Structured footer: one action bar row — an optional tertiary button pinned to the far
+      // left (2px from the actions), with secondary + primary actions right-aligned. The
+      // layout and spacing stay fixed; only which buttons appear varies (Figma footer spec).
+      '&-action-bar': {
+        gap: 'var(--cn-spacing-half)',
+        '@apply flex w-full items-start': ''
+      },
+
+      // Secondary + primary cluster: fills the row and right-aligns, 12px between buttons.
+      '&-actions': {
+        gap: 'var(--cn-spacing-3)',
+        '@apply flex min-w-0 flex-1 items-center justify-end': ''
+      }
     },
 
     '&-dual-pane': {
@@ -222,7 +243,7 @@ export default {
     },
 
     '&-dual-pane-rail-header-title': {
-      font: 'var(--cn-heading-section)',
+      font: 'var(--cn-heading-base)',
       letterSpacing: 'var(--cn-tracking-tight)',
       color: 'var(--cn-text-1)',
       margin: '0',
@@ -461,16 +482,82 @@ export default {
       '@apply flex flex-col border-b': '',
       gap: 'var(--cn-spacing-3)',
 
+      // Space between the tagline and the title: 4px, or 2px when actions are shown.
+      '--cn-drawer-tagline-gap': 'var(--cn-spacing-1)',
+
+      '&-tagline-tight': {
+        '--cn-drawer-tagline-gap': 'var(--cn-spacing-half)'
+      },
+
+      // Tagline above the title row: pull it up to the tagline gap above the row (cancels the header's flex gap).
+      '&-tagline': {
+        marginBottom: 'calc(var(--cn-drawer-tagline-gap) - var(--cn-spacing-3))',
+        // The raised actions and close button sit on this row: keep the tagline clear of them.
+        paddingRight: 'var(--cn-drawer-tagline-reserve, 0px)',
+        '@apply truncate': ''
+      },
+
+      // Space reserved on the tagline row: 36px close button + gap, plus an allowance for raised actions.
+      '&-tagline-reserve-close': {
+        '--cn-drawer-tagline-reserve': 'calc(2.25rem + var(--cn-spacing-2))'
+      },
+      '&-tagline-reserve-actions': {
+        '--cn-drawer-tagline-reserve': '8rem'
+      },
+      '&-tagline-reserve-close&-tagline-reserve-actions': {
+        '--cn-drawer-tagline-reserve': 'calc(8rem + 2.25rem + var(--cn-spacing-2))'
+      },
+
       '&-title-row': {
         '@apply flex items-start': '',
-        gap: 'var(--cn-spacing-2)'
+        gap: 'var(--cn-spacing-2)',
+
+        // Height of the title line: 20px of text, or a 32px button when actions are shown.
+        '--cn-drawer-title-line': 'var(--cn-line-height-20)',
+
+        '&-actions': {
+          '--cn-drawer-title-line': '2rem'
+        },
+
+        // Top-aligned rows: center the 22px icon/logo on the title line.
+        '& > .cn-drawer-header-v2-icon': {
+          marginTop: 'calc((var(--cn-drawer-title-line) - 22px) / 2)'
+        },
+
+        // The 36px close button must not stretch the row past the title line (it would push the
+        // description away from the title): let it overhang the bottom instead.
+        '& > .cn-drawer-close-button': {
+          marginBottom: 'calc(var(--cn-drawer-title-line) - 2.25rem)'
+        },
+
+        // Tagline above the row: lift the close button level with the tagline line.
+        '&-tagline > .cn-drawer-close-button': {
+          '@apply relative': '',
+          top: 'calc(-1 * (var(--cn-line-height-20) + var(--cn-drawer-tagline-gap)))'
+        },
+
+        // Single title line: items-center already centers the icon/logo.
+        '&-centered': {
+          '@apply items-center': '',
+          '& > .cn-drawer-header-v2-icon': { marginTop: '0' },
+          // No overhang needed: the row is a single title line, so the button sets the row height.
+          '& > .cn-drawer-close-button': { marginBottom: '0' }
+        }
+      },
+
+      // Tagline above the row: lift the actions to the top of the header, level with the close button.
+      '&-actions-raised': {
+        '@apply relative': '',
+        top: 'calc(-1 * (var(--cn-line-height-20) + var(--cn-drawer-tagline-gap)))'
       },
 
       '&-icon': {
         '@apply shrink-0': ''
       },
 
+      // Flush-left under the title row: pull it up to 4px below the row (cancels the header's flex gap).
       '&-description': {
+        marginTop: 'calc(var(--cn-spacing-1) - var(--cn-spacing-3))',
         '@apply line-clamp-2': ''
       },
 

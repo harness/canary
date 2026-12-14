@@ -22,6 +22,8 @@ import CheckboxTreePlayground from "./playground/CheckboxTreePlayground.tsx";
 import CopyButtonPlayground from "./playground/CopyButtonPlayground.tsx";
 import CounterBadgePlayground from "./playground/CounterBadgePlayground.tsx";
 import DialogPlayground from "./playground/DialogPlayground.tsx";
+import DrawerFooterPlayground from "./playground/DrawerFooterPlayground.tsx";
+import DrawerHeaderPlayground from "./playground/DrawerHeaderPlayground.tsx";
 import DraggableCardPlayground from "./playground/DraggableCardPlayground.tsx";
 import FileExplorerPlayground from "./playground/FileExplorerPlayground.tsx";
 import IconButtonGroupPlayground from "./playground/IconButtonGroupPlayground.tsx";
@@ -92,6 +94,8 @@ export const DocsPage = {
   CheckboxPlayground,
   CheckboxTreePlayground,
   DraggableCardPlayground,
+  DrawerFooterPlayground,
+  DrawerHeaderPlayground,
   FileExplorerPlayground,
   IconButtonGroupPlayground,
   SplitButtonPlayground,

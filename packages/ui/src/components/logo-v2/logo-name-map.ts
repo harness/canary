@@ -5,6 +5,7 @@
 
 import AiVerify from './logos/ai-verify.svg'
 import Alpine from './logos/alpine.svg'
+import AmericanExpress from './logos/american-express.svg'
 import Anchore from './logos/anchore.svg'
 import Android from './logos/android.svg'
 import Ansible from './logos/ansible.svg'
@@ -66,6 +67,7 @@ import Debian from './logos/debian.svg'
 import DefaultSecretManager from './logos/default-secret-manager.svg'
 import Devin from './logos/devin.svg'
 import DigitalOcean from './logos/digital-ocean.svg'
+import Discover from './logos/discover.svg'
 import Docker from './logos/docker.svg'
 import Dynatrace from './logos/dynatrace.svg'
 import Elastic from './logos/elastic.svg'
@@ -106,6 +108,7 @@ import Linux from './logos/linux.svg'
 import Liquibase from './logos/liquibase.svg'
 import Local from './logos/local.svg'
 import Lovable from './logos/lovable.svg'
+import Mastercard from './logos/mastercard.svg'
 import Maven from './logos/maven.svg'
 import McpConnector from './logos/mcp-connector.svg'
 import Mcp from './logos/mcp.svg'
@@ -123,6 +126,7 @@ import Nmap from './logos/nmap.svg'
 import NodeJs from './logos/node-js.svg'
 import Npm from './logos/npm.svg'
 import Nuget from './logos/nuget.svg'
+import Nx from './logos/nx.svg'
 import Oci from './logos/oci.svg'
 import OpenShift from './logos/open-shift.svg'
 import OpenTofu from './logos/open-tofu.svg'
@@ -180,6 +184,7 @@ import Traceable from './logos/traceable.svg'
 import TravisCi from './logos/travis-ci.svg'
 import V0 from './logos/v0.svg'
 import Veracode from './logos/veracode.svg'
+import Visa from './logos/visa.svg'
 import VueJs from './logos/vue-js.svg'
 import Windows from './logos/windows.svg'
 import Windsurf from './logos/windsurf.svg'
@@ -191,6 +196,7 @@ import Zoom from './logos/zoom.svg'
 export const LogoNameMapV2 = {
   'ai-verify': AiVerify,
   alpine: Alpine,
+  'american-express': AmericanExpress,
   anchore: Anchore,
   android: Android,
   ansible: Ansible,
@@ -252,6 +258,7 @@ export const LogoNameMapV2 = {
   'default-secret-manager': DefaultSecretManager,
   devin: Devin,
   'digital-ocean': DigitalOcean,
+  discover: Discover,
   docker: Docker,
   dynatrace: Dynatrace,
   elastic: Elastic,
@@ -292,6 +299,7 @@ export const LogoNameMapV2 = {
   liquibase: Liquibase,
   local: Local,
   lovable: Lovable,
+  mastercard: Mastercard,
   maven: Maven,
   'mcp-connector': McpConnector,
   mcp: Mcp,
@@ -309,6 +317,7 @@ export const LogoNameMapV2 = {
   'node-js': NodeJs,
   npm: Npm,
   nuget: Nuget,
+  nx: Nx,
   oci: Oci,
   'open-shift': OpenShift,
   'open-tofu': OpenTofu,
@@ -366,6 +375,7 @@ export const LogoNameMapV2 = {
   'travis-ci': TravisCi,
   v0: V0,
   veracode: Veracode,
+  visa: Visa,
   'vue-js': VueJs,
   windows: Windows,
   windsurf: Windsurf,

@@ -73,8 +73,8 @@ One flat list with category separators. Each item has a description line beneath
 - `start:design-system` — Build the packages and run the design-system preview.
 
 **UI package**
-- `update:icons` — Refresh the icon set.
-- `update:logos` — Refresh the logo set.
+- `update:icons` — Refresh the icon set (backup; the `publish-ds-icon-logo` skill is the primary path).
+- `update:logos` — Refresh the logo set (backup; the `publish-ds-icon-logo` skill is the primary path).
 - `build:ui` — Build the UI package.
 - `publish:yalc` — Build the UI package and publish it locally with yalc.
 

@@ -10,11 +10,15 @@ export const statsPanelValueTextProps = { color: 'foreground-3' } as const satis
 export const statsPanelTimeAgoTextProps = statsPanelValueTextProps
 
 export interface StatsPanelProps {
+  /** Label/value pairs to display; `value` renders as "-" when omitted. */
   data: { label: string; value?: JSX.Element }[]
+  /** Shows skeleton placeholders in place of values. */
   isLoading?: boolean
+  /** Vertical gap between each label and its value. Defaults to `3xs`. */
   gap?: GapSize
 }
 
+/** Displays a wrapping row of label/value pairs; a missing value renders as "-" and `isLoading` shows skeletons in place of values. */
 export const StatsPanel: FC<StatsPanelProps> = ({ data, isLoading = false, gap = '3xs' }) => {
   if (!data.length) return null
 

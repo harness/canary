@@ -1,7 +1,7 @@
 import { builtinModules } from 'node:module'
 import { resolve } from 'node:path'
 
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 import pkg from './package.json'
 
@@ -29,6 +29,14 @@ export default defineConfig({
         entryFileNames: '[name].js',
         banner: chunk => (chunk.name === 'cli' ? '#!/usr/bin/env node' : '')
       }
+    }
+  },
+  test: {
+    coverage: {
+      provider: 'istanbul',
+      reporter: ['text', 'json', 'html', 'lcov'],
+      include: ['src', 'scripts'],
+      exclude: ['**/*.test.*']
     }
   }
 })

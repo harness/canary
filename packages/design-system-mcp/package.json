@@ -34,6 +34,7 @@
   "devDependencies": {
     "@harnessio/ui": "workspace:*",
     "@types/node": "22.13.9",
+    "@vitest/coverage-istanbul": "3.0.6",
     "tsx": "4.23.15",
     "typescript": "5.9.2",
     "vite": "6.2.5",

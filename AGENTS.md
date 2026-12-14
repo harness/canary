@@ -51,7 +51,7 @@ Contributors who are not technical use `pnpm assist` instead of raw commands. Pr
 | `save-and-push` | Confirm files, commit (`type: [JIRA]: description`), push, ask, then open the PR compare link |
 | `start:portal` | Build packages, run the portal |
 | `start:design-system` | Build packages, run the design-system preview |
-| `update:icons` / `update:logos` | Run the UI package icon / logo update |
+| `update:icons` / `update:logos` | Backup only: run the UI package icon / logo update (the `publish-ds-icon-logo` skill is the primary path) |
 | `build:ui` | Build `@harnessio/ui` |
 | `publish:yalc` | Build `@harnessio/ui` and `yalc publish` |
 | `format` / `lint` / `typecheck` / `test` | Run the quality checks |

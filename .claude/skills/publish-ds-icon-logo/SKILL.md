@@ -75,9 +75,10 @@ Exports your one component via `exportAsync`. Needs the plugin, which Figma bloc
 files, so this is for editors and admins.
 
 **Route B — `pnpm update:icons` / `pnpm update:logos`. Needs a Figma PAT.**
-The documented upstream path. Re-downloads every icon and logo and regenerates the maps
-wholesale, so it needs a manual diff-isolation cleanup. Use only when M and A are unavailable or
-their parity check fails.
+The backup path. The skill (Routes M and A) is the primary way to publish; these scripts stay
+available as a fallback. They re-download every icon and logo and regenerate the maps wholesale,
+so a bare run needs a manual diff-isolation cleanup (pass `--only <name>` to avoid it). Use only when
+M and A are unavailable or their parity check fails.
 
 ```
 Official Figma MCP tools available (get_metadata / download_assets)?  -> Route M
@@ -316,14 +317,14 @@ If parity fails, stop and switch to Route A or B.
 
 ### First, run the parity check. Mandatory before the first asset in any session.
 
-This is what makes Route A trustworthy. It covers **both halves** of the replica:
+This is what makes Route A trustworthy. It covers **both halves** of the shared pipeline (`packages/ui/scripts/shared/`, used by this skill and by the backup `pnpm update:*` scripts):
 
 | Half | What it does | Fixture needed |
 |---|---|---|
-| **SVG pipelines** | Re-derives an already-committed asset from a fresh Figma export and asserts byte-identity. Proves the replica matches `scripts/{icons,logos}.js` *and* that `exportAsync` matches the Figma REST API. | Yes — an export |
+| **SVG pipelines** | Re-derives an already-committed asset from a fresh Figma export and asserts byte-identity. Proves the shared pipeline still reproduces the committed assets *and* that `exportAsync` matches the Figma REST API. | Yes — an export |
 | **Name-map templates + sort** | Re-renders each committed map from its own filename list and asserts byte-identity. Proves the LiquidJS templates, the `localeCompare` sort and the import-line format still match. | No |
 
-The map half matters independently: a template or sort change upstream would sail past the SVG
+The map half matters independently: a template or sort change in the shared module would sail past the SVG
 check, `add-asset.mjs` would insert at the wrong position or format, and the next full regen would
 reorder every entry in the map. It runs automatically on every `parity-check.mjs` invocation, and
 standalone — no Figma needed, so it costs nothing to run first:
@@ -347,7 +348,7 @@ node ../../.claude/skills/publish-ds-icon-logo/scripts/parity-check.mjs \
 # logos additionally need --hex '<brand hex from the component description>'
 ```
 
-**If parity fails, stop and switch to Route B.** Do not ship from the bridge. The script prints the
+**If parity fails, stop and switch to Route M (preferred), or Route B as a last resort.** Do not ship from the bridge. The script prints the
 likely causes ranked.
 
 ### Then export the real asset
@@ -426,7 +427,7 @@ defeat the size classes).
 
 ## Step 4B — Export via the PAT script
 
-Only if Route A is unavailable. Create `packages/ui/.env` — in this worktree, since `.env` is
+Backup only: use it when neither Route M nor Route A is available. Create `packages/ui/.env` — in this worktree, since `.env` is
 gitignored and does not carry over:
 
 ```
@@ -441,11 +442,16 @@ Never echo the token, never paste it into the conversation, and never set the pa
 named like `sizexs.svg`). Confirm `git status --short` does not list `.env`.
 
 ```bash
-cd packages/ui && pnpm update:icons    # or pnpm update:logos
+cd packages/ui && pnpm update:icons --only <name>    # or pnpm update:logos --only <name>
 ```
 
-Takes 60–90s. **The script catches its own errors and still exits 0 — read the output, not the exit
-code.** Look for `Failed Downloads: 0` and a `Downloaded ... <name>.svg` line for your asset.
+Always pass `--only <name>` (comma-separate or repeat for several): it downloads just your component,
+adds to the committed map instead of rebuilding it, and skips the orphan prune, so the diff is only
+your asset. Add `--dry-run` first to see what a run would add or prune without writing anything. A
+bare `pnpm update:icons` still regenerates everything and needs the diff-isolation cleanup below.
+
+Takes 60–90s. **The script exits non-zero on a failed download or API error, but still read the output, not
+just the exit code.** Look for `Failed Downloads: 0` and a `Downloaded ... <name>.svg` line for your asset.
 
 Then isolate your asset from the diff, which is the unavoidable cost of this route:
 
@@ -682,9 +688,9 @@ After merge:
 | Path | Purpose |
 |---|---|
 | `scripts/names.mjs` | Name/sort rules, dependency-free so the linter runs anywhere |
-| `scripts/lib.mjs` | Replica of the upstream SVGO pipelines and name-map templates |
+| `scripts/lib.mjs` | Skill glue: imports the shared pipelines from `packages/ui/scripts/shared/` (also used by the backup `update:*` scripts), plus `PATHS` and the MCP fill-strip |
 | `scripts/add-asset.mjs` | Process one raw SVG → write asset(s) + insert map entries |
-| `scripts/parity-check.mjs` | Prove the replica still matches upstream output |
+| `scripts/parity-check.mjs` | Prove the shared pipeline still matches the committed output |
 | `scripts/lint-page.mjs` | **Guard A** — catch malformed Figma components before exporting |
 | `scripts/check-regressions.mjs` | **Guard B** — catch clobbered or vanished assets after exporting |
 | `scripts/check-typecheck.mjs` | Run typecheck and prove any failure is pre-existing, not yours |

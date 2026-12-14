@@ -7,7 +7,8 @@ import { ensureFigmaAccess } from './figma'
 
 const UI_DIR = path.join(ROOT, 'packages/ui')
 
-// icons.js and logos.js download from Figma and print "💥 Error ..." but still exit 0
+// icons.js and logos.js now exit non-zero on failure; failWhen stays as a safety net for the
+// "💥 Error ..." / "❌" lines they print.
 const figmaOptions: StepOptions = {
   failWhen: /💥|❌/,
   hint: 'Figma stopped the download even though the token looked fine. Check the details in the log.'
@@ -20,7 +21,7 @@ export const uiPackageTasks: Task[] = [
     id: 'update:icons',
     label: 'Update icons',
     category: 'UI package',
-    description: 'Refresh the icon set from the icon files in the UI package.',
+    description: 'Backup route: refresh the icon set from Figma with a token. Prefer the publish-ds-icon-logo skill.',
     run: async () => {
       await ensureFigmaAccess()
       await runStep('Updating icons', 'pnpm', ['update:icons'], ROOT, figmaOptions)
@@ -30,7 +31,7 @@ export const uiPackageTasks: Task[] = [
     id: 'update:logos',
     label: 'Update logos',
     category: 'UI package',
-    description: 'Refresh the logo set from the logo files in the UI package.',
+    description: 'Backup route: refresh the logo set from Figma with a token. Prefer the publish-ds-icon-logo skill.',
     run: async () => {
       await ensureFigmaAccess()
       await runStep('Updating logos', 'pnpm', ['update:logos'], ROOT, figmaOptions)

@@ -4,10 +4,11 @@ import path from 'path'
 import { URL } from 'url'
 
 import { config as dotenvConfig } from 'dotenv'
-import { Liquid } from 'liquidjs'
-import { optimize } from 'svgo'
 
-const engine = new Liquid()
+import { parseCliArgs, selectByName } from './shared/cli.mjs'
+import { parseMapFilenames, renderMap } from './shared/name-map.mjs'
+import { sanitizeFilename } from './shared/names.mjs'
+import { processIcon } from './shared/svg-pipeline.mjs'
 
 // Load environment variables from .env file
 dotenvConfig()
@@ -28,8 +29,14 @@ const DEFAULT_CONFIG = {
 const MAX_AUTO_PRUNE = 20
 
 class FigmaIconDownloader {
-  constructor(config) {
+  /**
+   * @param {object} config
+   * @param {{ only?: string[], dryRun?: boolean }} [options] see ./shared/cli.mjs
+   */
+  constructor(config, options = {}) {
     this.config = config
+    this.only = options.only ?? []
+    this.dryRun = Boolean(options.dryRun)
     this.baseUrl = 'https://api.figma.com/v1'
   }
 
@@ -182,103 +189,16 @@ class FigmaIconDownloader {
     })
   }
 
+  // The pipeline itself lives in ./shared/svg-pipeline.mjs, shared with the
+  // publish-ds-icon-logo skill so the two workflows cannot drift apart.
   processSvgForTheming(svgContent) {
     try {
-      const result = optimize(svgContent, {
-        plugins: [
-          {
-            name: 'preset-default',
-            params: {
-              overrides: {
-                // Disable some plugins from the preset
-                removeViewBox: false,
-                // Keep important attributes
-                removeUnknownsAndDefaults: {
-                  keepRoleAttr: true,
-                  keepAriaAttrs: true
-                }
-              }
-            }
-          },
-          // Remove width/height attributes from root SVG
-          {
-            name: 'removeAttrs',
-            params: {
-              attrs: ['width', 'height']
-            }
-          },
-          // Custom plugin to replace fill/stroke with currentColor
-          {
-            name: 'themify',
-            type: 'visitor',
-            fn: () => {
-              return {
-                element: {
-                  enter: node => {
-                    // Process style attribute
-                    if (node.attributes.style) {
-                      const styleAttr = node.attributes.style
-                      // Replace fill and stroke color values with currentColor
-                      node.attributes.style = styleAttr.replace(
-                        /(fill|stroke)\s*:\s*([^;]+)/g,
-                        (match, prop, value) => {
-                          if (value.trim() === 'none') {
-                            return match
-                          }
-                          return `${prop}:currentColor`
-                        }
-                      )
-                    }
-
-                    // Process fill attribute
-                    if (node.attributes.fill && node.attributes.fill !== 'none') {
-                      node.attributes.fill = 'currentColor'
-                    }
-
-                    // Process stroke attribute
-                    if (node.attributes.stroke && node.attributes.stroke !== 'none') {
-                      node.attributes.stroke = 'currentColor'
-                    }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      })
-
-      return result.data
+      return processIcon(svgContent)
     } catch (error) {
       console.error('Error processing SVG with SVGO:', error)
       // Fallback to the original SVG content if SVGO processing fails
       return svgContent
     }
-  }
-
-  sanitizeFilename(name) {
-    // Remove or replace invalid filename characters
-    return name
-      .replace(/[<>:"/\\|?*]/g, '_')
-      .replace(/\s+/g, '_')
-      .replace(/[^\w\-_.]/g, '')
-      .replace(/^\./, '') // Remove leading period/fullstop
-      .toLowerCase()
-  }
-
-  // Convert a filename to a valid TypeScript variable name (PascalCase)
-  toComponentName(filename) {
-    // Remove extension and convert to PascalCase
-    return filename
-      .replace(/\.svg$/, '')
-      .split(/[-_]/)
-      .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-      .join('')
-  }
-
-  // Convert a filename to a kebab-case key for the icon map
-  toIconKey(filename) {
-    // Remove extension and ensure kebab-case
-    return filename.replace(/\.svg$/, '').toLowerCase()
   }
 
   /**
@@ -299,42 +219,31 @@ class FigmaIconDownloader {
         return
       }
 
-      // Data for the LiquidJS template
-      const templateData = {
-        icons: successfulDownloads.map(download => ({
-          filename: download.filename,
-          componentName: this.toComponentName(download.filename),
-          iconKey: this.toIconKey(download.filename)
-        }))
+      const mapFilePath = path.join(this.config.OUTPUT_DIR, '..', 'icon-name-map.ts')
+      let filenames = successfulDownloads.map(download => download.filename)
+
+      // --only: add to the committed map instead of rebuilding it from this partial run. The list
+      // comes from the map itself, never a readdir, so on-disk orphans are not folded in.
+      if (this.only.length > 0) {
+        let existing
+        try {
+          existing = parseMapFilenames(await fs.readFile(mapFilePath, 'utf8'), 'icon')
+        } catch {
+          throw new Error(`--only needs the existing map at ${mapFilePath} to add to; run without --only first`)
+        }
+        filenames = [...new Set([...existing, ...filenames])]
       }
 
-      // File template
-      const template = `/**
- * Harness Design System
- * Generated icon map - DO NOT EDIT DIRECTLY
- */
-{% for icon in icons %}
-import {{ icon.componentName }} from './icons/{{ icon.filename }}'
-{%- endfor %}
-
-export const IconNameMapV2 = {
-{%- for icon in icons %}
-  {% if icon.iconKey contains '-' %}'{{ icon.iconKey }}'{% else %}{{ icon.iconKey }}{% endif %}: {{ icon.componentName }}{%- unless forloop.last %},
-{%- endunless %}
-{%- endfor %}
-}
-`
-
-      // Render the template with the data
-      const mapFileContent = await engine.parseAndRender(template, templateData)
+      // Template, sort and naming live in ./shared/name-map.mjs (shared with the skill)
+      const mapFileContent = await renderMap(filenames, 'icon')
 
       // Write the map file
-      const mapFilePath = path.join(this.config.OUTPUT_DIR, '..', 'icon-name-map.ts')
       await fs.writeFile(mapFilePath, mapFileContent, 'utf8')
 
       console.log(`✅ Generated icon map at: ${mapFilePath}`)
     } catch (error) {
       console.error('❌ Error generating icon map:', error.message)
+      process.exitCode = 1
     }
   }
 
@@ -350,7 +259,7 @@ export const IconNameMapV2 = {
   async pruneOrphanedIcons(icons, failed) {
     // The live set is every component on the page, NOT just this run's successful
     // downloads — a transient download failure must never delete a valid icon.
-    const expected = new Set(icons.map(icon => `${this.sanitizeFilename(icon.name)}.${this.config.FORMAT}`))
+    const expected = new Set(icons.map(icon => `${sanitizeFilename(icon.name)}.${this.config.FORMAT}`))
 
     let onDisk
     try {
@@ -393,6 +302,45 @@ export const IconNameMapV2 = {
       console.log(`🗑️  Pruned orphaned icon: ${filename}`)
     }
     console.log(`🧹 Pruned ${orphans.length} orphaned icon(s) with no component on the Figma page.`)
+  }
+
+  /**
+   * --dry-run: say what a real run would add or prune, and write nothing. SVG bodies are not
+   * downloaded, so it cannot tell whether an existing file's content would change.
+   */
+  async reportDryRun(icons, targets) {
+    const { OUTPUT_DIR, FORMAT } = this.config
+    const ext = `.${FORMAT}`
+    const read = async dir => fs.readdir(dir).catch(() => [])
+    const onDisk = new Set((await read(OUTPUT_DIR)).filter(f => f.toLowerCase().endsWith(ext)))
+    const mapFilePath = path.join(OUTPUT_DIR, '..', 'icon-name-map.ts')
+    const inMap = new Set(parseMapFilenames(await fs.readFile(mapFilePath, 'utf8').catch(() => ''), 'icon'))
+
+    const names = targets.map(icon => `${sanitizeFilename(icon.name)}${ext}`)
+    const added = names.filter(f => !onDisk.has(f))
+    const overwritten = names.filter(f => onDisk.has(f))
+    const mapAdds = names.filter(f => !inMap.has(f))
+
+    console.log('\n🔎 Dry run: nothing will be written.')
+    console.log(`  ${targets.length} of ${icons.length} component(s) would be downloaded`)
+    console.log(`  ${added.length} new file(s)${added.length ? ': ' + added.join(', ') : ''}`)
+    console.log(`  ${overwritten.length} existing file(s) would be re-downloaded and overwritten`)
+    console.log(`  ${mapAdds.length} map entr${mapAdds.length === 1 ? 'y' : 'ies'} would be added`)
+
+    if (this.only.length > 0) {
+      console.log('  Orphan prune and full map rebuild are skipped with --only.')
+      return
+    }
+
+    const expected = new Set(icons.map(icon => `${sanitizeFilename(icon.name)}${ext}`))
+    const orphans = [...onDisk].filter(f => !expected.has(f))
+    const droppedFromMap = [...inMap].filter(f => !expected.has(f))
+    const refused = orphans.length > MAX_AUTO_PRUNE && !process.env.FORCE_PRUNE
+    console.log(`  ${droppedFromMap.length} map entr${droppedFromMap.length === 1 ? 'y' : 'ies'} would be dropped`)
+    console.log(
+      `  ${orphans.length} orphaned file(s) would be ${refused ? `left in place (more than ${MAX_AUTO_PRUNE}; set FORCE_PRUNE=1 to delete)` : 'pruned'}` +
+        (orphans.length ? `: ${orphans.join(', ')}` : '')
+    )
   }
 
   async ensureDirectoryExists(dir) {
@@ -443,15 +391,32 @@ export const IconNameMapV2 = {
       console.log(`✅ Found ${icons.length} icons`)
 
       if (icons.length === 0) {
+        process.exitCode = 1
         console.log('❌ No icons found. Check your page name and icon structure.')
         return false
+      }
+
+      // --only: narrow to the named components
+      let targets = icons
+      if (this.only.length > 0) {
+        const { selected, missing } = selectByName(icons, this.only)
+        if (missing.length > 0) {
+          throw new Error(`--only: no component named ${missing.join(', ')} on page "${this.config.PAGE_NAME}"`)
+        }
+        targets = selected
+        console.log(`🎯 --only: ${targets.length} of ${icons.length} icons`)
+      }
+
+      if (this.dryRun) {
+        await this.reportDryRun(icons, targets)
+        return true
       }
 
       // Ensure output directory exists
       await this.ensureDirectoryExists(this.config.OUTPUT_DIR)
 
       // Get image URLs
-      const nodeIds = icons.map(icon => icon.id)
+      const nodeIds = targets.map(icon => icon.id)
       const imageData = await this.getImageUrls(nodeIds, this.config.FORMAT, this.config.SCALE)
 
       if (imageData.err) {
@@ -459,7 +424,7 @@ export const IconNameMapV2 = {
       }
 
       // Prepare download tasks
-      const downloadTasks = icons.map((icon, index) => {
+      const downloadTasks = targets.map((icon, index) => {
         return async () => {
           const imageUrl = imageData.images[icon.id]
           if (!imageUrl) {
@@ -467,12 +432,12 @@ export const IconNameMapV2 = {
             return { success: false, icon: icon.name, error: 'No URL' }
           }
 
-          const filename = `${this.sanitizeFilename(icon.name)}.${this.config.FORMAT}`
+          const filename = `${sanitizeFilename(icon.name)}.${this.config.FORMAT}`
           const filepath = path.join(this.config.OUTPUT_DIR, filename)
 
           try {
             await this.downloadFile(imageUrl, filepath)
-            console.log(`✅ Downloaded ${index + 1}/${icons.length}: ${filename}`)
+            console.log(`✅ Downloaded ${index + 1}/${targets.length}: ${filename}`)
             return { success: true, icon: icon.name, filename }
           } catch (error) {
             console.error(`❌ Failed to download ${icon.name}: ${error.message}`)
@@ -491,6 +456,8 @@ export const IconNameMapV2 = {
 
       console.log(`\n🎉 Download complete!`)
 
+      if (failed > 0) process.exitCode = 1
+
       // Display results in table format
       console.table({
         'Icon Status': {
@@ -503,12 +470,19 @@ export const IconNameMapV2 = {
       // Generate icon-name-map.ts file
       await this.generateIconNameMap(results)
 
-      // Delete any on-disk SVGs no longer backed by a Figma component.
-      await this.pruneOrphanedIcons(icons, failed)
+      // Delete any on-disk SVGs no longer backed by a Figma component. Never on a partial
+      // (--only) run: it only knows about the components it was asked for.
+      if (this.only.length > 0) {
+        console.log('⏭️  --only: skipping the orphan prune')
+      } else {
+        await this.pruneOrphanedIcons(icons, failed)
+      }
 
       return true
     } catch (error) {
       console.error('💥 Error downloading icons:', error.message)
+      // Exit non-zero so callers (CI, `pnpm update:*`, assist) can tell this failed
+      process.exitCode = 1
     }
   }
 }
@@ -519,8 +493,17 @@ export const IconNameMapV2 = {
  * @returns {Promise<boolean>} - Returns true if successful
  */
 async function downloadIcons() {
+  let options
   try {
-    const downloader = new FigmaIconDownloader(DEFAULT_CONFIG)
+    options = parseCliArgs()
+  } catch (error) {
+    console.error(`❌ ${error.message}`)
+    process.exitCode = 1
+    return false
+  }
+
+  try {
+    const downloader = new FigmaIconDownloader(DEFAULT_CONFIG, options)
     return await downloader.downloadAllIcons()
   } catch (error) {
     console.error('❌ Error:', error.message)

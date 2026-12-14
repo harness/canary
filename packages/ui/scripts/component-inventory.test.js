@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -242,23 +243,38 @@ test('matches Code Connect evidence by component metadata instead of filename pr
   ])
 })
 
-test('serializes the generated inventory using canonical JSON formatting', async () => {
-  const { serializeComponentInventory } = await import('./component-inventory.mjs')
-
-  const serialized = await serializeComponentInventory(
-    {
-      schemaVersion: 1,
-      components: [
-        {
-          id: 'canary.accordion',
-          codeConnect: ['src/components/accordion-card.figma.ts', 'src/components/accordion-default.figma.ts']
-        }
-      ]
-    },
-    join(process.cwd(), 'catalog/component-inventory.json')
+// Prettier loads its plugins through Node's resolver, which rejects jsdom's URL global,
+// so serialize in a plain Node process.
+test('serializes the generated inventory using canonical JSON formatting', () => {
+  const inventory = {
+    schemaVersion: 1,
+    components: [
+      {
+        id: 'canary.accordion',
+        codeConnect: ['src/components/accordion-card.figma.ts', 'src/components/accordion-default.figma.ts']
+      }
+    ]
+  }
+  const script = `
+    const { serializeComponentInventory } = await import('./scripts/component-inventory.mjs')
+    const inventory = JSON.parse(process.argv[1])
+    process.stdout.write(await serializeComponentInventory(inventory, process.argv[2]))
+  `
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      script,
+      JSON.stringify(inventory),
+      join(process.cwd(), 'catalog/component-inventory.json')
+    ],
+    { cwd: process.cwd(), encoding: 'utf8' }
   )
 
-  expect(serialized).toBe(
+  expect(result.stderr).toBe('')
+  expect(result.status).toBe(0)
+  expect(result.stdout).toBe(
     [
       '{',
       '  "schemaVersion": 1,',

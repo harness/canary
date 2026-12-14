@@ -68,14 +68,9 @@ test('builds an inventory from public runtime exports and attaches supporting ev
     '// component=TextInput\nexport default {}'
   )
 
-  let inventoryModule
-  try {
-    inventoryModule = await import('./component-inventory.mjs')
-  } catch {
-    inventoryModule = undefined
-  }
+  const inventoryModule = await import('./component-inventory.mjs')
 
-  expect(typeof inventoryModule?.generateComponentInventory).toBe('function')
+  expect(typeof inventoryModule.generateComponentInventory).toBe('function')
 
   const inventory = inventoryModule.generateComponentInventory({
     packageRoot,

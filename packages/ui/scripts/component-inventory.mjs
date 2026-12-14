@@ -76,12 +76,14 @@ function collectRuntimeExports(filePath, visited = new Set()) {
       }
 
       if (statement.exportClause && ts.isNamedExports(statement.exportClause)) {
+        const moduleExports = modulePath ? collectRuntimeExports(modulePath, new Set(visited)) : []
         for (const element of statement.exportClause.elements) {
           if (element.isTypeOnly) continue
           const exportName = element.name.text
-          if (isPublicRuntimeName(exportName)) {
-            exports.push({ exportName, sourcePath: modulePath ?? resolvedPath })
-          }
+          if (!isPublicRuntimeName(exportName)) continue
+          const localName = element.propertyName?.text ?? exportName
+          const origin = moduleExports.find(item => item.exportName === localName)
+          exports.push({ exportName, sourcePath: origin?.sourcePath ?? modulePath ?? resolvedPath })
         }
         continue
       }
@@ -153,7 +155,7 @@ export function generateComponentInventory({
     filePath,
     componentName: readFileSync(filePath, 'utf8')
       .match(/^\/\/ component=(.+)$/m)?.[1]
-      .trim()
+      ?.trim()
   }))
 
   const byExportName = new Map()

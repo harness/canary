@@ -103,7 +103,7 @@ export function createServer(content: DesignSystemContent): McpServer {
         'Get Harness design system docs for a component by name or alias. Without `sections` returns an overview and section ids.',
       inputSchema: {
         name: z.string().describe('Component name or alias, for example Button or modal'),
-        sections: z.array(z.string()).optional().describe('Section ids to return, or ["all"]')
+        sections: z.array(z.string().max(50)).max(10).optional().describe('Section ids to return, or ["all"]')
       }
     },
     async ({ name, sections }) => {

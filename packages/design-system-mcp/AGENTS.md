@@ -22,22 +22,33 @@ Read-only MCP server that serves Harness design system documentation (`@harnessi
 
 ## Where content comes from
 
-`packages/ui/scripts/compile-agent-catalog.mjs` builds `packages/ui/catalog/generated/agent/{components,foundations}.json` from three sources:
+The sources of truth are files that already exist and are checked in, plus one file the `@harnessio/ui` build generates:
 
-- the component inventory (`packages/ui/catalog/component-inventory.json`)
+- the component inventory, `packages/ui/catalog/component-inventory.json` (checked in; regenerate with `pnpm --filter @harnessio/ui catalog:inventory`)
 - the Portal docs in `apps/portal/src/content/docs/components`
 - the skill package in `skills/harness-design-system`
+- `packages/ui/dist/component-contracts.json`, which the `@harnessio/ui` build writes from the component types and their JSDoc
+
+Everything below those is build output, so none of it is checked in:
+
+1. `packages/ui/scripts/compile-agent-catalog.mjs` reads the sources and writes `packages/ui/catalog/generated/agent/{components,icons,foundations}.json` (gitignored).
+2. `scripts/build-content.ts` runs the compiler and writes `content/index.json` (gitignored).
+3. `pnpm build` bundles `content/index.json` into the published package, and the server reads only that file at runtime.
+
+Checking in the generated JSON would add a second copy that drifts from its sources. `design-system-mcp` takes `@harnessio/ui` as a workspace devDependency, so `pnpm -r build` builds the contracts first. `build:content` fails if they are missing.
 
 Each component record has a confidence level:
 
 - `stable`: a reviewed contract exists in `packages/ui/catalog/contracts`
-- `guided`: a skill guide exists (`skills/harness-design-system/<component>/`, matched by `references/props.json` `code.export`). Use when, avoid when, do, don't and the usage guide come from `pattern.md`. Props are the Portal table, with descriptions and per-value guidance from `props.json`. A `props.json` prop with a `member` belongs to that part (`Drawer.Content`); one without applies to the whole component, or to every part. Props missing from the Portal table are appended in the same place.
-- `fallback`: props, examples and summary harvested from the Portal page
-- `unreviewed`: no Portal page; only the import is known
+- `guided`: a finished skill guide exists in `skills/harness-design-system/<component>/`, matched to the export by folder name. Use when, avoid when, do, don't and the usage guide come from `references/pattern.md`. Guides that still contain `TODO(designer)` are skipped.
+- `fallback`: summary and examples come from the Portal page
+- `unreviewed`: no Portal page and no guide
 
-`get_guideline` serves `rules.md`, `foundations/*.md` and `patterns/*.md` from the skill package, plus the installation foundation.
+Props for every level come from `component-contracts.json`, keyed by part (`Drawer.Content`), merged with any Portal prop table. The types supply the type, and the JSDoc description replaces the Portal one when it has one. Components whose types resolve to `any` have no props, and the server tells agents to read the installed type declarations.
 
-To improve what agents see, edit the skill guide or the Portal page (PropsTable, examples, frontmatter description), or add aliases in `packages/ui/catalog/agent-aliases.json`. Then run `pnpm build:content`. A new public export needs `pnpm --filter @harnessio/ui catalog:inventory` first.
+`get_guideline` serves `rules.md`, `foundations/*.md` and `patterns/**/*.md` from the skill package, plus the installation foundation.
+
+To improve what agents see, edit the component's JSDoc (props and per-value `@whenToUse` / `@whenToNotUse`), the skill guide, or the Portal page (examples, frontmatter description), or add aliases in `packages/ui/catalog/agent-aliases.json`. Then build `@harnessio/ui` and run `pnpm build:content`. A new public export needs `pnpm --filter @harnessio/ui catalog:inventory` first.
 
 ## Commands
 

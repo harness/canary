@@ -129,8 +129,8 @@ export function componentDocFromRecord(record: CatalogComponentRecord): Componen
   const details = [
     record.members?.length ? `Members: ${record.members.join(', ')}` : '',
     record.aliases.length ? `Also known as: ${record.aliases.join(', ')}` : '',
-    record.guidePath ? `Guide: ${repoPath(record.guidePath)}` : '',
-    record.portalPath ? `Source: ${repoPath(record.portalPath)}` : ''
+    record.guidePath ? `Compiled from guide: ${repoPath(record.guidePath)} (canary repo, not served here)` : '',
+    record.portalPath ? `Compiled from Portal page: ${repoPath(record.portalPath)} (canary repo, not served here)` : ''
   ].filter(Boolean)
 
   const intro = [

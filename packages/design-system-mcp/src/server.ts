@@ -36,7 +36,8 @@ function renderOverview(doc: ComponentDoc): string {
   return `${doc.intro}\n\nSections (request with \`sections\`, or pass "all"):\n${index}`
 }
 
-function renderSections(doc: ComponentDoc, requested: string[]): ToolResult {
+function renderSections(doc: ComponentDoc, sections: string[]): ToolResult {
+  const requested = sections.map(id => id.trim().toLowerCase())
   const wantAll = requested.includes('all')
   if (wantAll && doc.sections.length === 0) return text(renderOverview(doc))
   const picked = wantAll ? doc.sections : doc.sections.filter(section => requested.includes(section.id))

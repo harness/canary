@@ -32,13 +32,26 @@ export interface DesignSystemContent {
   guidelines: Record<string, GuidelineDoc>
 }
 
-export function findComponent(content: DesignSystemContent, name: string): ComponentDoc | undefined {
-  const wanted = name.trim().toLowerCase()
+const lookupCache = new WeakMap<DesignSystemContent, Map<string, ComponentDoc>>()
+
+function lookupFor(content: DesignSystemContent): Map<string, ComponentDoc> {
+  const cached = lookupCache.get(content)
+  if (cached) return cached
   const components = Object.values(content.components)
-  return (
-    components.find(component => component.name.toLowerCase() === wanted) ??
-    components.find(component => component.aliases.some(alias => alias.toLowerCase() === wanted))
-  )
+  const lookup = new Map<string, ComponentDoc>()
+  for (const component of components) {
+    for (const alias of component.aliases) {
+      const key = alias.toLowerCase()
+      if (!lookup.has(key)) lookup.set(key, component)
+    }
+  }
+  for (const component of components) lookup.set(component.name.toLowerCase(), component)
+  lookupCache.set(content, lookup)
+  return lookup
+}
+
+export function findComponent(content: DesignSystemContent, name: string): ComponentDoc | undefined {
+  return lookupFor(content).get(name.trim().toLowerCase())
 }
 
 export function searchComponents(content: DesignSystemContent, query?: string): ComponentDoc[] {

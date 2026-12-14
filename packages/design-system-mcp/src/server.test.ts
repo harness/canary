@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { componentDocFromRecord, guidelineDocFromRecord, type CatalogComponentRecord } from './catalog'
 import type { DesignSystemContent } from './content'
+import { parseContent } from './index'
 import { createServer } from './server'
 
 const baseRecord: CatalogComponentRecord = {
@@ -104,6 +105,14 @@ async function connect(): Promise<Client> {
 
 const textOf = (result: unknown): string => (result as { content: { text: string }[] }).content[0].text
 
+describe('parseContent', () => {
+  it('rejects malformed or incomplete bundled content', () => {
+    expect(() => parseContent('{ not json')).toThrow(/Invalid content\/index.json/)
+    expect(() => parseContent('{"package":"@harnessio/ui"}')).toThrow(/expected package, version, components/)
+    expect(parseContent(JSON.stringify(content)).package).toBe('@harnessio/ui')
+  })
+})
+
 describe('componentDocFromRecord', () => {
   it('builds props, examples, and no empty guidance section', () => {
     const doc = componentDocFromRecord(baseRecord)
@@ -111,7 +120,9 @@ describe('componentDocFromRecord', () => {
     expect(doc.sections[0].body).toContain('### Dialog.Root')
     expect(doc.sections[0].body).toContain("- `size` (required): `'sm' | 'md'`")
     expect(doc.intro).toContain('Confidence: fallback')
-    expect(doc.intro).toContain('Source: apps/portal/src/content/docs/components/feedback/dialog.mdx')
+    expect(doc.intro).toContain(
+      'Compiled from Portal page: apps/portal/src/content/docs/components/feedback/dialog.mdx'
+    )
   })
 })
 
@@ -126,7 +137,9 @@ describe('guided components', () => {
     expect(props).toContain('  - `sm`: Compact rows.')
     expect(props).not.toContain('`md`:')
     expect(doc.intro).toContain('Confidence: guided')
-    expect(doc.intro).toContain('Guide: skills/harness-design-system/button')
+    expect(doc.intro).toContain(
+      'Compiled from guide: skills/harness-design-system/button (canary repo, not served here)'
+    )
   })
 })
 
@@ -180,6 +193,23 @@ describe('get_component', () => {
     const result = await client.callTool({ name: 'get_component', arguments: { name: 'modal' } })
     expect(textOf(result)).toContain('# Dialog')
     expect(textOf(result)).toContain('- props: Props')
+  })
+
+  it('matches section ids regardless of case and spacing', async () => {
+    const client = await connect()
+    const result = await client.callTool({
+      name: 'get_component',
+      arguments: { name: 'Dialog', sections: [' Props '] }
+    })
+    expect(result.isError).toBeUndefined()
+    expect(textOf(result)).toContain('`open`')
+    expect(textOf(result)).not.toContain('Unknown sections')
+  })
+
+  it('prefers an exact component name over another component alias', async () => {
+    const client = await connect()
+    const result = await client.callTool({ name: 'get_component', arguments: { name: 'button' } })
+    expect(textOf(result)).toContain('# Button')
   })
 
   it('returns only the requested sections', async () => {

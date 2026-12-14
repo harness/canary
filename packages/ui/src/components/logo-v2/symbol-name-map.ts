@@ -67,6 +67,7 @@ import Debian from './symbols/debian.svg'
 import DefaultSecretManager from './symbols/default-secret-manager.svg'
 import Devin from './symbols/devin.svg'
 import DigitalOcean from './symbols/digital-ocean.svg'
+import Discover from './symbols/discover.svg'
 import Docker from './symbols/docker.svg'
 import Dynatrace from './symbols/dynatrace.svg'
 import Elastic from './symbols/elastic.svg'
@@ -257,6 +258,7 @@ export const SymbolNameMap = {
   'default-secret-manager': DefaultSecretManager,
   devin: Devin,
   'digital-ocean': DigitalOcean,
+  discover: Discover,
   docker: Docker,
   dynatrace: Dynatrace,
   elastic: Elastic,

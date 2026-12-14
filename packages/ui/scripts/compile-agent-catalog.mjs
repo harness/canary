@@ -70,11 +70,6 @@ function readText(path) {
   return readFileSync(path, 'utf8')
 }
 
-function readJsonIfExists(path) {
-  if (!existsSync(path)) return undefined
-  return JSON.parse(readText(path))
-}
-
 function recordInput(inputs, packageRoot, absolutePath) {
   if (!existsSync(absolutePath)) return undefined
   const contents = readText(absolutePath)
@@ -100,7 +95,7 @@ function parseFrontmatter(mdx) {
   return fields
 }
 
-function capExample(code) {
+function cleanExample(code) {
   return code
     .split('\n')
     .filter(line => !line.includes('@/components'))
@@ -115,7 +110,7 @@ function extractComponentExamples(mdx) {
   let index = 0
   while ((match = pattern.exec(mdx))) {
     index += 1
-    const code = rewriteIconV2(capExample(match[1]))
+    const code = rewriteIconV2(cleanExample(match[1]))
     if (!code) continue
     examples.push({
       id: `portal-example-${index}`,
@@ -134,7 +129,7 @@ function extractFencedBlocks(mdx) {
   let index = 0
   while ((match = pattern.exec(mdx))) {
     index += 1
-    const code = rewriteIconV2(capExample(match[1]))
+    const code = rewriteIconV2(cleanExample(match[1]))
     if (!code) continue
     examples.push({
       id: `portal-fence-${index}`,

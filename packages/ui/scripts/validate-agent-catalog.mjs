@@ -31,13 +31,27 @@ const componentRecordSchema = z
     useWhen: z.array(z.string()),
     avoidWhen: z.array(z.string()),
     related: z.array(z.string()),
-    props: z.array(z.unknown()),
+    props: z.array(
+      z
+        .object({
+          name: z.string().min(1),
+          member: z.string().min(1).optional(),
+          type: z.string().optional(),
+          required: z.boolean().optional(),
+          default: z.string().optional(),
+          description: z.string().optional(),
+          values: z.array(z.object({ name: z.string().min(1) }).passthrough()).optional()
+        })
+        .passthrough()
+    ),
     do: z.array(z.string()),
     dont: z.array(z.string()),
-    examples: z.array(z.unknown()),
-    sourcePath: z.string()
+    examples: z.array(z.object({ id: z.string().min(1), code: z.string().min(1) }).passthrough()),
+    sourcePath: z.string().min(1)
   })
   .passthrough()
+
+const placeholderPattern = /TODO\(designer\)/
 
 try {
   const result = compileAgentCatalog({ packageRoot, write: false })
@@ -53,8 +67,17 @@ try {
   const componentsEnvelope = envelopes.find(item => item.relativePath.endsWith('components.json'))
   if (!componentsEnvelope) throw new Error('Missing compiled components.json')
 
+  const seenIds = new Set()
   for (const record of componentsEnvelope.envelope.records) {
     const component = componentRecordSchema.parse(record)
+    if (seenIds.has(component.id)) throw new Error(`Duplicate component id ${component.id}`)
+    seenIds.add(component.id)
+    if (component.confidence !== 'unreviewed' && !component.summary.trim()) {
+      throw new Error(`${component.id} is ${component.confidence} without a summary`)
+    }
+    if (component.confidence === 'guided' && placeholderPattern.test(JSON.stringify(record))) {
+      throw new Error(`${component.id} is guided but still has TODO(designer) placeholders`)
+    }
     if (component.confidence === 'stable' && !record.contractVersion) {
       throw new Error(`${component.id} is stable without a contractVersion`)
     }

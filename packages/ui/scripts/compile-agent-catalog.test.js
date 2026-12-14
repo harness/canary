@@ -233,19 +233,32 @@ const compiled = compileAgentCatalog({ packageRoot, write: false })
 const catalog = parseCatalog(compiled)
 const hasBuiltContracts = existsSync(join(packageRoot, 'dist/component-contracts.json'))
 
-test('projects Button as guided from its skill guide when no contract exists', () => {
+test.skipIf(!hasBuiltContracts)('takes guided props from the built component contracts', () => {
   const button = findRecord(catalog.components.records, 'canary.button')
   const variant = button.props.find(prop => prop.name === 'variant')
+  expect(variant.type).toContain("'ai'")
+  expect(variant.values.find(value => value.name === 'primary').whenToUse).toBeTruthy()
+
+  const drawer = findRecord(catalog.components.records, 'canary.drawer')
+  expect(drawer.props).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: 'scrollable', member: 'Body' }),
+      expect.objectContaining({ name: 'tagline', member: 'Header' }),
+      expect.objectContaining({ name: 'staticStackWidth', member: 'Content' })
+    ])
+  )
+})
+
+test('projects Button as guided from its skill guide when no contract exists', () => {
+  const button = findRecord(catalog.components.records, 'canary.button')
 
   expect(button.confidence).toBe('guided')
-  if (hasBuiltContracts) expect(variant).toBeDefined()
   expect(button.guidePath).toBe('../../skills/harness-design-system/button')
   expect(button.import).toBe('import { Button } from "@harnessio/ui/components"')
   expect(button.do.length).toBeGreaterThan(0)
   expect(button.dont.length).toBeGreaterThan(0)
   expect(button.dont.every(item => !item.includes('---'))).toBe(true)
   expect(button.related).toContain('Link')
-  if (hasBuiltContracts) expect(variant.values.find(value => value.name === 'primary').whenToUse).toBeTruthy()
   expect(button.guide).toContain('## Decision Framework')
   expect(button.guide).not.toContain('## Contents')
   expect(button.guide).not.toContain("## Do's and Don'ts")
@@ -282,13 +295,6 @@ test('projects Drawer as guided, placing every guide prop under its part', () =>
 
   expect(drawer.confidence).toBe('guided')
   expect(drawer.props).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'size', member: 'Content' })]))
-  expect(drawer.props).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({ name: 'scrollable', member: 'Body' }),
-      expect.objectContaining({ name: 'tagline', member: 'Header' }),
-      expect.objectContaining({ name: 'staticStackWidth', member: 'Content' })
-    ])
-  )
   expect(drawer.props.filter(prop => prop.member === 'Header' && prop.name === 'hideClose')).toHaveLength(1)
   expect(drawer.sourcePath).toBeTruthy()
   expect(exampleCode).toContain('Drawer.Root')

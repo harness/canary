@@ -6,7 +6,17 @@ import { generateComponentInventory, serializeComponentInventory } from './compo
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outputPath = join(packageRoot, 'catalog/component-inventory.json')
-const existingInventory = existsSync(outputPath) ? JSON.parse(readFileSync(outputPath, 'utf8')) : { components: [] }
+function readExistingInventory() {
+  if (!existsSync(outputPath)) return { components: [] }
+  try {
+    return JSON.parse(readFileSync(outputPath, 'utf8'))
+  } catch (error) {
+    console.warn(`Ignoring unreadable ${outputPath} and regenerating from source: ${error.message}`)
+    return { components: [] }
+  }
+}
+
+const existingInventory = readExistingInventory()
 
 const inventory = generateComponentInventory({
   packageRoot,

@@ -12,6 +12,7 @@ export interface CatalogProp {
 
 export interface CatalogPropValue {
   name: string
+  description?: string
   whenToUse?: string
   whenToNotUse?: string
 }
@@ -62,12 +63,15 @@ const CONFIDENCE_NOTES: Record<Confidence, string> = {
 function formatProp(prop: CatalogProp): string {
   const required = prop.required ? ' (required)' : ''
   const type = prop.type ? `: \`${prop.type}\`` : ''
-  const fallback = prop.default ? `, default \`${prop.default}\`` : ''
+  const fallback =
+    prop.default !== undefined && prop.default !== '' && prop.default !== 'undefined'
+      ? `, default \`${prop.default}\``
+      : ''
   const description = prop.description ? `. ${prop.description}` : ''
   const values = (prop.values ?? [])
-    .filter(value => value.whenToUse || value.whenToNotUse)
+    .filter(value => value.description || value.whenToUse || value.whenToNotUse)
     .map(value => {
-      const use = value.whenToUse ? ` ${value.whenToUse}` : ''
+      const use = value.whenToUse ? ` ${value.whenToUse}` : value.description ? ` ${value.description}` : ''
       const avoid = value.whenToNotUse ? ` Not for: ${value.whenToNotUse}` : ''
       return `\n  - \`${value.name}\`:${use}${avoid}`
     })
@@ -139,9 +143,12 @@ export function componentDocFromRecord(record: CatalogComponentRecord): Componen
     .filter(Boolean)
     .join('\n\n')
 
-  const sections = [guidanceSection(record), propsSection(record), examplesSection(record), guideSection(record)].filter(
-    (section): section is ComponentSection => Boolean(section)
-  )
+  const sections = [
+    guidanceSection(record),
+    propsSection(record),
+    examplesSection(record),
+    guideSection(record)
+  ].filter((section): section is ComponentSection => Boolean(section))
 
   return {
     name: record.exportName,

@@ -33,6 +33,7 @@
     "zod": "^3.25.0"
   },
   "devDependencies": {
+    "@harnessio/ui": "workspace:*",
     "@types/node": "^22.10.1",
     "tsx": "^4.23.15",
     "typescript": "^5.9.2",

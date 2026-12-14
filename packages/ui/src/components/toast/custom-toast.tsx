@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useMemo, useRef, useState } from 'react'
+import { PointerEvent, ReactNode, useCallback, useMemo, useRef, useState } from 'react'
 
 import { useTranslation } from '@/context'
 import { Button } from '@components/button'
@@ -62,6 +62,9 @@ interface CustomToastProps {
 }
 
 const MAX_HEIGHT = 100
+
+// Sonner starts a swipe-to-dismiss gesture on pointer down, which captures the pointer and blocks text selection.
+const stopSwipeOnText = (event: PointerEvent<HTMLElement>) => event.stopPropagation()
 
 export function CustomToast({
   toastId,
@@ -190,7 +193,7 @@ export function CustomToast({
       <Layout.Flex align="center" gap="2xs" justify="between" className="cn-toast-title">
         <Layout.Horizontal className="flex-1" align="center" gap="xs">
           {titleIcon}
-          <Text variant="body-strong" color="inherit">
+          <Text variant="body-strong" color="inherit" onPointerDown={stopSwipeOnText}>
             {internalTitle}
           </Text>
         </Layout.Horizontal>
@@ -218,7 +221,7 @@ export function CustomToast({
             'cn-toast-description-container-expanded': isExpanded
           })}
         >
-          <Text variant="body-normal" className={cn('cn-toast-description')}>
+          <Text variant="body-normal" className={cn('cn-toast-description')} onPointerDown={stopSwipeOnText}>
             {description}
           </Text>
         </div>

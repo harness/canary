@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import ts from 'typescript'
@@ -22,6 +22,7 @@ const iconNameMapRelativePath = 'src/components/icon-v2/icon-name-map.ts'
 const iconV2PortalRelativePath = '../../apps/portal/src/content/docs/components/visual/icon.mdx'
 const installationRelativePath = '../../apps/portal/src/content/docs/getting-started/installation.mdx'
 const skillRelativeRoot = '../../skills/harness-design-system'
+const componentContractsRelativePath = 'dist/component-contracts.json'
 
 const defaultIconImport = 'import { IconV2 } from "@harnessio/ui/components"'
 const noiseExportPattern = /(Enum|Context|Map(?:V\d+)?|Props|Type)$/
@@ -91,10 +92,7 @@ function parseFrontmatter(mdx) {
     if (separator === -1) continue
     const key = line.slice(0, separator).trim()
     let value = line.slice(separator + 1).trim()
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
       value = value.slice(1, -1)
     }
     fields[key] = value
@@ -268,7 +266,10 @@ function selectStarterExamples(examples, exportName) {
   candidates = fitting
   const starter = candidates
     .filter(example => example.code.includes(`<${exportName}`))
-    .reduce((shortest, example) => (!shortest || lineCount(example) < lineCount(shortest) ? example : shortest), undefined)
+    .reduce(
+      (shortest, example) => (!shortest || lineCount(example) < lineCount(shortest) ? example : shortest),
+      undefined
+    )
   const ordered = starter ? [starter, ...candidates.filter(example => example !== starter)] : candidates
   return ordered.slice(0, agentCatalogExampleCount)
 }
@@ -342,24 +343,64 @@ function enumType(values) {
   return values.map(value => `'${value.name}'`).join(' | ')
 }
 
-function skillProps(propsJson) {
-  return (propsJson.props ?? []).map(prop => ({
+function formatDefault(value) {
+  return typeof value === 'string' ? value : JSON.stringify(value)
+}
+
+function normalizeValues(values) {
+  return (values ?? []).map(value => (typeof value === 'string' ? { name: value } : value))
+}
+
+function projectValue(value) {
+  return {
+    name: value.name,
+    ...(value.description ? { description: value.description } : {}),
+    ...(value.whenToUse ? { whenToUse: value.whenToUse } : {}),
+    ...(value.whenToNotUse ? { whenToNotUse: value.whenToNotUse } : {})
+  }
+}
+
+function projectContractProp(prop, member) {
+  const values = normalizeValues(prop.values)
+  return {
     name: prop.name,
-    ...(prop.member ? { member: prop.member } : {}),
-    type: prop.type === 'enum' && prop.values?.length ? enumType(prop.values) : prop.type,
+    ...(member ? { member } : {}),
+    type: values.length && (prop.type === 'enum' || /^[A-Z]\w*$/.test(prop.type ?? '')) ? enumType(values) : prop.type,
     required: prop.required === true,
-    ...(prop.default !== undefined ? { default: String(prop.default) } : {}),
+    ...(prop.default !== undefined ? { default: formatDefault(prop.default) } : {}),
     ...(prop.description ? { description: prop.description } : {}),
-    ...(prop.values?.some(value => value.whenToUse || value.whenToNotUse)
-      ? {
-          values: prop.values.map(value => ({
-            name: value.name,
-            ...(value.whenToUse ? { whenToUse: value.whenToUse } : {}),
-            ...(value.whenToNotUse ? { whenToNotUse: value.whenToNotUse } : {})
-          }))
-        }
+    ...(values.some(value => value.description || value.whenToUse || value.whenToNotUse)
+      ? { values: values.map(projectValue) }
       : {})
-  }))
+  }
+}
+
+function readComponentContracts(contractsPath, packageRoot, inputs) {
+  const contents = recordInput(inputs, packageRoot, contractsPath)
+  if (contents === undefined) return undefined
+  try {
+    return JSON.parse(contents).components ?? {}
+  } catch (error) {
+    throw new Error(`Invalid component contracts ${toPosix(relative(packageRoot, contractsPath))}: ${error.message}`)
+  }
+}
+
+function skillProps(componentContracts, exportName) {
+  const props = []
+  for (const [id, entries] of Object.entries(componentContracts ?? {})) {
+    if (id !== exportName && !id.startsWith(`${exportName}.`)) continue
+    const member = id === exportName ? undefined : id.slice(exportName.length + 1)
+    for (const prop of entries) props.push(projectContractProp(prop, member))
+  }
+  return props
+}
+
+function isScaffold(source) {
+  return source.includes('TODO(designer)')
+}
+
+function folderKey(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]/g, '')
 }
 
 function mergeGuideProps(portalProps, guideProps) {
@@ -374,7 +415,7 @@ function mergeGuideProps(portalProps, guideProps) {
     matched.add(guide)
     return {
       ...prop,
-      type: prop.type ?? guide.type,
+      type: guide.type ?? prop.type,
       required: prop.required || guide.required,
       ...(prop.default === undefined && guide.default !== undefined ? { default: guide.default } : {}),
       ...(guide.description ? { description: guide.description } : {}),
@@ -389,19 +430,19 @@ function relatedFrom(texts, exportNames, self) {
   return unique(names.filter(name => name !== self && exportNames.has(name)))
 }
 
-function readSkillGuides(skillRoot, packageRoot, inputs) {
+function readSkillGuides(skillRoot, packageRoot, inputs, exportNames, componentContracts) {
   const guides = new Map()
   if (!existsSync(skillRoot)) return guides
+  const exportByKey = new Map([...exportNames].map(name => [folderKey(name), name]))
   for (const entry of readdirSync(skillRoot, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    const folder = join(skillRoot, entry.name)
-    const propsSource = recordInput(inputs, packageRoot, join(folder, 'references/props.json'))
-    const skillSource = recordInput(inputs, packageRoot, join(folder, 'SKILL.md'))
-    if (propsSource === undefined || skillSource === undefined) continue
-    const propsJson = JSON.parse(propsSource)
-    const exportName = propsJson.code?.export
+    const exportName = exportByKey.get(folderKey(entry.name))
     if (!exportName) continue
+    const folder = join(skillRoot, entry.name)
+    const skillSource = recordInput(inputs, packageRoot, join(folder, 'SKILL.md'))
+    if (skillSource === undefined) continue
     const pattern = recordInput(inputs, packageRoot, join(folder, 'references/pattern.md')) ?? ''
+    if (isScaffold(skillSource) || isScaffold(pattern)) continue
     const frontmatter = parseFrontmatter(skillSource)
     const useWhen = labelledList(pattern, 'Use when')
     guides.set(exportName, {
@@ -411,11 +452,18 @@ function readSkillGuides(skillRoot, packageRoot, inputs) {
       avoidWhen: labelledList(pattern, 'Do not use when'),
       do: sectionItems(pattern, skillDoPattern),
       dont: sectionItems(pattern, skillDontPattern),
-      props: skillProps(propsJson),
+      props: skillProps(componentContracts, exportName),
       guide: pattern ? guideBody(pattern) : undefined
     })
   }
   return guides
+}
+
+function markdownFiles(folder) {
+  return readdirSync(folder, { recursive: true })
+    .map(toPosix)
+    .filter(name => name.endsWith('.md'))
+    .sort()
 }
 
 function readSkillDocs(skillRoot, packageRoot, inputs) {
@@ -439,8 +487,8 @@ function readSkillDocs(skillRoot, packageRoot, inputs) {
   for (const kind of ['foundations', 'patterns']) {
     const folder = join(skillRoot, kind)
     if (!existsSync(folder)) continue
-    for (const file of readdirSync(folder).filter(name => name.endsWith('.md')).sort()) {
-      add(join(folder, file), file.replace(/\.md$/, ''), kind === 'foundations' ? 'foundation' : 'pattern')
+    for (const file of markdownFiles(folder)) {
+      add(join(folder, file), basename(file, '.md'), kind === 'foundations' ? 'foundation' : 'pattern')
     }
   }
   return docs
@@ -498,8 +546,8 @@ function readContract(packageRoot, component, inputs) {
   if (contents === undefined) return undefined
   try {
     return JSON.parse(contents)
-  } catch {
-    return undefined
+  } catch (error) {
+    throw new Error(`Invalid contract ${component.contractPath}: ${error.message}`)
   }
 }
 
@@ -512,9 +560,12 @@ function projectProps(contract) {
     .filter(property => property.bindings?.react?.kind === 'prop')
     .map(property => ({
       name: property.bindings.react.name ?? property.name,
-      type: property.type,
-      ...(property.values ? { values: property.values } : {}),
-      ...(property.default !== undefined ? { default: property.default } : {}),
+      type:
+        property.type === 'enum' && property.values?.length
+          ? enumType(normalizeValues(property.values))
+          : property.type,
+      ...(property.values ? { values: normalizeValues(property.values).map(projectValue) } : {}),
+      ...(property.default !== undefined ? { default: formatDefault(property.default) } : {}),
       ...(property.description ? { description: property.description } : {})
     }))
 
@@ -523,7 +574,7 @@ function projectProps(contract) {
     .map(extension => ({
       name: extension.binding.name ?? extension.name,
       type: extension.type,
-      ...(extension.default !== undefined ? { default: extension.default } : {}),
+      ...(extension.default !== undefined ? { default: formatDefault(extension.default) } : {}),
       ...(extension.description ? { description: extension.description } : {})
     }))
 
@@ -687,7 +738,13 @@ function compileFoundations(installationMdx, skillDocs) {
   ]
 }
 
-export function compileAgentCatalog({ packageRoot, skillRoot = join(packageRoot, skillRelativeRoot), write = false }) {
+export function compileAgentCatalog({
+  packageRoot,
+  skillRoot = join(packageRoot, skillRelativeRoot),
+  contractsPath = join(packageRoot, componentContractsRelativePath),
+  requireContracts = false,
+  write = false
+}) {
   const inputs = new Map()
   const inventoryContents = recordInput(inputs, packageRoot, join(packageRoot, inventoryRelativePath))
   if (inventoryContents === undefined) {
@@ -699,9 +756,15 @@ export function compileAgentCatalog({ packageRoot, skillRoot = join(packageRoot,
   const synonymMap = JSON.parse(recordInput(inputs, packageRoot, join(packageRoot, synonymsRelativePath)) ?? '{}')
   const iconNameMapSource = recordInput(inputs, packageRoot, join(packageRoot, iconNameMapRelativePath)) ?? ''
   const installationMdx = recordInput(inputs, packageRoot, join(packageRoot, installationRelativePath))
-  const skillGuides = readSkillGuides(skillRoot, packageRoot, inputs)
-  const skillDocs = readSkillDocs(skillRoot, packageRoot, inputs)
+  const componentContracts = readComponentContracts(contractsPath, packageRoot, inputs)
+  if (componentContracts === undefined && requireContracts) {
+    throw new Error(
+      `Missing ${toPosix(relative(packageRoot, contractsPath))}. Build @harnessio/ui first: it emits the props the skill guides use.`
+    )
+  }
   const exportNames = new Set((inventory.components ?? []).map(component => component.exportName))
+  const skillGuides = readSkillGuides(skillRoot, packageRoot, inputs, exportNames, componentContracts)
+  const skillDocs = readSkillDocs(skillRoot, packageRoot, inputs)
 
   const componentRecords = []
   for (const component of inventory.components ?? []) {
@@ -791,7 +854,8 @@ const isCli = process.argv[1] && fileURLToPath(import.meta.url) === process.argv
 if (isCli) {
   const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
   const write = process.argv.includes('--write')
-  const result = compileAgentCatalog({ packageRoot, write })
+  const requireContracts = process.argv.includes('--require-contracts')
+  const result = compileAgentCatalog({ packageRoot, write, requireContracts })
   console.log(
     `${write ? 'Generated' : 'Compiled'} agent catalog: ${result.catalog.components.length} components, ${result.catalog.icons.length} icons`
   )

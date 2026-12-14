@@ -1,7 +1,7 @@
 import { SidebarProvider, useSidebar, UseSidebarSignature } from './sidebar-context'
 import { SidebarItem, SidebarItemProps, SidebarMenuSubItem } from './sidebar-item'
 import { SidebarPopover } from './sidebar-popover'
-import { SidebarToggleMenuButton } from './sidebar-toggle-menu-button'
+import { SidebarToggleMenuButton, type SidebarToggleMenuButtonProps } from './sidebar-toggle-menu-button'
 import {
   SidebarContent,
   SidebarFooter,
@@ -12,7 +12,8 @@ import {
   SidebarRail,
   SidebarRoot,
   SidebarSeparator,
-  SidebarTrigger
+  SidebarTrigger,
+  type SidebarGroupProps
 } from './sidebar-units'
 
 const Sidebar = {
@@ -33,5 +34,12 @@ const Sidebar = {
   ToggleMenuButton: SidebarToggleMenuButton
 }
 
-export { Sidebar, useSidebar, type SidebarItemProps, type UseSidebarSignature }
+export {
+  Sidebar,
+  useSidebar,
+  type SidebarGroupProps,
+  type SidebarItemProps,
+  type SidebarToggleMenuButtonProps,
+  type UseSidebarSignature
+}
 export { DraggableSidebarDivider, SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH } from './draggable-sidebar-divider'

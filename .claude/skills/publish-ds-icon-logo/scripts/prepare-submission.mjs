@@ -23,12 +23,12 @@
  *
  * Usage:
  *   node .claude/skills/publish-ds-icon-logo/scripts/prepare-submission.mjs \
- *     --type feat --ticket UUI-4033 --desc "Add ai-evals icon" \
+ *     --type feat --ticket HDS-673 --desc "Add ai-evals icon" \
  *     --asset-type icon --name ai-evals \
  *     --figma-file-key NYeN8I4D3anR9it8ds0lyr --figma-file-name "HDS | Icons" \
  *     --figma-link "https://www.figma.com/design/…?node-id=…" \
  *     --approver "Jane Designer" --signoff-date 2026-10-19 \
- *     --jira-link "https://harness.atlassian.net/browse/UUI-4033" \
+ *     --jira-link "https://harness.atlassian.net/browse/HDS-673" \
  *     --screenshot /tmp/ai-evals.png \
  *     --assignee 5f1a… --base origin/main
  *
@@ -49,7 +49,7 @@ import { parseArgs } from './names.mjs'
 const args = parseArgs(process.argv.slice(2))
 
 const ACCEPTED_TYPES = ['feat', 'fix', 'techdebt', 'hotfixpreqa', 'chore']
-const VALID_PROJECTS = ['UUI', 'CODE', 'ENGOPS']
+const VALID_PROJECTS = ['HDS', 'UUI', 'CODE', 'ENGOPS']
 const TICKET_RE = /^[A-Z][A-Z0-9]+-\d+$/
 const HEX6 = /^#[0-9a-fA-F]{6}$/
 
@@ -98,7 +98,7 @@ function validateTitle(type, ticket, desc) {
       `with its key — the title and summary both embed it.`)
   } else {
     if (!TICKET_RE.test(ticket)) {
-      E(`--ticket "${ticket}" is not a KEY like UUI-4033 (PROJECT-number).`)
+      E(`--ticket "${ticket}" is not a KEY like HDS-673 (PROJECT-number).`)
     } else {
       const project = ticket.split('-')[0]
       if (project === 'XD') {
@@ -114,7 +114,7 @@ function validateTitle(type, ticket, desc) {
 }
 
 function jiraPreflight(type, ticket, desc) {
-  const project = !isPlaceholder(ticket) && TICKET_RE.test(ticket) ? ticket.split('-')[0] : 'UUI'
+  const project = !isPlaceholder(ticket) && TICKET_RE.test(ticket) ? ticket.split('-')[0] : 'HDS'
   const keyShown = isPlaceholder(ticket) ? '<KEY>' : ticket
   const fullSummary = `${type || '<type>'}: [${keyShown}]: ${desc || '<description>'}`
 
@@ -131,11 +131,13 @@ function jiraPreflight(type, ticket, desc) {
     '',
     `  Project:   ${project}${project === 'XD' ? '  ❌ XD is rejected' : ''}`,
     '  Type:      Task      (NOT Story — do not copy the old UUI-3837/3854/3855 tickets)',
-    `  FF Added:  No        (required custom field; empty = CI fails "FF Added has not been updated")`,
+    `  FF Added:  No        (only if the HDS create form offers it; UUI required it, CI fails if empty)`,
     `  Assignee:  ${args.assignee || '<the user’s real account ID>'}`,
+    '  Sprint:    active sprint on HDS board 1603 (set at creation, or move in via transitionJiraIssue)',
+    '  Status:    Eng Development (transition id 4) after creation; Eng Review (id 7) once the PR is open',
     '',
     '  Two-step creation (the summary contains the ticket’s own key):',
-    `    1. Create with summary:  ${desc || '<description>'}        + FF Added = No`,
+    `    1. Create with summary:  ${desc || '<description>'}`,
     `    2. Edit summary to:      ${fullSummary}`
   ].join('\n')
 }

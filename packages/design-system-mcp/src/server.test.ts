@@ -63,7 +63,14 @@ const content: DesignSystemContent = {
           default: 'primary',
           values: [{ name: 'primary', whenToUse: 'The one action the view exists for.' }, { name: 'outline' }]
         },
-        { name: 'tagline', type: 'node', required: false }
+        { name: 'tagline', type: 'node', required: false },
+        { name: 'disabled', type: 'boolean', required: false, default: 'false' },
+        {
+          name: 'size',
+          type: "'sm' | 'md'",
+          required: false,
+          values: [{ name: 'sm', description: 'Compact rows.' }, { name: 'md' }]
+        }
       ],
       guidePath: '../../skills/harness-design-system/button',
       guide: '## Decision Framework\n\nVariant is emphasis.',
@@ -113,8 +120,11 @@ describe('guided components', () => {
     const doc = content.components.Button
     expect(doc.sections.map(section => section.id)).toEqual(['guidance', 'props', 'examples', 'guide'])
     const props = doc.sections.find(section => section.id === 'props')?.body ?? ''
-    expect(props).toContain("  - `primary`: The one action the view exists for.")
+    expect(props).toContain('  - `primary`: The one action the view exists for.')
     expect(props).not.toContain('`outline`:')
+    expect(props).toContain('- `disabled`: `boolean`, default `false`')
+    expect(props).toContain('  - `sm`: Compact rows.')
+    expect(props).not.toContain('`md`:')
     expect(doc.intro).toContain('Confidence: guided')
     expect(doc.intro).toContain('Guide: skills/harness-design-system/button')
   })
@@ -136,6 +146,15 @@ describe('get_guideline', () => {
     expect(textOf(await client.callTool({ name: 'get_guideline', arguments: { id: 'installation' } }))).toContain(
       '- Import styles.css once.'
     )
+  })
+
+  it('does not resolve inherited object keys as guidelines', async () => {
+    const client = await connect()
+    for (const id of ['constructor', '__proto__', 'toString']) {
+      const result = await client.callTool({ name: 'get_guideline', arguments: { id } })
+      expect(result.isError).toBe(true)
+      expect(textOf(result)).toContain(`No guideline "${id}"`)
+    }
   })
 
   it('reports unknown ids with the available list', async () => {

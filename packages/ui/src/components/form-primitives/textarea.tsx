@@ -34,8 +34,11 @@ const textareaVariants = cva('cn-textarea', {
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, CommonInputsProp {
   theme?: VariantProps<typeof textareaVariants>['theme']
   size?: VariantProps<typeof textareaVariants>['size']
+  /** Lets the user resize the textarea by dragging. Defaults to false. */
   resizable?: boolean
+  /** Maximum number of characters allowed; a character counter is shown. */
   maxCharacters?: number
+  /** Grows the textarea height to fit its content. Defaults to false. */
   autoResize?: boolean
   inputGroupClassName?: string
 }

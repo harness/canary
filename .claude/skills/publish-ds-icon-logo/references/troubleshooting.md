@@ -15,7 +15,7 @@ than gospel.
 | `figma_get_status` shows a different file | The bridge attaches per-file, and `HDS \| Components 3.0` is usually the one open. `figma_navigate` to `https://www.figma.com/design/NYeN8I4D3anR9it8ds0lyr/` with `lock: true`. |
 | `page not found` | Compare against the returned page list. The icon page is `icons-to-dev`, the logo page is `brands-to-dev` — not the emoji-prefixed designer pages. |
 | `component not found` | The name must be dot-prefixed and the node type must be `COMPONENT`. A frame or group will not be found. |
-| Parity check fails | Do not ship from the bridge. Switch to Route B. The script prints ranked causes — most often `exportAsync` settings not matching the REST API defaults. |
+| Parity check fails | Do not ship from the bridge. Switch to Route M (preferred), or Route B as a last resort. The script prints ranked causes — most often `exportAsync` settings not matching the REST API defaults. |
 | Export returns a huge byte count | You selected a section or page rather than the 16×16/22×22 component. A single icon is a few hundred bytes. |
 
 ### Route B — PAT script
@@ -32,8 +32,8 @@ than gospel.
 | Empty diff | The component is not on main's export page (Figma branch not merged yet), it is not on the export page, it is not a `COMPONENT`, or it is nested more than two levels deep. |
 | Many missing map entries | Downloads failed. Look for `❌ Failed to download` in the output. Fix the cause, restore from `main`, re-run. |
 
-**The export scripts catch their own errors and still exit 0.** Read the output for `💥` and `❌`
-lines; never treat the exit code as success.
+**The export scripts exit non-zero on a failed download or API error**, but read the output for
+`💥` and `❌` lines too, and check `Failed Downloads: 0` before treating a run as clean.
 
 ### Diff noise on Route B — expected, not a bug
 
@@ -60,9 +60,10 @@ git checkout origin/main -- packages/ui/src/components/icon-v2/icon-name-map.ts
 
 ## Jira
 
-**Accepted projects: `UUI`, `CODE`, `ENGOPS`. `XD` is rejected by `messageCheck`** — firm rule, even
-though `XD` is the natural home for design-system tickets. Canary tickets live in **`UUI`
-("Unified 3.0")**.
+**Design-system tickets live in `HDS`** (board 1603). Other accepted projects: `UUI`, `CODE`, `ENGOPS`.
+**`XD` is rejected by `messageCheck`.** The `UUI`-specific values below (FF Added field, transition ids)
+were verified on `UUI`; re-check them against `HDS` (HDS tickets are type `Task`, summary format
+unchanged, and do not show `FF Added`).
 
 ### Verified working values (2026-10-06, from publishing UUI-4033)
 
@@ -73,8 +74,11 @@ Saves rediscovering these. All confirmed by a real end-to-end run.
 | Jira `cloudId` | `85cd207b-0617-4d47-81a2-6cd6e902ca59` |
 | `FF Added` field | `customfield_10785`; option `No` = id `10911` |
 | Setting it on create | `additional_fields: {"FF Added": "No"}` — resolves by name, no lookup needed |
-| Transition 1 | name `In Progress` (id 551) → status **In Progress** |
-| Transition 2 | name `Review` (id 441) → status **Under Review** |
+| Transition 1 (UUI) | name `In Progress` (id 551) → status **In Progress** |
+| Transition 2 (UUI) | name `Review` (id 441) → status **Under Review** |
+| HDS board / active sprint | board `1603`; sprint `12/07 - 12/18 Sprint 2` (id 29880, sprint field `customfield_10103`) — re-resolve each sprint |
+| HDS transition: start | `Eng Development` (id `4`) |
+| HDS transition: in review | `Eng Review` (id `7`); `Done` is id `19` |
 | Issue type | **`Task`** (id `10101`) |
 | Summary pattern | **`<type>: [<KEY>]: <description>`** — same format as the PR title, e.g. `feat: [UUI-4033]: Add ai-evals icon` |
 

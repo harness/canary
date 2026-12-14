@@ -397,6 +397,9 @@ importers:
         specifier: ^3.25.0
         version: 3.25.76
     devDependencies:
+      '@harnessio/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@types/node':
         specifier: ^22.10.1
         version: 22.13.9

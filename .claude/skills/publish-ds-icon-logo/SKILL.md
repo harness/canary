@@ -18,7 +18,7 @@ is needed. If the component is not on main yet, stop and ask an admin to merge t
 For the human steps end to end (Figma branch, lint plugin, admin review, approvals, merge), see
 `references/designer-guide.md`. This file is the agent runbook; keep the two consistent.
 
-## Portability (Claude Code, Cursor, any agent that reads SKILL.md)
+## Portability (Claude Code, any agent that reads SKILL.md)
 
 This skill is plain Markdown plus Node scripts, so it does not depend on one tool. Everything the scripts
 do is `node` and `git`, run from the repo. The only tool-specific parts are the MCP calls, so read the
@@ -34,9 +34,9 @@ prefixed differently per client, for example `mcp__figma__get_metadata` vs `get_
 
 Rules that hold in every client:
 - Run scripts from the paths shown (repo-relative, `.claude/skills/publish-ds-icon-logo/scripts/...`); do not
-  copy them into a client-specific folder. If your client only scans its own skills folder (for example
-  `.cursor/skills/`), point it at this folder with a symlink or a one-line skill that says "follow
-  `.claude/skills/publish-ds-icon-logo/SKILL.md`". `.cursor/` is gitignored in canary, so do not commit that copy.
+  copy them into a client-specific folder. If your client only scans its own skills folder, point it at
+  this folder with a symlink or a one-line skill that says "follow
+  `.claude/skills/publish-ds-icon-logo/SKILL.md`".
 - Ask for the approval at the checkpoint **in chat** and wait for a plain yes. Do not rely on a
   client-specific question or plan tool.
 - If a needed MCP is not connected, stop and say which one; never ask for a PAT while Route M or A works.
@@ -75,9 +75,10 @@ Exports your one component via `exportAsync`. Needs the plugin, which Figma bloc
 files, so this is for editors and admins.
 
 **Route B — `pnpm update:icons` / `pnpm update:logos`. Needs a Figma PAT.**
-The documented upstream path. Re-downloads every icon and logo and regenerates the maps
-wholesale, so it needs a manual diff-isolation cleanup. Use only when M and A are unavailable or
-their parity check fails.
+The backup path. The skill (Routes M and A) is the primary way to publish; these scripts stay
+available as a fallback. They re-download every icon and logo and regenerate the maps wholesale,
+so a bare run needs a manual diff-isolation cleanup (pass `--only <name>` to avoid it). Use only when
+M and A are unavailable or their parity check fails.
 
 ```
 Official Figma MCP tools available (get_metadata / download_assets)?  -> Route M
@@ -316,14 +317,14 @@ If parity fails, stop and switch to Route A or B.
 
 ### First, run the parity check. Mandatory before the first asset in any session.
 
-This is what makes Route A trustworthy. It covers **both halves** of the replica:
+This is what makes Route A trustworthy. It covers **both halves** of the shared pipeline (`packages/ui/scripts/shared/`, used by this skill and by the backup `pnpm update:*` scripts):
 
 | Half | What it does | Fixture needed |
 |---|---|---|
-| **SVG pipelines** | Re-derives an already-committed asset from a fresh Figma export and asserts byte-identity. Proves the replica matches `scripts/{icons,logos}.js` *and* that `exportAsync` matches the Figma REST API. | Yes — an export |
+| **SVG pipelines** | Re-derives an already-committed asset from a fresh Figma export and asserts byte-identity. Proves the shared pipeline still reproduces the committed assets *and* that `exportAsync` matches the Figma REST API. | Yes — an export |
 | **Name-map templates + sort** | Re-renders each committed map from its own filename list and asserts byte-identity. Proves the LiquidJS templates, the `localeCompare` sort and the import-line format still match. | No |
 
-The map half matters independently: a template or sort change upstream would sail past the SVG
+The map half matters independently: a template or sort change in the shared module would sail past the SVG
 check, `add-asset.mjs` would insert at the wrong position or format, and the next full regen would
 reorder every entry in the map. It runs automatically on every `parity-check.mjs` invocation, and
 standalone — no Figma needed, so it costs nothing to run first:
@@ -347,7 +348,7 @@ node ../../.claude/skills/publish-ds-icon-logo/scripts/parity-check.mjs \
 # logos additionally need --hex '<brand hex from the component description>'
 ```
 
-**If parity fails, stop and switch to Route B.** Do not ship from the bridge. The script prints the
+**If parity fails, stop and switch to Route M (preferred), or Route B as a last resort.** Do not ship from the bridge. The script prints the
 likely causes ranked.
 
 ### Then export the real asset
@@ -426,7 +427,7 @@ defeat the size classes).
 
 ## Step 4B — Export via the PAT script
 
-Only if Route A is unavailable. Create `packages/ui/.env` — in this worktree, since `.env` is
+Backup only: use it when neither Route M nor Route A is available. Create `packages/ui/.env` — in this worktree, since `.env` is
 gitignored and does not carry over:
 
 ```
@@ -441,11 +442,16 @@ Never echo the token, never paste it into the conversation, and never set the pa
 named like `sizexs.svg`). Confirm `git status --short` does not list `.env`.
 
 ```bash
-cd packages/ui && pnpm update:icons    # or pnpm update:logos
+cd packages/ui && pnpm update:icons --only <name>    # or pnpm update:logos --only <name>
 ```
 
-Takes 60–90s. **The script catches its own errors and still exits 0 — read the output, not the exit
-code.** Look for `Failed Downloads: 0` and a `Downloaded ... <name>.svg` line for your asset.
+Always pass `--only <name>` (comma-separate or repeat for several): it downloads just your component,
+adds to the committed map instead of rebuilding it, and skips the orphan prune, so the diff is only
+your asset. Add `--dry-run` first to see what a run would add or prune without writing anything. A
+bare `pnpm update:icons` still regenerates everything and needs the diff-isolation cleanup below.
+
+Takes 60–90s. **The script exits non-zero on a failed download or API error, but still read the output, not
+just the exit code.** Look for `Failed Downloads: 0` and a `Downloaded ... <name>.svg` line for your asset.
 
 Then isolate your asset from the diff, which is the unavoidable cost of this route:
 
@@ -581,7 +587,9 @@ user, and wait:
 2. The rendered asset: the `get_screenshot` PNG from Step 4M (or `figma_capture_screenshot` on the
    bridge route). Attach it to the Jira ticket and the PR.
 3. **Drafted Jira ticket** — do not create it yet:
-   - Project: `UUI` ("Unified UI 3.0"), or `CODE` / `ENGOPS`. **`XD` is rejected by `messageCheck`.**
+   - Project: **`HDS`** (Harness Design System, board 1603:
+     https://harness.atlassian.net/jira/software/projects/HDS/boards/1603/backlog). Not `UUI`.
+     **`XD` is rejected by `messageCheck`.**
    - Type: **`Task`**.
    - Summary: **the same format as the PR title** —
 
@@ -589,25 +597,29 @@ user, and wait:
      <type>: [<TICKET-KEY>]: <description>
      ```
 
-     e.g. `feat: [UUI-4033]: Add ai-evals icon`. Same accepted types as the PR title
+     e.g. `feat: [HDS-673]: Add payment provider logos`. Same accepted types as the PR title
      (`feat` `fix` `techdebt` `hotfixpreqa` `chore`; **not** `docs`).
    - Description: one or two sentences naming the source, e.g. "Publish the `agent-dlc` icon from
      the HDS Figma `icons-to-dev` page into `@harnessio/ui` (icon-v2 set)." Name the approver.
    - Assignee: the user. Resolve their real account ID — never reuse an example ID.
-   - **`FF Added` = `No`.** A required custom field. If empty, CI fails with
-     `ERROR: The JIRA field 'FF Added' has not been updated`. Set it at creation time; do not wait
-     for CI to fail.
+   - Sprint: **the active sprint on HDS board 1603** (e.g. `12/07 - 12/18 Sprint 2`). Pass it at
+     creation (`createJiraIssue` accepts the active sprint or a sprint name); if that is not possible,
+     look up the id with `listJiraBoardSprints` (`boardId` 1603, `state` active) and move the ticket in
+     with `transitionJiraIssue`.
+   - Status: after creation, transition to **`Eng Development`** (transition id `4`).
+   - **`FF Added`:** was required on `UUI` tickets (set `No`). HDS tickets do not show it, so set it to
+     `No` only if the create form offers it. If CI fails with
+     `ERROR: The JIRA field 'FF Added' has not been updated`, set it to `No` and re-run.
 
    **The summary contains the ticket's own key, so creating it takes two steps.** You cannot know
    the key before the ticket exists:
 
-   1. Create with the description-only summary (`Add ai-evals icon`) and `FF Added` set.
+   1. Create with the description-only summary (`Add ai-evals icon`).
    2. Take the returned key and immediately edit the summary to the full
       `<type>: [<KEY>]: <description>` form.
 
-   **Do not copy older icon tickets.** UUI-3837, UUI-3854 and UUI-3855 are type `Story` with bare
-   summaries like `Add skills icon` — that is the old convention. Matching precedent here produces
-   the wrong thing.
+   **Do not copy older icon tickets.** UUI-3837, UUI-3854 and UUI-3855 are in the old `UUI` project, type
+   `Story` with bare summaries like `Add skills icon` — that is the old convention.
 4. **Drafted PR title and description** — do not open it yet. Title format is strictly enforced:
 
    ```
@@ -615,7 +627,7 @@ user, and wait:
    ```
 
    Accepted types: `feat` `fix` `techdebt` `hotfixpreqa` `chore`. **`docs` is rejected** — use
-   `chore` for docs-only changes. Example: `feat: [UUI-3837]: Add prompt-repository icon`.
+   `chore` for docs-only changes. Example: `feat: [HDS-673]: Add prompt-repository icon`.
 
    Description: what was added, the Figma component link, the brand hex and mark colour for a logo,
    confirmation that only the expected files changed (paste the `git diff --stat`), the Jira link,
@@ -647,6 +659,9 @@ The push output prints a "create a pull request" URL. Prefer the Harness MCP to 
 returns 401 or empty results its credential is scoped to the wrong account — that is not fixable by
 retrying. Fall back to handing the user the URL with the drafted title and description.
 
+Once the PR is open, transition the HDS ticket to **`Eng Review`** (transition id `7`). If you could
+not open the PR yourself, leave it in `Eng Development` and tell the user to move it when they open it.
+
 ## Step 8 — CI and after merge
 
 See `references/troubleshooting.md` for `messageCheck` failures, the `trigger messagecheck`
@@ -673,9 +688,9 @@ After merge:
 | Path | Purpose |
 |---|---|
 | `scripts/names.mjs` | Name/sort rules, dependency-free so the linter runs anywhere |
-| `scripts/lib.mjs` | Replica of the upstream SVGO pipelines and name-map templates |
+| `scripts/lib.mjs` | Skill glue: imports the shared pipelines from `packages/ui/scripts/shared/` (also used by the backup `update:*` scripts), plus `PATHS` and the MCP fill-strip |
 | `scripts/add-asset.mjs` | Process one raw SVG → write asset(s) + insert map entries |
-| `scripts/parity-check.mjs` | Prove the replica still matches upstream output |
+| `scripts/parity-check.mjs` | Prove the shared pipeline still matches the committed output |
 | `scripts/lint-page.mjs` | **Guard A** — catch malformed Figma components before exporting |
 | `scripts/check-regressions.mjs` | **Guard B** — catch clobbered or vanished assets after exporting |
 | `scripts/check-typecheck.mjs` | Run typecheck and prove any failure is pre-existing, not yours |

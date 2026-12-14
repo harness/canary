@@ -10,19 +10,19 @@ const label = instance.getString('text#17386:0')
 const value = instance.getString('section text#17386:1')
 
 const theme = instance.getEnum('theme', {
-  '⚫ gray': 'gray',
-  '🔴 red': 'red',
-  '🔵 blue': 'blue',
-  '🔵 cyan': 'cyan',
-  '🔵 indigo': 'indigo',
-  '🟠 orange': 'orange',
-  '🟡 yellow': 'yellow',
-  '🟢 green': 'green',
-  '🟢 mint': 'mint',
-  '🟣 pink': 'pink',
-  '🟣 purple': 'purple',
-  '🟣 violet': 'violet',
-  '🟤 brown': 'brown'
+  gray: 'gray',
+  red: 'red',
+  blue: 'blue',
+  cyan: 'cyan',
+  indigo: 'indigo',
+  orange: 'orange',
+  yellow: 'yellow',
+  green: 'green',
+  mint: 'mint',
+  pink: 'pink',
+  purple: 'purple',
+  violet: 'violet',
+  brown: 'brown'
 })
 
 const size = instance.getEnum('size', {

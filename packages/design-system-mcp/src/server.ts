@@ -129,13 +129,14 @@ export function createServer(content: DesignSystemContent): McpServer {
       description:
         'Get Harness design system rules, foundations (color, spacing, typography, accessibility, app setup), or page patterns by id. Without `id` lists what exists.',
       inputSchema: {
-        id: z.string().optional().describe('Guideline id, for example rules, spacing, or page-layout')
+        id: z.string().optional().describe('Guideline id, for example rules, spacing, or standard-page-pattern')
       }
     },
     async ({ id }) => {
       const guidelines = Object.values(content.guidelines ?? {})
       if (!id) return text(`${content.package}@${content.version}\n\n${renderGuidelineIndex(guidelines)}`)
-      const doc = content.guidelines?.[id.trim().toLowerCase()]
+      const key = id.trim().toLowerCase()
+      const doc = content.guidelines && Object.hasOwn(content.guidelines, key) ? content.guidelines[key] : undefined
       if (!doc) {
         const ids = guidelines.map(guideline => guideline.id).join(', ')
         return text(`No guideline "${id}". Available: ${ids || 'none'}`, true)

@@ -273,6 +273,10 @@ export default defineConfig({
                   label: "HeaderV2",
                 },
                 {
+                  slug: "components/overlays/drawer/footer",
+                  label: "Footer",
+                },
+                {
                   slug: "components/overlays/drawer/dual-pane",
                   label: "Dual Pane",
                 },

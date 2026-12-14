@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -231,19 +231,21 @@ function createFixturePackage() {
 
 const compiled = compileAgentCatalog({ packageRoot, write: false })
 const catalog = parseCatalog(compiled)
+const hasBuiltContracts = existsSync(join(packageRoot, 'dist/component-contracts.json'))
 
 test('projects Button as guided from its skill guide when no contract exists', () => {
   const button = findRecord(catalog.components.records, 'canary.button')
   const variant = button.props.find(prop => prop.name === 'variant')
 
   expect(button.confidence).toBe('guided')
+  if (hasBuiltContracts) expect(variant).toBeDefined()
   expect(button.guidePath).toBe('../../skills/harness-design-system/button')
   expect(button.import).toBe('import { Button } from "@harnessio/ui/components"')
   expect(button.do.length).toBeGreaterThan(0)
   expect(button.dont.length).toBeGreaterThan(0)
   expect(button.dont.every(item => !item.includes('---'))).toBe(true)
   expect(button.related).toContain('Link')
-  expect(variant.values.find(value => value.name === 'primary').whenToUse).toBeTruthy()
+  if (hasBuiltContracts) expect(variant.values.find(value => value.name === 'primary').whenToUse).toBeTruthy()
   expect(button.guide).toContain('## Decision Framework')
   expect(button.guide).not.toContain('## Contents')
   expect(button.guide).not.toContain("## Do's and Don'ts")
@@ -282,7 +284,7 @@ test('projects Drawer as guided, placing every guide prop under its part', () =>
   expect(drawer.props).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'size', member: 'Content' })]))
   expect(drawer.props).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ name: 'scrollable', member: 'Body', default: 'true' }),
+      expect.objectContaining({ name: 'scrollable', member: 'Body' }),
       expect.objectContaining({ name: 'tagline', member: 'Header' }),
       expect.objectContaining({ name: 'staticStackWidth', member: 'Content' })
     ])
@@ -336,12 +338,19 @@ test('emits installation plus skill rules, foundations and patterns without gene
   expect(records[0].id).toBe('installation')
   expect(records[0].rules.some(rule => rule.includes('@harnessio/ui/styles.css'))).toBe(true)
   expect(records.map(record => record.id)).toEqual(
-    expect.arrayContaining(['rules', 'color-system', 'spacing', 'app-setup', 'page-layout', 'edit-drawer-pattern'])
+    expect.arrayContaining([
+      'rules',
+      'color-system',
+      'spacing',
+      'app-setup',
+      'standard-page-pattern',
+      'edit-drawer-pattern'
+    ])
   )
   expect(records.find(record => record.id === 'spacing')).toMatchObject({ kind: 'foundation', title: 'Spacing Rules' })
-  expect(records.find(record => record.id === 'page-layout')).toMatchObject({
+  expect(records.find(record => record.id === 'standard-page-pattern')).toMatchObject({
     kind: 'pattern',
-    title: 'Settings list page'
+    title: 'Standard page'
   })
   expect(records.find(record => record.id === 'spacing').body).not.toMatch(/^---/)
   expect(catalog.components).not.toHaveProperty('generatedAt')
@@ -349,7 +358,7 @@ test('emits installation plus skill rules, foundations and patterns without gene
   expect(catalog.foundations).not.toHaveProperty('generatedAt')
 })
 
-test('merges a fixture skill guide by props.json export name', () => {
+test('matches a fixture skill guide by folder name and takes its props from the component contracts', () => {
   const root = createFixturePackage()
   const skillRoot = join(root, 'skills')
   writeFixture(
@@ -365,13 +374,23 @@ test('merges a fixture skill guide by props.json export name', () => {
       ''
     ].join('\n')
   )
-  writeFixture(skillRoot, 'drawer/references/props.json', {
-    code: { export: 'Drawer' },
-    props: [
-      { name: 'size', type: 'enum', default: 'sm', values: [{ name: 'sm', whenToUse: 'Forms.' }, { name: 'md' }] },
-      { name: 'scrollable', type: 'boolean', description: 'Scrolls the body.' },
-      { name: 'staticStackWidth', member: 'Content', type: 'boolean', description: 'Keeps its width.' }
-    ]
+  const contractsPath = writeFixture(root, 'dist/component-contracts.json', {
+    components: {
+      Drawer: [{ name: 'scrollable', type: 'boolean', description: 'Scrolls the body.' }],
+      'Drawer.Content': [
+        {
+          name: 'size',
+          type: "'sm' | 'md'",
+          default: 'sm',
+          values: [
+            { name: 'sm', whenToUse: 'Forms.' },
+            { name: 'md', description: 'Wider.' }
+          ]
+        },
+        { name: 'staticStackWidth', type: 'boolean', default: false, description: 'Keeps its width.' }
+      ],
+      DrawerTrigger: [{ name: 'asChild', type: 'boolean' }]
+    }
   })
   writeFixture(
     skillRoot,
@@ -412,7 +431,9 @@ test('merges a fixture skill guide by props.json export name', () => {
     '---\ntitle: Spacing Rules\ndescription: The scale\n---\n\nUse gap.\n'
   )
 
-  const fixture = parseCatalog(compileAgentCatalog({ packageRoot: root, skillRoot, write: false }))
+  writeFixture(skillRoot, 'patterns/page-layouts/standard-page-pattern.md', '# Standard page\n\nOne column.\n')
+
+  const fixture = parseCatalog(compileAgentCatalog({ packageRoot: root, skillRoot, contractsPath, write: false }))
   const drawer = findRecord(fixture.components.records, 'canary.drawer')
 
   expect(drawer.confidence).toBe('guided')
@@ -427,9 +448,19 @@ test('merges a fixture skill guide by props.json export name', () => {
   expect(scrollable.member).toBeUndefined()
   expect(drawer.props.find(prop => prop.name === 'staticStackWidth')).toMatchObject({
     member: 'Content',
+    default: 'false',
     description: 'Keeps its width.'
   })
-  expect(drawer.props.find(prop => prop.name === 'size')).toMatchObject({ type: "'sm' | 'md'", default: 'sm' })
+  expect(drawer.props.find(prop => prop.name === 'size')).toMatchObject({
+    member: 'Content',
+    type: "'sm' | 'md'",
+    default: 'sm',
+    values: [
+      { name: 'sm', whenToUse: 'Forms.' },
+      { name: 'md', description: 'Wider.' }
+    ]
+  })
+  expect(drawer.props.find(prop => prop.name === 'asChild')).toBeUndefined()
   expect(drawer.guide).toContain('## Known gaps')
   expect(drawer.guide).not.toContain('## Contents')
   expect(drawer.guide).not.toContain('## Do')
@@ -437,6 +468,42 @@ test('merges a fixture skill guide by props.json export name', () => {
     kind: 'foundation',
     body: 'Use gap.'
   })
+  expect(fixture.foundations.records.find(record => record.id === 'standard-page-pattern')).toMatchObject({
+    kind: 'pattern'
+  })
+})
+
+test('fails on unreadable contracts instead of dropping to a lower confidence', () => {
+  const root = createFixturePackage()
+  writeFixture(root, 'catalog/contracts/button.contract.json', '{ not json')
+  expect(() => compileAgentCatalog({ packageRoot: root, write: false })).toThrow(
+    /Invalid contract .*button\.contract\.json/
+  )
+
+  const contractsPath = writeFixture(root, 'dist/component-contracts.json', '{ not json')
+  writeFixture(root, 'catalog/contracts/button.contract.json', '{}')
+  expect(() => compileAgentCatalog({ packageRoot: root, contractsPath, write: false })).toThrow(
+    /Invalid component contracts/
+  )
+})
+
+test('skips scaffold skill guides that still have designer placeholders', () => {
+  const root = createFixturePackage()
+  const skillRoot = join(root, 'skills')
+  writeFixture(
+    skillRoot,
+    'dialog/SKILL.md',
+    '---\nname: dialog\ndescription: TODO(designer): one-line summary of Dialog\n---\n'
+  )
+  const parsed = parseCatalog(compileAgentCatalog({ packageRoot: root, skillRoot, write: false }))
+  expect(findRecord(parsed.components.records, 'canary.dialog').confidence).toBe('fallback')
+})
+
+test('requires the component contracts when asked to', () => {
+  const root = createFixturePackage()
+  expect(() => compileAgentCatalog({ packageRoot: root, requireContracts: true, write: false })).toThrow(
+    /Build @harnessio\/ui first/
+  )
 })
 
 test('two compiles of the same tree are byte-identical', () => {
@@ -463,6 +530,11 @@ test('missing contract files and ComponentExample extraction work on a fixture p
   const ids = parsed.components.records.map(record => record.id)
 
   expect(button.confidence).toBe('stable')
+  expect(button.props.find(prop => prop.name === 'size')).toMatchObject({
+    type: "'md' | 'sm'",
+    default: 'md',
+    values: [{ name: 'md' }, { name: 'sm' }]
+  })
   expect(button.examples[0].code).toContain("IconV2 name='plus'")
   expect(dialog.confidence).toBe('fallback')
   expect(dialog.props).toEqual([])

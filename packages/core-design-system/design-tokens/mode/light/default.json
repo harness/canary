@@ -89,6 +89,11 @@
       "$value": "{set.brand.outline.border}",
       "$description": "Brand-colored border for active states and focus indicators. Provides branded visual feedback for user interactions and meets accessibility requirements for focus visibility.\n\nCommon uses: Focus rings, active form field borders, primary button outlines, keyboard navigation highlights, selected interactive elements."
     },
+    "plg": {
+      "$type": "color",
+      "$value": "linear-gradient(90deg, {violet.600} 0%, {violet.700} 55%, {purple.700} 100%)",
+      "$description": "Violet-to-purple gradient border for PLG components."
+    },
     "success": {
       "$type": "color",
       "$value": "{lime.500}",
@@ -3007,6 +3012,22 @@
         "$type": "color",
         "$value": "{border.1}",
         "$description": "Color for active indent guide line in Monaco Editor. Highlights current code block."
+      }
+    },
+    "tag": {
+      "plg": {
+        "outline": {
+          "bg": {
+            "$type": "color",
+            "$value": "{pure.white}",
+            "$description": "Default neutral background for outline PLG Tags."
+          },
+          "border": {
+            "$type": "color",
+            "$value": "{border.plg}",
+            "$description": "Gradient border for outline PLG Tags."
+          }
+        }
       }
     }
   },

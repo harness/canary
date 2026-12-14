@@ -98,6 +98,13 @@ describe('CopyTag', () => {
   })
 
   describe('Tag Props Integration', () => {
+    test('should not allow PLG theme in the public props', () => {
+      // @ts-expect-error PLG is not supported by CopyTag.
+      const invalidCopyTag = <CopyTag value="test" theme="plg" />
+
+      expect(invalidCopyTag).toBeDefined()
+    })
+
     test('should pass through Tag props', () => {
       const { container } = renderComponent({
         value: 'test',

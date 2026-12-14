@@ -226,6 +226,19 @@ describe('get_component', () => {
     expect(textOf(result)).not.toContain('Sections')
   })
 
+  it('says where props come from for an unreviewed component that has them', () => {
+    const doc = componentDocFromRecord({
+      ...baseRecord,
+      exportName: 'Spacer',
+      confidence: 'unreviewed',
+      props: [{ name: 'size', type: "'sm' | 'md'", required: false }],
+      examples: [],
+      portalPath: undefined
+    })
+    expect(doc.intro).toContain('Props come from the component types')
+    expect(doc.intro).not.toContain('inspect the installed type declarations')
+  })
+
   it('returns the overview when "all" is requested for a component with no sections', async () => {
     const client = await connect()
     const result = await client.callTool({ name: 'get_component', arguments: { name: 'Spacer', sections: ['all'] } })

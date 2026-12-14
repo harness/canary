@@ -493,6 +493,26 @@ test('fails on unreadable contracts instead of dropping to a lower confidence', 
   )
 })
 
+test('gives fallback and unreviewed components their props from the component contracts', () => {
+  const root = createFixturePackage()
+  const contractsPath = writeFixture(root, 'dist/component-contracts.json', {
+    components: {
+      'Dialog.Content': [{ name: 'size', type: "'sm' | 'md'", required: true }],
+      MysteryExport: [{ name: 'tone', type: 'string', description: 'From the types.' }]
+    }
+  })
+  const parsed = parseCatalog(compileAgentCatalog({ packageRoot: root, contractsPath, write: false }))
+  const dialog = findRecord(parsed.components.records, 'canary.dialog')
+  const mystery = findRecord(parsed.components.records, 'canary.mystery-export')
+
+  expect(dialog.confidence).toBe('fallback')
+  expect(dialog.props).toEqual([expect.objectContaining({ name: 'size', member: 'Content', required: true })])
+  expect(dialog.members).toContain('Content')
+  expect(mystery.confidence).toBe('unreviewed')
+  expect(mystery.props).toEqual([{ name: 'tone', type: 'string', required: false, description: 'From the types.' }])
+  expect(mystery.do).toEqual([])
+})
+
 test('skips scaffold skill guides that still have designer placeholders', () => {
   const root = createFixturePackage()
   const skillRoot = join(root, 'skills')

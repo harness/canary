@@ -56,8 +56,18 @@ const CONFIDENCE_NOTES: Record<Confidence, string> = {
   stable: 'Reviewed contract. Props and guidance are authoritative.',
   guided:
     'Reviewed usage guide from the design system team. Guidance is authoritative; props combine the guide with the Portal docs table.',
-  fallback: 'Harvested from the Portal docs page. Check the installed type declarations before relying on a prop.',
-  unreviewed: 'No Portal docs page. Only the import is known; inspect the installed type declarations for props.'
+  fallback:
+    'Props come from the component types; summary and examples come from the Portal docs page. There is no reviewed usage guidance, so check a design decision against the rules.',
+  unreviewed:
+    'Props come from the component types. There is no Portal docs page and no reviewed usage guidance, so check a design decision against the rules.'
+}
+
+const UNREVIEWED_WITHOUT_PROPS_NOTE =
+  'No Portal docs page, and the types do not resolve its props. Only the import is known; inspect the installed type declarations for props.'
+
+function confidenceNote(record: CatalogComponentRecord): string {
+  if (record.confidence === 'unreviewed' && record.props.length === 0) return UNREVIEWED_WITHOUT_PROPS_NOTE
+  return CONFIDENCE_NOTES[record.confidence]
 }
 
 function formatProp(prop: CatalogProp): string {
@@ -137,7 +147,7 @@ export function componentDocFromRecord(record: CatalogComponentRecord): Componen
     `# ${record.exportName}`,
     record.summary,
     `\`\`\`tsx\n${record.import}\n\`\`\``,
-    `Confidence: ${record.confidence}. ${CONFIDENCE_NOTES[record.confidence]}`,
+    `Confidence: ${record.confidence}. ${confidenceNote(record)}`,
     details.join('\n')
   ]
     .filter(Boolean)

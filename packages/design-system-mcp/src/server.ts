@@ -16,7 +16,7 @@ const INSTRUCTIONS = [
   'Serves documentation for the Harness design system (package @harnessio/ui).',
   'Before writing UI code, call get_guideline with id "rules" for the rules every page must follow.',
   'Call list_components to find a component, then get_component for its overview and section ids, then get_component with `sections` to read only what you need.',
-  'Each component has a confidence level. Guided components have reviewed usage guidance. For fallback and unreviewed components, confirm props against the installed @harnessio/ui type declarations instead of guessing.'
+  'Each component has a confidence level. Guided components have reviewed usage guidance. Props for every component come from the @harnessio/ui types. When a component lists no props, read the installed type declarations instead of guessing.'
 ].join(' ')
 
 interface ToolResult {

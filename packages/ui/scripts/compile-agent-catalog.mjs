@@ -380,7 +380,7 @@ function readComponentContracts(contractsPath, packageRoot, inputs) {
   }
 }
 
-function skillProps(componentContracts, exportName) {
+function contractProps(componentContracts, exportName) {
   const props = []
   for (const [id, entries] of Object.entries(componentContracts ?? {})) {
     if (id !== exportName && !id.startsWith(`${exportName}.`)) continue
@@ -447,7 +447,7 @@ function readSkillGuides(skillRoot, packageRoot, inputs, exportNames, componentC
       avoidWhen: labelledList(pattern, 'Do not use when'),
       do: sectionItems(pattern, skillDoPattern),
       dont: sectionItems(pattern, skillDontPattern),
-      props: skillProps(componentContracts, exportName),
+      props: contractProps(componentContracts, exportName),
       guide: pattern ? guideBody(pattern) : undefined
     })
   }
@@ -686,7 +686,8 @@ function projectUnreviewed(component, aliases, extra) {
   return withSharedFields(component, aliases, extra, {
     import: defaultImport(component.exportName),
     summary: `${component.exportName} in the ${component.family} family.`,
-    confidence: 'unreviewed'
+    confidence: 'unreviewed',
+    props: extra.props ?? []
   })
 }
 
@@ -780,10 +781,12 @@ export function compileAgentCatalog({
       ...(sourceContents ? harvestMembersFromSource(sourceContents, component.exportName) : []),
       ...harvestMembersFromExamples(examples, component.exportName)
     ])
+    const portalProps = portalMdx ? extractPortalProps(portalMdx, component.exportName, members) : []
+    const typeProps = contractProps(componentContracts, component.exportName)
     const extra = {
       category: categoryFromPortal(portalPath),
-      members,
-      props: portalMdx ? extractPortalProps(portalMdx, component.exportName, members) : [],
+      members: unique([...members, ...typeProps.map(prop => prop.member).filter(Boolean)]),
+      props: mergeGuideProps(portalProps, typeProps),
       portalPath,
       examples,
       summary: portalMdx ? parseFrontmatter(portalMdx).description : undefined

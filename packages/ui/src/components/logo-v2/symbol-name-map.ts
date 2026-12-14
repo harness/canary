@@ -52,6 +52,7 @@ import Confluence from './symbols/confluence.svg'
 import Connector from './symbols/connector.svg'
 import Cosmos from './symbols/cosmos.svg'
 import Cran from './symbols/cran.svg'
+import CreditCard from './symbols/credit-card.svg'
 import Cursor from './symbols/cursor.svg'
 import CustomDeployment from './symbols/custom-deployment.svg'
 import CustomIngest from './symbols/custom-ingest.svg'
@@ -67,6 +68,7 @@ import Debian from './symbols/debian.svg'
 import DefaultSecretManager from './symbols/default-secret-manager.svg'
 import Devin from './symbols/devin.svg'
 import DigitalOcean from './symbols/digital-ocean.svg'
+import DinersClub from './symbols/diners-club.svg'
 import Discover from './symbols/discover.svg'
 import Docker from './symbols/docker.svg'
 import Dynatrace from './symbols/dynatrace.svg'
@@ -243,6 +245,7 @@ export const SymbolNameMap = {
   connector: Connector,
   cosmos: Cosmos,
   cran: Cran,
+  'credit-card': CreditCard,
   cursor: Cursor,
   'custom-deployment': CustomDeployment,
   'custom-ingest': CustomIngest,
@@ -258,6 +261,7 @@ export const SymbolNameMap = {
   'default-secret-manager': DefaultSecretManager,
   devin: Devin,
   'digital-ocean': DigitalOcean,
+  'diners-club': DinersClub,
   discover: Discover,
   docker: Docker,
   dynatrace: Dynatrace,

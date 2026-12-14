@@ -13,7 +13,18 @@ const monacoThemeCache: ThemeDefinition[] = []
  * as the variables names are same for all themes,
  * only the values are different depend on the theme
  */
-export function getMonacoThemes(currentTheme: string) {
+export function getMonacoThemes(currentTheme: string, shadowContainer?: Element): ThemeDefinition[] {
+  const base = currentTheme.indexOf('light') > -1 ? 'vs' : 'vs-dark'
+  if (shadowContainer) {
+    const theme = resolveShadowTheme(shadowContainer)
+    return [
+      {
+        themeName: currentTheme,
+        themeData: theme ? { ...theme, base } : { base, inherit: true, colors: {}, rules: [] }
+      }
+    ]
+  }
+
   const exist = monacoThemeCache.some(theme => {
     return theme.themeName === currentTheme
   })
@@ -21,10 +32,10 @@ export function getMonacoThemes(currentTheme: string) {
   if (!exist) {
     const el = document.createElement('div')
     document.body.appendChild(el)
-    const themeData = replaceVarsWithHex(themeWithVariables, el)
+    const themeData = replaceVarsWithHex(themeWithVariables, varName => cssVarToHex(varName, el))
     document.body.removeChild(el)
 
-    themeData.base = currentTheme.indexOf('light') > -1 ? 'vs' : 'vs-dark'
+    themeData.base = base
 
     monacoThemeCache.push({
       themeName: currentTheme,
@@ -35,13 +46,35 @@ export function getMonacoThemes(currentTheme: string) {
   return monacoThemeCache
 }
 
-function replaceVarsWithHex<T>(obj: T, el: HTMLElement): T {
+function resolveShadowTheme(container: Element): typeof themeWithVariables | undefined {
+  const view = container.ownerDocument.defaultView
+  if (!view) return undefined
+
+  const styles = view.getComputedStyle(container)
+  const el = container.appendChild(container.ownerDocument.createElement('div'))
+  try {
+    const theme = replaceVarsWithHex(themeWithVariables, varName => {
+      el.style.color = ''
+      el.style.color = styles.getPropertyValue(varName.slice(4, -1)).trim()
+      return el.style.color
+        ? (cssColorToHex(el.style.color) ?? cssColorToHex(view.getComputedStyle(el).color))
+        : undefined
+    })
+    const { 'editor.background': background, 'editor.foreground': foreground } = theme.colors
+    // Monaco requires distinct default token colors even when Harness tokens are unavailable.
+    return background && foreground && background !== foreground ? theme : undefined
+  } finally {
+    el.remove()
+  }
+}
+
+function replaceVarsWithHex<T>(obj: T, resolveColor: (variable: string) => string | undefined): T {
   if (Array.isArray(obj)) {
-    return obj.map(item => replaceVarsWithHex(item, el)) as unknown as T
+    return obj.map(item => replaceVarsWithHex(item, resolveColor)) as unknown as T
   } else if (obj && typeof obj === 'object') {
     const result: Partial<T> = {}
     for (const key in obj) {
-      const value = replaceVarsWithHex((obj as any)[key], el)
+      const value = replaceVarsWithHex(obj[key], resolveColor)
       // Drop keys whose CSS variable failed to resolve to a valid color. Passing
       // `undefined` into monaco's theme `colors`/`rules` crashes its contrast logic
       // (`Cannot read properties of undefined (reading 'getRelativeLuminance')`).
@@ -52,7 +85,7 @@ function replaceVarsWithHex<T>(obj: T, el: HTMLElement): T {
     }
     return result as T
   } else if (typeof obj === 'string' && obj.trim().startsWith('var(')) {
-    return cssVarToHex(obj, el) as unknown as T
+    return resolveColor(obj) as unknown as T
   } else {
     return obj
   }
@@ -68,6 +101,10 @@ function cssVarToHex(varName: string, el: HTMLElement) {
   }
 
   return rgbToHex(colorRgbOrLch)
+}
+
+function cssColorToHex(color: string): string | undefined {
+  return lchToHex(color) ?? (/^rgba?\(/.test(color) ? rgbToHex(color) : undefined)
 }
 
 export const themeWithVariables = {

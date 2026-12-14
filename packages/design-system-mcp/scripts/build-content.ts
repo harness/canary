@@ -16,10 +16,14 @@ const uiRoot = resolve(root, '../ui')
 const outFile = join(root, 'content/index.json')
 
 function main(): void {
-  execFileSync(process.execPath, [join(uiRoot, 'scripts/compile-agent-catalog.mjs'), '--write'], {
-    cwd: uiRoot,
-    stdio: 'inherit'
-  })
+  execFileSync(
+    process.execPath,
+    [join(uiRoot, 'scripts/compile-agent-catalog.mjs'), '--write', '--require-contracts'],
+    {
+      cwd: uiRoot,
+      stdio: 'inherit'
+    }
+  )
 
   const ui = JSON.parse(readFileSync(join(uiRoot, 'package.json'), 'utf8')) as { name: string; version: string }
   const catalog = JSON.parse(readFileSync(join(uiRoot, 'catalog/generated/agent/components.json'), 'utf8')) as {

@@ -1,6 +1,6 @@
 {
   "name": "@harnessio/design-system-mcp",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.0",
   "description": "MCP server that serves Harness design system documentation to coding agents",
   "private": false,
   "type": "module",

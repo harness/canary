@@ -171,6 +171,64 @@ describe('PromptInput', () => {
     })
   })
 
+  describe('variant', () => {
+    const renderVariant = (variant?: 'default' | 'compact', onSubmit?: (e: React.FormEvent<HTMLFormElement>) => void) =>
+      render(
+        <TestWrapper>
+          <PromptInput.Root variant={variant} onSubmit={onSubmit ?? (e => e.preventDefault())}>
+            <PromptInput.Textarea />
+            <PromptInput.Toolbar>
+              <PromptInput.Tools>
+                <PromptInput.Button prefixIcon="plus" tooltipProps={{ content: 'Add' }} />
+              </PromptInput.Tools>
+              <PromptInput.Submit />
+            </PromptInput.Toolbar>
+          </PromptInput.Root>
+        </TestWrapper>
+      )
+
+    test('default has no compact class', () => {
+      const { container, unmount } = renderVariant()
+      expect(container.querySelector('form')).not.toHaveClass('cn-prompt-input-compact')
+      unmount()
+
+      const explicit = renderVariant('default')
+      expect(explicit.container.querySelector('form')).not.toHaveClass('cn-prompt-input-compact')
+    })
+
+    test('variant="compact" adds the compact modifier class and keeps the base class', () => {
+      const { container } = renderVariant('compact')
+      expect(container.querySelector('form')).toHaveClass('cn-prompt-input', 'cn-prompt-input-compact')
+    })
+
+    test('compact still submits on Enter and Submit click, and not on Shift+Enter', async () => {
+      const onSubmit = vi.fn((e: React.FormEvent<HTMLFormElement>) => e.preventDefault())
+      renderVariant('compact', onSubmit)
+
+      screen.getByRole('textbox').focus()
+      await userEvent.keyboard('{Shift>}{Enter}{/Shift}')
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      await userEvent.keyboard('{Enter}')
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+
+      await userEvent.click(screen.getAllByRole('button').at(-1)!)
+      expect(onSubmit).toHaveBeenCalledTimes(2)
+    })
+
+    test('compact styles only add rules and drop the stacked min-height', () => {
+      const compact = promptInputStyles['.cn-prompt-input.cn-prompt-input-compact'] as {
+        minHeight: string
+        display: string
+      }
+      expect(compact.minHeight).toBe('0')
+      expect(compact.display).toBe('grid')
+      // Default rule is untouched.
+      expect(composerStyles.minHeight).toBe('var(--cn-input-ai-min-height)')
+      expect(composerStyles.flexDirection).toBe('column')
+    })
+  })
+
   describe('Textarea', () => {
     test('uses the default placeholder', () => {
       renderComposer()

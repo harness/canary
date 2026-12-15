@@ -69,6 +69,58 @@ export default {
     }
   },
 
+  // Compact variant (opt-in via `variant="compact"`): one row of [tools] [textarea] [actions].
+  // Compound selector so it beats the base `.cn-prompt-input` rule without relying on source order.
+  // Border, hover and focus-glow rules are inherited from the base rule untouched.
+  '.cn-prompt-input.cn-prompt-input-compact': {
+    borderRadius: 'var(--cn-rounded-5)',
+    padding: 'var(--cn-spacing-2-half) var(--cn-spacing-3-half)',
+    // The tall stacked min-height would defeat a one-line pill.
+    minHeight: '0',
+    display: 'grid',
+    // minmax(0, 1fr) lets the textarea column shrink instead of overflowing on long words.
+    gridTemplateColumns: 'auto minmax(0, 1fr) auto',
+    columnGap: 'var(--cn-input-ai-gap)',
+    rowGap: 'var(--cn-input-ai-gap)',
+    alignItems: 'end',
+    // Textarea precedes the tools in the DOM but sits in a later column. Dense flow lets the tools
+    // back-fill column 1 of the same row, and (unlike pinning grid-row: 2) leaves no empty first
+    // row, so the row gap does not add stray space when there are no tags.
+    gridAutoFlow: 'row dense',
+
+    // Tags keep their own row above the single row.
+    '> .cn-prompt-input-tags': {
+      gridColumn: '1 / -1'
+    },
+
+    '> .cn-control-group': {
+      gridColumn: '2'
+    },
+
+    // The Toolbar wrapper disappears so Tools and the actions group become grid items
+    // either side of the textarea, with no change to consumer markup.
+    '> .cn-prompt-input-toolbar': {
+      display: 'contents'
+    },
+
+    // Side groups are at least one textarea line tall and centre their buttons, so they sit
+    // centred at rest. align-items: end on the grid pins them to the bottom once the textarea wraps
+    // and grows, like the send button in a chat composer.
+    '> .cn-prompt-input-toolbar > *': {
+      display: 'flex',
+      alignItems: 'center',
+      minHeight: 'var(--cn-size-10)'
+    },
+
+    '> .cn-prompt-input-toolbar > :first-child': {
+      gridColumn: '1'
+    },
+
+    '> .cn-prompt-input-toolbar > :last-child': {
+      gridColumn: '3'
+    }
+  },
+
   '@keyframes cn-spin': {
     from: { '--cn-angle': '131deg' },
     to: { '--cn-angle': '491deg' }

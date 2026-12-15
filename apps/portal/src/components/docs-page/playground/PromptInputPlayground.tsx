@@ -38,6 +38,7 @@ interface State {
   streaming: boolean;
   showTags: boolean;
   disabled: boolean;
+  compact: boolean;
 }
 
 const INITIAL_STATE: State = {
@@ -47,12 +48,15 @@ const INITIAL_STATE: State = {
   streaming: false,
   showTags: false,
   disabled: false,
+  compact: false,
 };
 
 // ③ Turn the current state into the JSX string shown in "Show code", mirroring the
 //    preview exactly — same slots present, same props emitted.
 function generateCode(s: State): string {
-  const lines: string[] = ["<PromptInput.Root onSubmit={handleSubmit}>"];
+  const lines: string[] = [
+    `<PromptInput.Root${s.compact ? ' variant="compact"' : ""} onSubmit={handleSubmit}>`,
+  ];
 
   if (s.showTags)
     lines.push("  <PromptInput.Tags tags={tags} onRemove={handleRemove} />");
@@ -131,6 +135,11 @@ const PromptInputPlayground: FC = () => {
       type: "boolean",
       description: "Disable the textarea and submit",
     },
+    {
+      name: "compact",
+      type: "boolean",
+      description: 'One-row layout (variant="compact")',
+    },
   ];
 
   // Split so boolean toggles hard-break onto their own row instead of flowing
@@ -155,7 +164,10 @@ const PromptInputPlayground: FC = () => {
 
   const preview = (
     <div className="w-[370px]">
-      <PromptInput.Root onSubmit={handleSubmit}>
+      <PromptInput.Root
+        variant={state.compact ? "compact" : "default"}
+        onSubmit={handleSubmit}
+      >
         {state.showTags && (
           <PromptInput.Tags tags={tags} onRemove={handleRemove} />
         )}

@@ -7,9 +7,24 @@ import { Tag } from '@components/tag'
 import { Toggle, type ToggleProps } from '@components/toggle'
 import { cn } from '@utils/cn'
 
-export type PromptInputRootProps = HTMLAttributes<HTMLFormElement>
-export const PromptInputRoot = ({ className, ...props }: PromptInputRootProps) => (
-  <form className={cn('cn-prompt-input w-full overflow-hidden', className)} {...props} />
+/**
+ * `default`: stacked layout (textarea on top, toolbar row below).
+ * `compact`: one row of [tools] [textarea] [actions]; tags stay on their own row above.
+ */
+export type PromptInputVariant = 'default' | 'compact'
+
+export type PromptInputRootProps = HTMLAttributes<HTMLFormElement> & {
+  variant?: PromptInputVariant
+}
+export const PromptInputRoot = ({ className, variant = 'default', ...props }: PromptInputRootProps) => (
+  <form
+    className={cn(
+      'cn-prompt-input w-full overflow-hidden',
+      { 'cn-prompt-input-compact': variant === 'compact' },
+      className
+    )}
+    {...props}
+  />
 )
 
 export interface PromptInputTag {
@@ -27,7 +42,7 @@ export const PromptInputTags = ({ tags, onRemove, className, ...props }: PromptI
   if (!tags.length) return null
 
   return (
-    <div className={cn('flex shrink-0 flex-wrap gap-cn-xs', className)} {...props}>
+    <div className={cn('cn-prompt-input-tags flex shrink-0 flex-wrap gap-cn-xs', className)} {...props}>
       {tags.map(tag => (
         <Tag
           key={tag.id}
@@ -87,7 +102,7 @@ export const PromptInputTextarea = ({
 export type PromptInputToolbarProps = HTMLAttributes<HTMLDivElement>
 
 export const PromptInputToolbar = ({ className, ...props }: PromptInputToolbarProps) => (
-  <div className={cn('flex shrink-0 items-center justify-between', className)} {...props} />
+  <div className={cn('cn-prompt-input-toolbar flex shrink-0 items-center justify-between', className)} {...props} />
 )
 
 export type PromptInputToolsProps = HTMLAttributes<HTMLDivElement>

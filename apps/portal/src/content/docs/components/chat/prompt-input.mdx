@@ -68,6 +68,27 @@ return (
 - **`PromptInput.Submit`** — the submit button. It shows a send icon by default and a stop icon while `status="streaming"`.
 - **`PromptInput.Tags`** — an optional row of removable tags (for example, attached context), rendered when you pass a non-empty `tags` array.
 
+## Compact variant
+
+Pass `variant="compact"` for a one-row pill: tools on the left, the textarea filling the middle, and the actions (for example a voice button and `PromptInput.Submit`) on the right. The markup is the same as the default layout. The textarea still grows as text wraps, and the side controls move to the bottom row edge so they stay next to the last line. Tags, when present, stay on their own row above.
+
+```tsx
+<PromptInput.Root variant="compact" onSubmit={handleSubmit}>
+  <PromptInput.Textarea placeholder="What would you like to know?" />
+  <PromptInput.Toolbar>
+    <PromptInput.Tools>
+      <PromptInput.Button prefixIcon="plus" tooltipProps={{ content: "Add" }} />
+    </PromptInput.Tools>
+    <div className="flex items-center gap-cn-xs">
+      <PromptInput.Speech />
+      <PromptInput.Submit />
+    </div>
+  </PromptInput.Toolbar>
+</PromptInput.Root>
+```
+
+Put the tools in one child and the actions in one child of `PromptInput.Toolbar`. The compact layout places the first child on the left and the last child on the right.
+
 ## Best practices
 
 {/* TODO: editorial — please review against product guidance. */}
@@ -126,6 +147,14 @@ Renders a `<form>` and accepts all standard form attributes (`onSubmit`, `classN
         "Native form submit handler. Fired on Enter or when the submit button is pressed.",
       required: false,
       value: "FormEventHandler<HTMLFormElement>",
+    },
+    {
+      name: "variant",
+      description:
+        "Layout. 'default' stacks the textarea above the toolbar. 'compact' puts tools, textarea, and actions on one row; tags stay on their own row above.",
+      required: false,
+      defaultValue: "'default'",
+      value: "'default' | 'compact'",
     },
     {
       name: "children",

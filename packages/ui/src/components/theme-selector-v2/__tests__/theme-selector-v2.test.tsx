@@ -254,7 +254,7 @@ describe('ThemeDialog', () => {
     expect(screen.queryByText('Gray color')).not.toBeInTheDocument()
   })
 
-  it('hides Low contrast by default when accessibility options are enabled', () => {
+  it('offers only Standard and High contrast options', () => {
     render(<ThemeDialog {...defaultProps} showAccessibilityThemeOptions />)
 
     const contrastSection = screen.getByText('Contrast').closest('div')!.parentElement as HTMLElement
@@ -263,14 +263,5 @@ describe('ThemeDialog', () => {
     expect(within(contrastSelect).getByTestId('select-option-std')).toBeInTheDocument()
     expect(within(contrastSelect).getByTestId('select-option-high')).toBeInTheDocument()
     expect(within(contrastSelect).queryByTestId('select-option-low')).not.toBeInTheDocument()
-  })
-
-  it('allows overriding hiddenContrastOptions to show Low contrast', () => {
-    render(<ThemeDialog {...defaultProps} showAccessibilityThemeOptions hiddenContrastOptions={[]} />)
-
-    const contrastSection = screen.getByText('Contrast').closest('div')!.parentElement as HTMLElement
-    const contrastSelect = contrastSection.querySelector('[data-testid="select-std"]') as HTMLElement
-
-    expect(within(contrastSelect).getByTestId('select-option-low')).toBeInTheDocument()
   })
 })

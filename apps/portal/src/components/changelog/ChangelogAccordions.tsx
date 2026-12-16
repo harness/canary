@@ -35,6 +35,30 @@ const Code: FC<{ children: ReactNode }> = ({ children }) => (
 
 const ENTRIES: ChangelogEntry[] = [
   {
+    value: "hds-678",
+    version: "1.20.0",
+    date: "December 14, 2026",
+    status: "Shipped",
+    statusTheme: "success",
+    title: "Dimmer theme removed (HDS-678)",
+    body: (
+      <>
+        <Text as="p" variant="body-normal" color="foreground-1">
+          The Dimmer (low contrast) theme and its protanopia, deuteranopia and
+          tritanopia variants are removed, for both light and dark. This
+          includes the theme CSS, the{" "}
+          <Code>@harnessio/core-design-system/themes/*-dimmer*</Code> exports,
+          the <Code>ContrastType.Low</Code> option and the <Code>*-low</Code>{" "}
+          selectors.
+        </Text>
+        <Text as="p" variant="body-normal" color="foreground-1">
+          Users with a saved Dimmer theme are migrated to the matching standard
+          theme automatically. The theme docs are updated to match.
+        </Text>
+      </>
+    ),
+  },
+  {
     value: "hds-688",
     version: "1.19.0",
     date: "December 14, 2026",

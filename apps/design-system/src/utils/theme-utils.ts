@@ -1,7 +1,6 @@
 import { FullTheme, IThemeStore } from '@harnessio/ui/context'
 
 export enum Themes {
-  DARK_STANDARD_LOW = 'dark-std-low',
   DARK = 'dark-std-std',
   DARK_PROT_STD = 'dark-prot-std',
   DARK_STANDARD_HIGH = 'dark-std-high',

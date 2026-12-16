@@ -13,7 +13,6 @@ export enum ColorType {
 
 export enum ContrastType {
   Standard = 'std',
-  Low = 'low',
   High = 'high'
 }
 
@@ -36,7 +35,6 @@ const COLOR_TO_SUFFIX: Record<ColorType, string | null> = {
 
 const CONTRAST_TO_SEGMENT: Record<ContrastType, string | null> = {
   [ContrastType.Standard]: null,
-  [ContrastType.Low]: 'dimmer',
   [ContrastType.High]: 'high-contrast'
 }
 

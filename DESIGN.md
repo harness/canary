@@ -467,7 +467,7 @@ components:
 # =============================================================================
 # THEMES (non-standard extension)
 # =============================================================================
-# Canary ships four base themes — light, light-dimmer, dark, dark-dimmer —
+# Canary ships two base themes — light and dark —
 # plus protanopia/deuteranopia/tritanopia overlays and high-contrast variants
 # of each. The spec models a single canonical theme; the block below mirrors
 # the semantic aliases for `dark` so agents can reason about both modes
@@ -514,7 +514,7 @@ Canary is the design system behind the Harness Unified UI — a B2B platform spa
 - Subtle elevation. Floating surfaces (dialogs, dropdowns, popovers) take real shadows.
 - 150ms ease-in-out for state transitions; 200ms slide+fade for overlay enter/exit.
 
-**Theme system.** Light is canonical. Dark, light-dimmer, and dark-dimmer ship out of the box, plus color-blindness overlays (protanopia, deuteranopia, tritanopia) and a high-contrast variant of each. Themes are switched via a class on the root; every component must read in all four base themes.
+**Theme system.** Light is canonical. Dark ships out of the box, plus color-blindness overlays (protanopia, deuteranopia, tritanopia) and a high-contrast variant of each. Themes are switched via a class on the root; every component must read in both base themes.
 
 **Consumers.** This file is the source of truth for token values, component anchors, and system-level patterns. Consumer-side idioms — how `platformUI` (the primary downstream app) uses the system, including `<Text>` / `<IconV2>` / `<StatusBadge>` vocabulary, form composition with `FormWrapper`, and business-component import rules — live in `platformUI/DESIGN.md`. If you're authoring a new component, change tokens here. If you're using a component, the consumer guide is the right starting point.
 
@@ -637,7 +637,7 @@ Source: `packages/ui/src/components/`, with style payloads in `packages/ui/tailw
 - Build new components on Radix + cva, with compound `Root`/sub-component composition matching the existing patterns.
 - Hold transitions to 150ms ease-in-out for color/border/transform; 200ms slide+fade for overlay enter/exit.
 - Use one primary action per surface — `button-primary` should denote the single most important action; everything else is `secondary`/`outline`/`ghost`.
-- Maintain dark-theme parity. Every component must read in light, dark, light-dimmer, and dark-dimmer.
+- Maintain dark-theme parity. Every component must read in both light and dark.
 - Keep typography to two weights per surface. Hierarchy from size and contrast, not from weight stacking.
 
 **Don't**

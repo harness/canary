@@ -45,4 +45,4 @@ Focus ring = `border.brand` + `borderWidth.2` + solid, as one composed token ("a
 
 ## STA-003 — Hover/selected states are alpha overlays, not flat colors
 
-`bg-cn-hover`/`bg-cn-selected` apply an alpha modifier (e.g. `gray.850` @ 0.2) to an existing token via Token Studio's `$extensions`, in LCH — not separately-authored flat colors. The same mechanism (`alpha`/`lighten`/`darken`/`mix`) drives the dimmer/high-contrast themes. Express new hover/selected states as modifiers on an existing token, not flat values.
+`bg-cn-hover`/`bg-cn-selected` apply an alpha modifier (e.g. `gray.850` @ 0.2) to an existing token via Token Studio's `$extensions`, in LCH — not separately-authored flat colors. The same mechanism (`alpha`/`lighten`/`darken`/`mix`) drives the high-contrast themes. Express new hover/selected states as modifiers on an existing token, not flat values.

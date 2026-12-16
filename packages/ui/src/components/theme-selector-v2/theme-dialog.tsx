@@ -43,7 +43,7 @@ const ThemeDialog: FC<ThemeDialogProps> = ({
   showAccentColor,
   showGrayColor,
   showAccessibilityThemeOptions = false,
-  hiddenContrastOptions = [ContrastType.Low]
+  hiddenContrastOptions
 }) => {
   const [accentColor, setAccentColor] = useState<AccentColor>(AccentColor.Blue)
   const [grayColor, setGrayColor] = useState<GrayColor>(GrayColor.First)

@@ -28,9 +28,7 @@ Every theme is a combination of three dimensions:
         <tr className="cn-table-v2-row">
           <td className="cn-table-v2-cell">Contrast</td>
           <td className="cn-table-v2-cell">
-            <code>default</code>, <code>dimmer</code>{" "}
-            <span style="color: var(--cn-text-3)">(deprecated)</span>,{" "}
-            <code>high-contrast</code>
+            <code>default</code>, <code>high-contrast</code>
           </td>
         </tr>
         <tr className="cn-table-v2-row">
@@ -45,14 +43,12 @@ Every theme is a combination of three dimensions:
   </div>
 </div>
 
-This produces <span style="font-weight: 600">24 theme variants</span>. Token JSON files live in `mode/{dark,light}/`:
+This produces <span style="font-weight: 600">16 theme variants</span>. Token JSON files live in `mode/{dark,light}/`:
 
 ```
 default.json                  → dark + default contrast + standard vision
-dimmer.json                   → dark + dimmer + standard vision (deprecated, hidden from product UI)
 high-contrast.json            → dark + high-contrast + standard vision
 default-protanopia.json       → dark + default + protanopia
-dimmer-deuteranopia.json      → dark + dimmer + deuteranopia
 high-contrast-tritanopia.json → dark + high-contrast + tritanopia
 ...
 ```
@@ -82,11 +78,10 @@ dist/
 │   ├── core.css               # Dimensions, typography (:root)
 │   ├── breakpoint.css         # Layout tokens (:root)
 │   ├── components.css         # Component tokens (:root)
-│   ├── themes.css             # @imports for all 24 theme files
+│   ├── themes.css             # @imports for all 16 theme files
 │   ├── dark.css               # Semantic tokens under .dark selector
 │   ├── light.css
-│   ├── dark-dimmer.css
-│   ├── ...                    # 24 theme files total
+│   ├── ...                    # 16 theme files total
 │   └── mfe-themes.css         # Subset for micro-frontend consumers
 │
 └── styles-esm/
@@ -122,10 +117,6 @@ The build script maps each theme file to CSS class selectors in the format `.{mo
           <td className="cn-table-v2-cell">`.light`, `.light-std-std`</td>
         </tr>
         <tr className="cn-table-v2-row">
-          <td className="cn-table-v2-cell">`dark/dimmer.json`</td>
-          <td className="cn-table-v2-cell">`.dark-dimmer`, `.dark-std-low`</td>
-        </tr>
-        <tr className="cn-table-v2-row">
           <td className="cn-table-v2-cell">`light/high-contrast.json`</td>
           <td className="cn-table-v2-cell">
             `.light-high-contrast`, `.light-std-high`
@@ -135,12 +126,6 @@ The build script maps each theme file to CSS class selectors in the format `.{mo
           <td className="cn-table-v2-cell">`dark/default-protanopia.json`</td>
           <td className="cn-table-v2-cell">
             `.dark-protanopia`, `.dark-pro-std`
-          </td>
-        </tr>
-        <tr className="cn-table-v2-row">
-          <td className="cn-table-v2-cell">`light/dimmer-tritanopia.json`</td>
-          <td className="cn-table-v2-cell">
-            `.light-dimmer-tritanopia`, `.light-tri-low`
           </td>
         </tr>
       </tbody>
@@ -162,13 +147,10 @@ All CSS custom properties update instantly — no JS rerender needed for color c
 
 Standard and High Contrast are the user-selectable contrast levels in product UI. Each level shifts shade steps and alpha values uniformly — no layout or component changes needed.
 
-<Aside type="caution" title="Dimmer mode deprecated">
-  **Dimmer mode** (low contrast) is deprecated and hidden from product UI. The
-  token infrastructure is preserved for internal use and future contrast modes.
-  Users should select **Standard** or **High Contrast** in appearance settings.
-  Existing `*-low` theme classes (for example, `dark-std-low`) remain supported
-  in the token system; persisted `*-low` preferences are migrated to the
-  matching standard theme (for example, `dark-std-std`) on next load.
+<Aside type="note" title="Dimmer mode removed">
+  **Dimmer mode** (low contrast) has been removed. Persisted `*-low` theme
+  preferences are migrated to the matching standard theme (for example,
+  `dark-std-low` becomes `dark-std-std`) on next load.
 </Aside>
 
 ### Standard <span style="color: var(--cn-text-3); font-weight: 400">(default)</span>

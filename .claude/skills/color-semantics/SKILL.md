@@ -138,7 +138,7 @@ Colors that don't fit the generic tokens (gradients, custom-alpha overlays, doma
 
 ## ICN-008 — Interactive-state overlays use LCH alpha modifiers, not flat colors
 
-`bg-cn-hover`/`bg-cn-selected` are an alpha modifier applied to an existing token (e.g. `gray.850` @ 0.2) via Token Studio's `$extensions`, in LCH — not standalone flat colors. The same modifiers (`alpha`/`lighten`/`darken`/`mix`) drive the dimmer/high-contrast themes. Express new hover/selected states as modifiers, not flat values.
+`bg-cn-hover`/`bg-cn-selected` are an alpha modifier applied to an existing token (e.g. `gray.850` @ 0.2) via Token Studio's `$extensions`, in LCH — not standalone flat colors. The same modifiers (`alpha`/`lighten`/`darken`/`mix`) drive the high-contrast themes. Express new hover/selected states as modifiers, not flat values.
 
 ## ICN-009 — "Pre-verified for WCAG contrast" claim is not independently checked
 

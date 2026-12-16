@@ -28,8 +28,8 @@ we extended to chat.
 
 1. **Token** (`design-tokens/mode/{light,dark}/*.json`) under `comp.<component>.bg`.
    Set the value per mode. Add it to **all** theme variants in that mode folder
-   (`default`, `dimmer`, `high-contrast`, and their `-deuteranopia` / `-protanopia` /
-   `-tritanopia` colorblind variants) — 12 files per mode, 24 total.
+   (`default`, `high-contrast`, and their `-deuteranopia` / `-protanopia` /
+   `-tritanopia` colorblind variants) — 8 files per mode, 16 total.
 
    ```jsonc
    // mode/dark/*.json

@@ -17,16 +17,14 @@
 <span class="csd-dim">├─</span> <span class="csd-dir">mode/</span>                          <span class="csd-comment"># Semantic color tokens — one file per theme variant</span>
 <span class="csd-dim">│</span>  <span class="csd-dim">├─</span> <span class="csd-dir">light/</span>                      <span class="csd-comment"># Each file maps: bg, text, border, state, set.*</span>
 <span class="csd-dim">│</span>  <span class="csd-dim">│</span>  <span class="csd-dim">├─</span> <span class="csd-file">default.json</span>             <span class="csd-comment"># bg.0→<span class="csd-val">&#123;gray.25&#125;</span>  text.1→<span class="csd-val">&#123;pure.black&#125;</span>  set.brand.primary.bg→<span class="csd-val">&#123;indigo.700&#125;</span></span>
-<span class="csd-dim">│</span>  <span class="csd-dim">│</span>  <span class="csd-dim">├─</span> <span class="csd-file">dimmer.json</span>              <span class="csd-comment"># Reduced contrast: bg.0→<span class="csd-val">&#123;gray.50&#125;</span></span>
 <span class="csd-dim">│</span>  <span class="csd-dim">│</span>  <span class="csd-dim">├─</span> <span class="csd-file">high-contrast.json</span>       <span class="csd-comment"># Max contrast: bg.0→<span class="csd-val">&#123;pure.white&#125;</span></span>
 <span class="csd-dim">│</span>  <span class="csd-dim">│</span>  <span class="csd-dim">├─</span> <span class="csd-file">default-deuteranopia.json</span>
 <span class="csd-dim">│</span>  <span class="csd-dim">│</span>  <span class="csd-dim">├─</span> <span class="csd-file">default-protanopia.json</span>
 <span class="csd-dim">│</span>  <span class="csd-dim">│</span>  <span class="csd-dim">├─</span> <span class="csd-file">default-tritanopia.json</span>
-<span class="csd-dim">│</span>  <span class="csd-dim">│</span>  <span class="csd-dim">└─</span> ...                      <span class="csd-comment"># 12 variants total (3 contrast × 4 vision)</span>
+<span class="csd-dim">│</span>  <span class="csd-dim">│</span>  <span class="csd-dim">└─</span> ...                      <span class="csd-comment"># 8 variants total (2 contrast × 4 vision)</span>
 <span class="csd-dim">│</span>  <span class="csd-dim">└─</span> <span class="csd-dir">dark/</span>                       <span class="csd-comment"># Same structure, inverted mappings</span>
 <span class="csd-dim">│</span>     <span class="csd-dim">├─</span> <span class="csd-file">default.json</span>             <span class="csd-comment"># bg.0→<span class="csd-val">&#123;pure.black&#125;</span>  text.1→<span class="csd-val">&#123;gray.25&#125;</span>  set.brand.primary.bg→<span class="csd-val">&#123;blue.500&#125;</span></span>
-<span class="csd-dim">│</span>     <span class="csd-dim">├─</span> <span class="csd-file">dimmer.json</span>              <span class="csd-comment"># bg.0 darken(0.80)  text.1→<span class="csd-val">&#123;gray.150&#125;</span></span>
-<span class="csd-dim">│</span>     <span class="csd-dim">└─</span> ...                      <span class="csd-comment"># 12 variants total</span>
+<span class="csd-dim">│</span>     <span class="csd-dim">└─</span> ...                      <span class="csd-comment"># 8 variants total</span>
 <span class="csd-dim">│</span>
 <span class="csd-dim">└─</span> <span class="csd-dir">components/desktop/base/</span>       <span class="csd-comment"># Component dimensions only (spacing, radius, sizing)</span>
    <span class="csd-dim">└─</span> ...                         <span class="csd-comment"># 26 files — no colors here</span>
@@ -59,18 +57,18 @@
   </div>
 
   <div class="csd-block">
-    <div class="csd-title">Theme Composition (2 × 3 × 4 = 24 variants)</div>
+    <div class="csd-title">Theme Composition (2 × 2 × 4 = 16 variants)</div>
     <pre
       class="csd-tree"
       set:html={`<span class="csd-hl">Mode</span>          <span class="csd-hl">Contrast</span>        <span class="csd-hl">Vision Adaptation</span>
 <span class="csd-dim">─────         ────────        ─────────────────</span>
 light    ×    default    ×    standard
-dark          dimmer          deuteranopia           <span class="csd-comment">(red-green)</span>
-              high-contrast   protanopia             <span class="csd-comment">(red-green)</span>
+dark          high-contrast   deuteranopia           <span class="csd-comment">(red-green)</span>
+                              protanopia             <span class="csd-comment">(red-green)</span>
                               tritanopia             <span class="csd-comment">(blue-yellow)</span>
 
-Example: <span class="csd-file">dark/dimmer-deuteranopia.json</span>
-  <span class="csd-dim">├─</span> inherits <span class="csd-file">dark/dimmer.json</span>     <span class="csd-comment">(contrast adjustments via darken modifiers)</span>
+Example: <span class="csd-file">dark/high-contrast-deuteranopia.json</span>
+  <span class="csd-dim">├─</span> inherits <span class="csd-file">dark/high-contrast.json</span>  <span class="csd-comment">(contrast adjustments via lighten modifiers)</span>
   <span class="csd-dim">└─</span> overrides danger colors       <span class="csd-comment">(red → orange shift for visibility)</span>`}
     />
   </div>

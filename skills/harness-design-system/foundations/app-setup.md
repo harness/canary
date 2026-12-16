@@ -49,7 +49,7 @@ nothing has set `border-style`, and the initial value is `none`.
 ### The theme class is not just light/dark
 
 Themes ship as `{mode}-{contrast}-{vision}` — the bundled defaults are `light-std-std` and
-`dark-std-std`, with dimmer, high-contrast, and protanopia/deuteranopia/tritanopia variants
+`dark-std-std`, with high-contrast and protanopia/deuteranopia/tritanopia variants
 loaded on demand. `light` and `dark` are aliases of the two bundled defaults. Treat
 "light or dark" as a simplification, not the model.
 

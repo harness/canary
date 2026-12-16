@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import {
   Input,
+  Label,
   NumberInput,
   Select,
   Switch,
@@ -27,6 +28,7 @@ const ControlField: FC<ControlFieldProps> = ({ prop, value, onChange }) => {
           label={prop.name}
           checked={Boolean(value)}
           onCheckedChange={onChange}
+          disabled={prop.disabled}
         />
       );
       return prop.description ? (
@@ -51,14 +53,22 @@ const ControlField: FC<ControlFieldProps> = ({ prop, value, onChange }) => {
         />
       );
 
-    case "select":
-      return (
+    case "select": {
+      // `Label` switches its tooltip icon off when the field is disabled. These controls explain
+      // *why* they are disabled, so for a disabled select render the label ourselves (enabled)
+      // and leave the `Select` itself unlabelled — the info icon then stays hoverable.
+      const keepTooltipActive = prop.disabled && !!prop.description;
+      // Shared id so the standalone label still names the select trigger.
+      const controlId = `playground-${prop.name}`;
+      const select = (
         <Select
           size="sm"
-          label={prop.name}
+          id={controlId}
+          label={keepTooltipActive ? undefined : prop.name}
           tooltipContent={prop.description}
           tooltipProps={labelTooltip(prop.description)}
           optional={!prop.required}
+          disabled={prop.disabled}
           value={typeof value === "string" ? value : undefined}
           onChange={(v) => onChange(v)}
           options={(prop.options ?? []).map((opt) => ({
@@ -67,6 +77,23 @@ const ControlField: FC<ControlFieldProps> = ({ prop, value, onChange }) => {
           }))}
         />
       );
+      return keepTooltipActive ? (
+        <div className="flex flex-col gap-cn-3xs">
+          <Label
+            htmlFor={controlId}
+            optional={!prop.required}
+            tooltipContent={prop.description}
+            tooltipProps={labelTooltip(prop.description)}
+            className="cn-label-disabled"
+          >
+            {prop.name}
+          </Label>
+          {select}
+        </div>
+      ) : (
+        select
+      );
+    }
 
     case "color": {
       const colorInput = (

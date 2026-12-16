@@ -8,6 +8,7 @@ export interface PropControl {
   description?: string;
   placeholder?: string; // hint text for text inputs
   required?: boolean;
+  disabled?: boolean;
 }
 
 export interface ComponentSchema {

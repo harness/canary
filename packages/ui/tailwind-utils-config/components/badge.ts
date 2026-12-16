@@ -127,5 +127,60 @@ export default {
 
     /** Variants */
     ...createBadgeVariantStyles()
+  },
+
+  /**
+   * `.cn-badge` clips overflow (`truncate`), which would cut off the outer pulse rings.
+   * The label is truncated by an inner span instead (see StatusBadge).
+   */
+  '.cn-badge.cn-badge-pulse-outer': {
+    overflow: 'visible'
+  },
+
+  /**
+   * "outer" pulse for the status indicator: two rings radiate out from the dot.
+   * Rings reuse the dot's background colour (`inherit`) and scale from its own box,
+   * so they follow every theme and size. They paint outside the dot, so an ancestor
+   * with `overflow: hidden` clips them.
+   */
+  '.cn-badge-indicator-pulse-outer': {
+    position: 'relative',
+
+    '&::before, &::after': {
+      content: '""',
+      position: 'absolute',
+      inset: '0',
+      borderRadius: 'inherit',
+      backgroundColor: 'inherit',
+      pointerEvents: 'none',
+      // `backwards` applies the 0% keyframe during the delay, so the delayed ring isn't visible at full opacity first
+      animation: 'cnBadgeIndicatorRing 2s ease-out infinite backwards'
+    },
+
+    '&::after': {
+      animationDelay: '1s'
+    },
+
+    '@media (prefers-reduced-motion: reduce)': {
+      '&::before, &::after': {
+        animation: 'none',
+        opacity: '0.35',
+        transform: 'scale(1.75)'
+      },
+      '&::after': {
+        display: 'none'
+      }
+    }
+  },
+
+  '@keyframes cnBadgeIndicatorRing': {
+    '0%': {
+      opacity: '0.55',
+      transform: 'scale(1)'
+    },
+    '70%, 100%': {
+      opacity: '0',
+      transform: 'scale(2.75)'
+    }
   }
 }

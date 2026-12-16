@@ -1,4 +1,4 @@
-import { forwardRef } from 'react'
+import { Children, forwardRef } from 'react'
 
 import { IconNameMapV2, IconV2 } from '@components/icon-v2'
 import type { Expect, SameValues } from '@utils/assert-types'
@@ -54,6 +54,8 @@ type _StatusBadgeTheme = Expect<
   SameValues<NonNullable<StatusBadgeTheme>, NonNullable<VariantProps<typeof statusBadgeVariants>['theme']>>
 >
 
+export type StatusBadgePulseVariant = 'inner' | 'outer'
+
 // Base props without theme-specific requirements
 type BadgeBaseProps = Omit<
   React.HTMLAttributes<HTMLDivElement>,
@@ -67,7 +69,28 @@ type BadgeBaseProps = Omit<
 type StatusBadgeStatusVariantProps = BadgeBaseProps & {
   theme?: StatusBadgeTheme
   variant: 'status'
+  /**
+   * Animates the status indicator dot. Only valid with `variant="status"`; the other variants type it as `never`.
+   *
+   * Rules:
+   * - Use only for live or in-progress states (online, running, syncing). Don't use it on static labels.
+   * - Don't combine with `icon`. `icon` is `never` on the `status` variant.
+   * - Don't hand-roll pulse or ping animations through `className`. Use `pulse` and `pulseVariant`.
+   * @default false
+   */
   pulse?: boolean
+  /**
+   * How the indicator pulses. Only applies when `pulse` is true; has no effect otherwise.
+   * - `inner`: the dot itself fades in and out.
+   * - `outer`: rings radiate out from the dot. They paint outside its box, so an ancestor with `overflow: hidden` clips them.
+   *
+   * Rules:
+   * - Default to `inner`.
+   * - Don't set `pulseVariant` without `pulse`.
+   * - Don't use `outer` inside a container that clips overflow (`overflow: hidden`, scroll containers); the rings will be cut off.
+   * @default 'inner'
+   */
+  pulseVariant?: StatusBadgePulseVariant
   icon?: never
 }
 
@@ -76,14 +99,18 @@ type StatusBadgeOtherThemeProps = BadgeBaseProps & {
   theme?: StatusBadgeTheme
   variant: NonNullable<Exclude<VariantProps<typeof statusBadgeVariants>['variant'], 'status' | 'counter'>> // Make variant required
   pulse?: never
+  pulseVariant?: never
 }
 
 // Combined props using discriminated union
 export type StatusBadgeProps = StatusBadgeOtherThemeProps | StatusBadgeStatusVariantProps
 
 const StatusBadge = forwardRef<HTMLDivElement, StatusBadgeProps>(
-  ({ className, variant, size, pulse, theme = 'muted', children, icon, ...props }, ref) => {
+  ({ className, variant, size, pulse, pulseVariant = 'inner', theme = 'muted', children, icon, ...props }, ref) => {
     const isStatusVariant = variant === 'status'
+    const isOuterPulse = isStatusVariant && !!pulse && pulseVariant === 'outer'
+    // `Children.toArray` drops null/undefined/booleans (also inside arrays), so the wrapper only renders for real content
+    const hasLabel = Children.toArray(children).length > 0
 
     return (
       <div
@@ -94,15 +121,23 @@ const StatusBadge = forwardRef<HTMLDivElement, StatusBadgeProps>(
             size,
             theme
           }),
+          // The badge clips its overflow (`truncate`), which would cut off the rings painted outside the dot
+          { 'cn-badge-pulse-outer': isOuterPulse },
           className
         )}
         {...props}
       >
         {isStatusVariant && (
-          <span className={cn('cn-badge-indicator rounded-cn-full', { 'animate-pulse': pulse })} aria-hidden="true" />
+          <span
+            className={cn('cn-badge-indicator rounded-cn-full', {
+              'animate-pulse motion-reduce:animate-none': pulse && pulseVariant === 'inner',
+              'cn-badge-indicator-pulse-outer': isOuterPulse
+            })}
+            aria-hidden="true"
+          />
         )}
         {icon && <IconV2 name={icon} />}
-        {children}
+        {isOuterPulse && hasLabel ? <span className="min-w-0 truncate">{children}</span> : children}
       </div>
     )
   }

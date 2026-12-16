@@ -330,7 +330,7 @@ const SidebarItemTrigger = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sid
           <StatusBadge
             variant={badge.variant || 'outline'}
             {...badgeCommonProps}
-            {...omit(badge, ['content', 'variant', 'pulse', 'className'])}
+            {...omit(badge, ['content', 'variant', 'pulse', 'pulseVariant', 'className'])}
           >
             {badge.content}
           </StatusBadge>

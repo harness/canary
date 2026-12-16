@@ -31,6 +31,9 @@ import { StatusBadge } from '@harnessio/ui/components'
 // Status badge with pulse
 <StatusBadge variant="status" theme="success" pulse>Status</StatusBadge>
 
+// Status badge with rings radiating from the dot
+<StatusBadge variant="status" theme="success" pulse pulseVariant="outer">Status</StatusBadge>
+
 // Other variants (pulse not allowed)
 <StatusBadge variant="primary" theme="info">Info</StatusBadge>
 <StatusBadge variant="secondary" theme="warning">Warning</StatusBadge>
@@ -55,6 +58,7 @@ import { StatusBadge } from '@harnessio/ui/components'
 - **`variant`** sets the visual treatment (`primary`, `secondary`, `outline`, `ghost`, `status`).
 - **`theme`** sets the color (`muted` by default).
 - **`icon`** and **`pulse`** are mutually exclusive by variant: `icon` is available on every variant except `status`, and `pulse` is available only on `status`.
+- **`pulseVariant`** (`status` variant, with `pulse`) picks the animation: `inner` (default) fades the dot, `outer` radiates rings out from it. Rings paint outside the dot, so an ancestor with `overflow: hidden` clips them.
 
 ## Best practices
 
@@ -65,11 +69,15 @@ import { StatusBadge } from '@harnessio/ui/components'
 - Keep the label short — a word or two — so the badge stays compact and scannable.
 - Match the `theme` to the meaning (`success`, `warning`, `danger`, …) so color reinforces the text.
 - Use the `status` variant with `pulse` for live/real-time states (online, running); use the other variants for static labels.
+- Default to `pulseVariant="inner"`.
 
 **Don't**
 
 - Don't use `StatusBadge` for anything clickable — it's read-only. Use a button or link for actions.
 - Don't rely on color alone to carry meaning; the text should stand on its own.
+- Don't set `pulseVariant` without `pulse`, or use either on a non-`status` variant.
+- Don't place a `pulseVariant="outer"` badge inside a container that clips overflow (`overflow: hidden`, scroll containers); the rings will be cut off.
+- Don't hand-roll pulse animations with `className`; use `pulse` and `pulseVariant`.
 
 ## Content
 
@@ -136,6 +144,14 @@ import { StatusBadge } from '@harnessio/ui/components'
       required: false,
       value: "boolean",
       defaultValue: "false",
+    },
+    {
+      name: "pulseVariant",
+      description:
+        "Pulse animation style when `pulse` is true. 'inner' fades the dot; 'outer' radiates rings out from it. Only available on the 'status' variant.",
+      required: false,
+      value: "'inner' | 'outer'",
+      defaultValue: "'inner'",
     },
     {
       name: "className",

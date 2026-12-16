@@ -11,8 +11,10 @@ import type { PropControl } from "./types";
 
 // StatusBadge is a single, prop-driven pill: `variant` and `theme` pick its styling,
 // `size` its scale, and its children are the label inside. Its wrinkle is a discriminated
-// union — `icon` is only valid on non-`status` variants, and `pulse` only on the `status`
-// variant — so the preview and generated code gate those two props on the chosen variant.
+// union — `icon` is only valid on non-`status` variants, and `pulse` / `pulseVariant` only
+// on the `status` variant — so the preview, generated code and control states gate those
+// props on the chosen variant. (Pulse controls are disabled otherwise: they would silently
+// do nothing, which looked like the prop was broken.)
 const ICON_OPTIONS = ["none", "info-circle", "check", "xmark"];
 
 interface State {
@@ -28,6 +30,7 @@ interface State {
   size: "md" | "sm";
   icon: string;
   pulse: boolean;
+  pulseVariant: "inner" | "outer";
   content: string;
 }
 
@@ -37,6 +40,7 @@ const INITIAL_STATE: State = {
   size: "md",
   icon: "none",
   pulse: false,
+  pulseVariant: "inner",
   content: "Status",
 };
 
@@ -48,7 +52,11 @@ function generateCode(s: State): string {
   if (s.theme !== "muted") attrs.push(`theme="${s.theme}"`);
   if (s.size !== "md") attrs.push(`size="${s.size}"`);
   if (s.variant === "status") {
-    if (s.pulse) attrs.push("pulse");
+    if (s.pulse) {
+      attrs.push("pulse");
+      if (s.pulseVariant !== "inner")
+        attrs.push(`pulseVariant="${s.pulseVariant}"`);
+    }
   } else if (s.icon !== "none") {
     attrs.push(`icon="${s.icon}"`);
   }
@@ -62,6 +70,9 @@ const StatusBadgePlayground: FC = () => {
     setState((prev) => ({ ...prev, [key]: value }));
 
   const reset = () => setState(INITIAL_STATE);
+
+  const isStatus = state.variant === "status";
+  const statusOnlyHint = "Only available on the 'status' variant";
 
   const controls: PropControl[] = [
     {
@@ -95,6 +106,7 @@ const StatusBadgePlayground: FC = () => {
       type: "select",
       options: ICON_OPTIONS,
       description: "Leading icon (ignored on the status variant)",
+      disabled: isStatus,
     },
     {
       name: "content",
@@ -102,9 +114,17 @@ const StatusBadgePlayground: FC = () => {
       description: "Text shown inside the badge",
     },
     {
+      name: "pulseVariant",
+      type: "select",
+      options: ["inner", "outer"],
+      description: `Pulse style: dot fades (inner) or rings radiate out (outer). ${statusOnlyHint}`,
+      disabled: !isStatus || !state.pulse,
+    },
+    {
       name: "pulse",
       type: "boolean",
-      description: "Pulsing indicator (status variant only)",
+      description: `Pulsing indicator. ${statusOnlyHint}`,
+      disabled: !isStatus,
     },
   ];
 
@@ -129,6 +149,7 @@ const StatusBadgePlayground: FC = () => {
         theme={state.theme}
         size={state.size}
         pulse={state.pulse}
+        pulseVariant={state.pulseVariant}
       >
         {state.content}
       </StatusBadge>

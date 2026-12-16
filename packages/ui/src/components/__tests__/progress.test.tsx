@@ -3,6 +3,7 @@ import React, { createRef } from 'react'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
+import progressStyles from '../../../tailwind-utils-config/components/progress'
 import { Progress } from '../progress'
 
 const iconCalls: Array<{ name: string; className?: string }> = []
@@ -187,5 +188,34 @@ describe('Progress', () => {
 
     const header = container.querySelector('.cn-progress-header')
     expect(header).toBeNull()
+  })
+  test('generated CSS has a selector for every color class the component emits', () => {
+    const rules = (progressStyles as Record<string, Record<string, unknown>>)['.cn-progress']
+    const colors = [
+      'gray',
+      'blue',
+      'brown',
+      'cyan',
+      'green',
+      'forest-green',
+      'indigo',
+      'lime',
+      'mint',
+      'orange',
+      'pink',
+      'purple',
+      'red',
+      'violet',
+      'yellow'
+    ] as const
+
+    colors.forEach(color => {
+      const { container } = render(<Progress label={color} value={0.5} color={color} />)
+      const emitted = Array.from((container.firstElementChild as HTMLElement).classList).find(c =>
+        c.startsWith('cn-progress-color-')
+      )
+      cleanup()
+      expect(rules[`&:where(.${emitted})`], `missing CSS rule for .${emitted} (color="${color}")`).toBeDefined()
+    })
   })
 })

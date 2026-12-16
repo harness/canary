@@ -891,6 +891,74 @@
         }
       }
     },
+    "lime": {
+      "primary": {
+        "text": {
+          "$type": "color",
+          "$value": "{pure.black}",
+          "$description": "Text color for high-contrast lime surfaces."
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{lime.300}",
+          "$description": "Background color for prominent lime surfaces."
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{lime.200}",
+          "$description": "Hover state background color for interactive primary lime surfaces."
+        },
+        "bg-selected": {
+          "$type": "color",
+          "$value": "{lime.200}",
+          "$description": "Selected state background color for active primary lime items."
+        }
+      },
+      "secondary": {
+        "text": {
+          "$type": "color",
+          "$value": "{lime.150}",
+          "$description": "Text color for subtle lime surfaces with good contrast."
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{lime.900}",
+          "$description": "Background color for subdued lime surfaces."
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{lime.850}",
+          "$description": "Hover background color for subdued lime surfaces."
+        },
+        "bg-selected": {
+          "$type": "color",
+          "$value": "{lime.850}",
+          "$description": "Selected state background color for active secondary lime items."
+        }
+      },
+      "outline": {
+        "bg": {
+          "$type": "color",
+          "$value": "{lime.1000}",
+          "$description": "Base background color for lime surfaces in default states."
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{lime.700}",
+          "$description": "Border color for standard lime boundaries."
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{lime.950}",
+          "$description": "Hover background color for lime surfaces."
+        },
+        "bg-selected": {
+          "$type": "color",
+          "$value": "{lime.950}",
+          "$description": "Selected state background color for active lime items."
+        }
+      }
+    },
     "mint": {
       "primary": {
         "text": {

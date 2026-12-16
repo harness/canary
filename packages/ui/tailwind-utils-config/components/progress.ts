@@ -118,7 +118,9 @@ function createProgressVariantStyles() {
   colors.forEach(color => {
     const token = colorTokenMapper[color] ?? color
     const fill = `var(--cn-set-${token}-primary-bg)`
-    combinationStyles[`&:where(.cn-progress-color-${color})`] = {
+    // Selector must use the mapped token name to match the class emitted by progressVariants
+    // (green→success, red→danger, yellow→warning).
+    combinationStyles[`&:where(.cn-progress-color-${token})`] = {
       [` .cn-progress-root::-webkit-progress-value`]: { 'background-color': fill },
       [` .cn-progress-root::-moz-progress-bar`]: { 'background-color': fill },
       [` .cn-progress-indeterminate-fake`]: { 'background-color': fill }

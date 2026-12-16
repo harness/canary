@@ -35,6 +35,33 @@ const Code: FC<{ children: ReactNode }> = ({ children }) => (
 
 const ENTRIES: ChangelogEntry[] = [
   {
+    value: "hds-688",
+    version: "1.19.0",
+    date: "December 14, 2026",
+    status: "Shipped",
+    statusTheme: "success",
+    title: "Progress red, green, yellow and lime colors fixed (HDS-688)",
+    body: (
+      <>
+        <Text as="p" variant="body-normal" color="foreground-1">
+          <Code>{'<Progress color="red" />'}</Code>, <Code>"green"</Code> and{" "}
+          <Code>"yellow"</Code> rendered the default blue bar. The component
+          applied the <Code>-danger</Code>, <Code>-success</Code> and{" "}
+          <Code>-warning</Code> classes, but the generated CSS only defined{" "}
+          <Code>-red</Code>, <Code>-green</Code> and <Code>-yellow</Code>. The
+          generated selectors now match the classes the component applies.
+        </Text>
+        <Text as="p" variant="body-normal" color="foreground-1">
+          <Code>"lime"</Code> rendered no color because the design tokens had no
+          lime color set. A <Code>set/lime</Code> group (primary, secondary and
+          outline) is now defined in every light, dark, high-contrast and
+          color-blind mode, which also fixes the lime <Code>Tag</Code> variant.
+          No props, types or exports changed.
+        </Text>
+      </>
+    ),
+  },
+  {
     value: "hds-672",
     version: "1.13.0",
     date: "December 8, 2026",

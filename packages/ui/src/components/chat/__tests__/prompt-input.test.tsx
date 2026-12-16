@@ -227,6 +227,49 @@ describe('PromptInput', () => {
       expect(composerStyles.minHeight).toBe('var(--cn-input-ai-min-height)')
       expect(composerStyles.flexDirection).toBe('column')
     })
+
+    test('compact centres the one-line textarea and has no resting shadow, default is unchanged', () => {
+      const compact = promptInputStyles['.cn-prompt-input.cn-prompt-input-compact'] as Record<string, unknown>
+      const textarea = compact['> .cn-control-group .cn-textarea'] as { paddingBlock: string }
+      expect(textarea.paddingBlock).toBe('var(--cn-spacing-2-half)')
+      expect(compact).not.toHaveProperty('boxShadow')
+      expect(composerStyles).not.toHaveProperty('boxShadow')
+    })
+  })
+
+  describe('variant sizing', () => {
+    const renderSubmit = (variant?: 'default' | 'compact') =>
+      render(
+        <TestWrapper>
+          <PromptInput.Root variant={variant} onSubmit={e => e.preventDefault()}>
+            <PromptInput.Toolbar>
+              <PromptInput.Submit />
+            </PromptInput.Toolbar>
+          </PromptInput.Root>
+        </TestWrapper>
+      )
+
+    test('default keeps the xs submit button', () => {
+      renderSubmit()
+      expect(screen.getByRole('button')).toHaveClass('cn-button-xs')
+    })
+
+    test('compact uses the md (36px) submit button', () => {
+      renderSubmit('compact')
+      // md is Button's default size, so it renders without a size modifier class.
+      expect(screen.getByRole('button')).not.toHaveClass('cn-button-xs')
+      expect(screen.getByRole('button')).toHaveClass('cn-button-icon-only')
+    })
+
+    test('compact sizes toolbar icon buttons to md and keeps the base placeholder, default is unchanged', () => {
+      const compact = promptInputStyles['.cn-prompt-input.cn-prompt-input-compact'] as Record<string, unknown>
+      const icon = compact['> .cn-prompt-input-toolbar .cn-button-icon-only'] as { width: string; height: string }
+      expect(icon.width).toBe('var(--cn-btn-size-md)')
+      expect(icon.height).toBe('var(--cn-btn-size-md)')
+      expect(compact.columnGap).toBe('var(--cn-spacing-3)')
+      expect(compact).not.toHaveProperty(['> .cn-control-group .cn-textarea::placeholder'])
+      expect(composerStyles).not.toHaveProperty('> .cn-prompt-input-toolbar .cn-button-icon-only')
+    })
   })
 
   describe('Textarea', () => {

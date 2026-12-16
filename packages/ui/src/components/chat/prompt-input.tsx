@@ -1,4 +1,4 @@
-import { ChangeEvent, ComponentProps, HTMLAttributes, KeyboardEventHandler } from 'react'
+import { ChangeEvent, ComponentProps, createContext, HTMLAttributes, KeyboardEventHandler, useContext } from 'react'
 
 import { Button } from '@components/button'
 import { Textarea } from '@components/form-primitives'
@@ -13,18 +13,23 @@ import { cn } from '@utils/cn'
  */
 export type PromptInputVariant = 'default' | 'compact'
 
+// Lets parts such as Submit pick the size that matches the variant without a prop on every consumer.
+const PromptInputVariantContext = createContext<PromptInputVariant>('default')
+
 export type PromptInputRootProps = HTMLAttributes<HTMLFormElement> & {
   variant?: PromptInputVariant
 }
 export const PromptInputRoot = ({ className, variant = 'default', ...props }: PromptInputRootProps) => (
-  <form
-    className={cn(
-      'cn-prompt-input w-full overflow-hidden',
-      { 'cn-prompt-input-compact': variant === 'compact' },
-      className
-    )}
-    {...props}
-  />
+  <PromptInputVariantContext.Provider value={variant}>
+    <form
+      className={cn(
+        'cn-prompt-input w-full overflow-hidden',
+        { 'cn-prompt-input-compact': variant === 'compact' },
+        className
+      )}
+      {...props}
+    />
+  </PromptInputVariantContext.Provider>
 )
 
 export interface PromptInputTag {
@@ -115,13 +120,14 @@ export type PromptInputSubmitProps = ComponentProps<typeof Button> & {
 }
 
 export const PromptInputSubmit = ({ status, children, ...props }: PromptInputSubmitProps) => {
+  const variant = useContext(PromptInputVariantContext)
   let Icon = <IconV2 name="arrow-up" />
 
   if (status === 'streaming') {
     Icon = <IconV2 name="stop-solid" />
   }
   return (
-    <Button rounded iconOnly type="submit" size="xs" {...props}>
+    <Button rounded iconOnly type="submit" size={variant === 'compact' ? 'md' : 'xs'} {...props}>
       {children ?? Icon}
     </Button>
   )

@@ -69,9 +69,10 @@ export default {
     }
   },
 
-  // Compact variant (opt-in via `variant="compact"`): one row of [tools] [textarea] [actions].
+  // Compact variant (opt-in via `variant="compact"`): one row of [tools] [textarea] [actions],
+  // with 36px round icon buttons and a muted tool icon colour.
   // Compound selector so it beats the base `.cn-prompt-input` rule without relying on source order.
-  // Border, hover and focus-glow rules are inherited from the base rule untouched.
+  // Border (gray `--cn-border-2` at rest), hover and focus-glow rules are inherited from the base rule.
   '.cn-prompt-input.cn-prompt-input-compact': {
     borderRadius: 'var(--cn-rounded-5)',
     padding: 'var(--cn-spacing-2-half) var(--cn-spacing-3-half)',
@@ -80,7 +81,8 @@ export default {
     display: 'grid',
     // minmax(0, 1fr) lets the textarea column shrink instead of overflowing on long words.
     gridTemplateColumns: 'auto minmax(0, 1fr) auto',
-    columnGap: 'var(--cn-input-ai-gap)',
+    // 12px between tools, textarea and actions (Figma tools-to-text gap).
+    columnGap: 'var(--cn-spacing-3)',
     rowGap: 'var(--cn-input-ai-gap)',
     alignItems: 'end',
     // Textarea precedes the tools in the DOM but sits in a later column. Dense flow lets the tools
@@ -95,6 +97,14 @@ export default {
 
     '> .cn-control-group': {
       gridColumn: '2'
+    },
+
+    // The textarea keeps its 40px min-height (same as the side groups) but a 20px line-height, so
+    // with zero padding the text hugs the top. 10px above and below centres the single line on the
+    // same axis as the tools and send button. With field-sizing: content the padding is part of the
+    // grown height, so wrapped lines still keep the first/last line aligned with the bottom-pinned actions.
+    '> .cn-control-group .cn-textarea': {
+      paddingBlock: 'var(--cn-spacing-2-half)'
     },
 
     // The Toolbar wrapper disappears so Tools and the actions group become grid items
@@ -118,6 +128,28 @@ export default {
 
     '> .cn-prompt-input-toolbar > :last-child': {
       gridColumn: '3'
+    },
+
+    // Figma uses 36px round icon buttons with 16px icons (Button md). Consumers render their own
+    // `size="xs"` buttons (e.g. the `+` menu trigger), so size every icon-only toolbar button here
+    // by mirroring the Button md icon-only rule. 36px fits inside the 40px side-group row, so the
+    // input height does not grow. These selectors out-rank the zero-specificity `:where` button rules.
+    '> .cn-prompt-input-toolbar .cn-button-icon-only': {
+      width: 'var(--cn-btn-size-md)',
+      height: 'var(--cn-btn-size-md)',
+
+      '& > svg': {
+        width: 'var(--cn-icon-size-sm)',
+        height: 'var(--cn-icon-size-sm)',
+        minWidth: 'var(--cn-icon-size-sm)',
+        minHeight: 'var(--cn-icon-size-sm)'
+      }
+    },
+
+    // Muted resting icon colour for ghost tools such as `+` (Figma gray). Hover/active/open keep the
+    // Button's own colours. The brand-coloured send button is not ghost, so it stays white on blue.
+    '> .cn-prompt-input-toolbar .cn-button-ghost.cn-button-icon-only:not(:hover, :active, [data-state=open])': {
+      color: 'var(--cn-text-4)'
     }
   },
 

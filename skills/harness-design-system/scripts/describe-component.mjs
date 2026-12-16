@@ -22,9 +22,12 @@ if (!name && !audit && !emitFile) { console.error('usage: describe-component <Ex
 
 const req = createRequire(path.join(cwd, 'noop.js'))
 
-const print = (id, props) => {
-  if (asJson) { console.log(JSON.stringify({ id, props }, null, 2)); return }
+const print = (id, props, doc) => {
+  if (asJson) { console.log(JSON.stringify({ id, ...(doc ? { doc } : {}), props }, null, 2)); return }
   console.log(`# ${id}`)
+  if (doc?.description) console.log(doc.description)
+  if (doc?.whenToUse) console.log(`USE: ${doc.whenToUse}`)
+  if (doc?.whenToNotUse) console.log(`AVOID: ${doc.whenToNotUse}`)
   for (const p of props) {
     console.log(`\n${p.name}${p.required ? '' : '?'}: ${p.type}${p.description ? `\n  ${p.description}` : ''}`)
     for (const v of p.values ?? []) console.log(`  - ${v.name}${v.description ? `: ${v.description}` : ''}${v.whenToUse ? ` USE: ${v.whenToUse}` : ''}${v.whenToNotUse ? ` AVOID: ${v.whenToNotUse}` : ''}`)
@@ -36,9 +39,12 @@ let prebuilt
 if (name && !audit && !emitFile && !forceTs && !all) {
   try { prebuilt = JSON.parse(fs.readFileSync(req.resolve('@harnessio/ui/component-contracts.json'), 'utf8')) } catch { /* older package or not installed: use the types */ }
   const hit = prebuilt?.components?.[name]
-  if (hit) { print(name, hit); process.exit(0) }
+  if (hit) { print(name, hit, prebuilt.docs?.[name]); process.exit(0) }
   const parts = Object.keys(prebuilt?.components ?? {}).filter(k => k.startsWith(name + '.'))
   if (parts.length) { console.error(`${name} has no props of its own; it is made of parts. Describe each part you use: ${parts.join(', ')}`); process.exit(1) }
+  const parent = name.includes('.') ? name.slice(0, name.lastIndexOf('.')) : ''
+  const siblings = parent ? Object.keys(prebuilt?.components ?? {}).filter(k => k.startsWith(parent + '.')) : []
+  if (siblings.length) { console.error(`${name}: ${parent} has no such part. Its parts are: ${siblings.join(', ')}`); process.exit(1) }
   if (prebuilt?.unresolved?.includes(name)) { console.error(`${name}: the package's types don't resolve its props (they are any), so there is no contract to print. Read the component's source or .d.ts directly.`); process.exit(1) }
 }
 
@@ -130,6 +136,20 @@ const KEEP = new Set(['children', 'className', 'disabled', 'type', 'aria-label',
 const LINK_EXTRAS = new Set(['target', 'rel', 'replace']) // kept only on components that take a to or href
 const typeNodeOf = d => d && (ts.isPropertySignature(d) || ts.isPropertyDeclaration(d)) ? d.type : undefined
 
+// JSDoc on the component itself (the comment above its declaration), for a `const x = DS.<label>` declaration.
+const componentDocOf = (checker, decl) => {
+  const init = decl.initializer
+  if (!init || !ts.isPropertyAccessExpression(init)) return undefined
+  let sym = checker.getSymbolAtLocation(init.name)
+  if (sym && sym.flags & ts.SymbolFlags.Alias) sym = checker.getAliasedSymbol(sym)
+  const d = sym?.valueDeclaration ?? sym?.declarations?.[0]
+  if (!d || isIntrinsic(d)) return undefined // the TypeScript lib's own docs (String.charAt and the like) are not the component's
+  const node = ts.isVariableDeclaration(d) && ts.isVariableDeclarationList(d.parent) && ts.isVariableStatement(d.parent.parent) ? d.parent.parent : d
+  const doc = docOf(node)
+  if (doc?.description && /^TODO\b/i.test(doc.description)) delete doc.description // a note to the maintainers, not guidance
+  return doc && Object.keys(doc).length ? doc : undefined
+}
+
 // Props (with JSDoc and value guidance) for a props type, as the checker sees it from `decl`.
 const propsOf = (checker, propsType, decl) => {
   // Resolve a prop's type node to its alias declaration (for alias-level description) and union members (for value docs)
@@ -165,7 +185,12 @@ const propsOf = (checker, propsType, decl) => {
       const tstr = tstr0.replace(/((?:"[^"]+" \| ){6})(?:"[^"]+"(?: \| )?){8,}/g, (_, h) => h + '… (long list; check the type)').replace(/boolean \| ReactChild \| ReactFragment \| ReactPortal/g, 'ReactNode')
       const required = !(p.flags & ts.SymbolFlags.Optional)
       const prev = merged.get(p.name)
-      if (prev) { prev.variants++; prev.req &&= required; prev.types.add(tstr); continue }
+      if (prev) {
+        prev.variants++; prev.req &&= required; prev.types.add(tstr)
+        // a prop split across union branches (a discriminated union) is declared once per branch: keep every branch's values
+        for (const v of valueDocs(decls.find(d => !isIntrinsic(d)))) if (!prev.values.some(x => x.name === v.name)) prev.values.push(v)
+        continue
+      }
       // a prop declared in several places (an intersection) keeps the last declaration that carries a description (the most specific one)
       const authored = decls.filter(d => !isIntrinsic(d))
       const own = authored.filter(d => docOf(d)?.description).pop() ?? authored[0] ?? decls[0]
@@ -193,20 +218,22 @@ const propsTypeOfValue = (checker, decl) => {
 }
 
 if (emitFile) {
-  // Build-time: one program, every component, written as { components: { [ExportName | Drawer.Part]: props[] } }.
+  // Build-time: one program, every component, written as { components: { [ExportName | Drawer.Part]: props[] }, docs?: { [same keys]: component JSDoc } }.
   const { found } = enumerate()
   const labels = found.map(f => f.label)
   const { checker, sf } = programFor('__emit__.ts', `import * as DS from '@harnessio/ui/components'\n${labels.map((l, i) => `export const c${i} = DS.${l}`).join('\n')}\n`)
-  const components = {}, skipped = []
+  const components = {}, docs = {}, skipped = []
   sf.statements.filter(ts.isVariableStatement).forEach(s => {
     const decl = s.declarationList.declarations[0]
     const i = Number(decl.name.text.slice(1)) // c<i> -> labels[i]
     const pt = propsTypeOfValue(checker, decl)
     if (!pt || (pt.flags & ts.TypeFlags.Any)) { skipped.push(labels[i]); return }
     components[labels[i]] = propsOf(checker, pt, decl)
+    const cdoc = componentDocOf(checker, decl)
+    if (cdoc) docs[labels[i]] = cdoc
   })
   fs.mkdirSync(path.dirname(path.resolve(emitFile)), { recursive: true })
-  fs.writeFileSync(emitFile, JSON.stringify({ components, unresolved: skipped }) + '\n')
+  fs.writeFileSync(emitFile, JSON.stringify({ components, ...(Object.keys(docs).length ? { docs } : {}), unresolved: skipped }) + '\n')
   console.log(`wrote ${Object.keys(components).length} component contracts to ${emitFile}${skipped.length ? `; skipped (props are any): ${skipped.join(', ')}` : ''}`)
   process.exit(0)
 }
@@ -228,4 +255,4 @@ if (isType) {
   }
 }
 if (propsType.flags & ts.TypeFlags.Any) { console.error(`${name}: props resolved to any (an unresolved import in the package types); read the .d.ts directly`); process.exit(1) }
-print(name, propsOf(checker, propsType, decl))
+print(name, propsOf(checker, propsType, decl), isType ? undefined : componentDocOf(checker, decl))

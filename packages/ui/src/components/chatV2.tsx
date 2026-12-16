@@ -2,6 +2,13 @@ import { useRef, useState } from 'react'
 
 import { Button, IconV2, Text } from '@/components'
 
+/**
+ * Placeholder collapsible chat side panel: a "Chat" text that collapses to a narrow rail with an
+ * expand button. It takes no props and has no conversation, messages or input.
+ *
+ * @whenToUse Reserving collapsible panel space while a chat is being built. Nothing in the library uses it yet.
+ * @whenToNotUse A real chat panel. Build the Harness AI chat panel from MessageBubble, Reasoning and PromptInput, as the ai-chat pattern describes.
+ */
 export const ChatV2 = () => {
   const [collapsed, setCollapsed] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -20,7 +27,7 @@ export const ChatV2 = () => {
   return (
     <div
       ref={containerRef}
-      className="bg-cn-2 border-r p-cn-container h-full"
+      className="h-full border-r bg-cn-2 p-cn-container"
       style={{
         width: collapsed ? '80px' : '412px',
         transition: 'width 0.3s cubic-bezier(0.4,0,0.2,1)'

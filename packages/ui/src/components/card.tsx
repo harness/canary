@@ -41,10 +41,31 @@ const cardVariants = cva('cn-card', {
 })
 
 export interface CardRootProps extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {
+  /** A Card.Title, Card.Content and optionally one Card.Image. Only the first Card.Image is used, and it is placed outside the padded content area. */
   children: ReactNode
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
   wrapperClassname?: string
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
+  /** Padding and corner radius. sm, md or lg. Defaults to md. Use md unless space forces smaller. */
+  size?: VariantProps<typeof cardVariants>['size']
+  /** vertical stacks the image and text. horizontal puts them side by side. Defaults to vertical. */
+  orientation?: VariantProps<typeof cardVariants>['orientation']
+  /** Which side the image sits on: start is above or left, end is below or right. Defaults to start. Does nothing without a Card.Image. */
+  position?: VariantProps<typeof cardVariants>['position']
+  /** Shows the card as chosen, with a brand border and tint. It is styling only, so also set the state your own handler tracks. Defaults to false. */
+  selected?: VariantProps<typeof cardVariants>['selected']
+  /** Dims the card and shows a not-allowed cursor. It is styling only and does not block clicks, so also guard your handlers. Defaults to false. */
+  disabled?: VariantProps<typeof cardVariants>['disabled']
+  /** Highlights the border on hover and stops text selection, so the whole card reads as clickable. Defaults to true. Set false for a card that is not clickable. */
+  interactive?: VariantProps<typeof cardVariants>['interactive']
 }
 
+/**
+ * A bordered container for one item, with an optional image, a title and some content.
+ * @whenToUse A clickable summary of one item, such as a template or a service.
+ * @whenToNotUse Choosing between options, use CardSelect. A plain grouping of fields or sections, use a layout component.
+ */
 const CardRoot = forwardRef<HTMLDivElement, CardRootProps>(
   (
     {
@@ -101,8 +122,17 @@ const CardRoot = forwardRef<HTMLDivElement, CardRootProps>(
 CardRoot.displayName = 'CardRoot'
 
 interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {
+  /** The title text. */
+  children?: ReactNode
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
+  /** The heading level to render. Defaults to h3. Pick the level that fits the page outline, not the look. */
   as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
 }
+/**
+ * The card's heading.
+ * @whenToUse Once per card, first.
+ */
 const CardTitle = forwardRef<HTMLHeadingElement, CardTitleProps>(
   ({ className, children, as: Tag = 'h3', ...props }, ref) => (
     <Tag ref={ref} className={cn('cn-card-title', className)} {...props}>
@@ -112,15 +142,35 @@ const CardTitle = forwardRef<HTMLHeadingElement, CardTitleProps>(
 )
 CardTitle.displayName = 'CardTitle'
 
-const CardContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
+interface CardContentProps extends HTMLAttributes<HTMLDivElement> {
+  /** The supporting text under the title. */
+  children?: ReactNode
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
+}
+
+/**
+ * The card's supporting text, shown under the title.
+ * @whenToUse A short description of the item.
+ */
+const CardContent = forwardRef<HTMLDivElement, CardContentProps>(({ className, ...props }, ref) => (
   <div ref={ref} className={cn('cn-card-content', className)} {...props} />
 ))
 CardContent.displayName = 'CardContent'
 
 interface CardImageProps extends ImgHTMLAttributes<HTMLImageElement> {
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
+  /** Image width, in pixels or as a CSS size. Leave it out to use the card's default image width. */
   width?: number | string
+  /** Image height, in pixels or as a CSS size. Leave it out to use the card's default image height. */
   height?: number | string
 }
+
+/**
+ * The card's picture. Card.Root moves it outside the padded content area.
+ * @whenToUse A thumbnail or preview of the item. Pass alt text.
+ */
 const CardImage = forwardRef<HTMLImageElement, CardImageProps>(({ className, width, height, ...props }, ref) => (
   <img
     ref={ref}

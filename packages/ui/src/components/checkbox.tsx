@@ -17,17 +17,28 @@ const checkboxVariants = cva('cn-checkbox-root', {
 })
 
 export interface CheckboxProps extends ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {
+  /** Text shown beside the checkbox. Clicking it toggles the checkbox. */
   label?: string
+  /** Helper text shown under the label. */
   caption?: string
+  /** Shows the checkbox in its error state. */
   error?: boolean
+  /** Leave unset for no required marker. Set to false to show a required asterisk (*) after the label. */
   showOptionalLabel?: boolean
+  /** Cuts a long label to one line with an ellipsis. Defaults to true. Set to false to let the label wrap. */
   truncateLabel?: boolean
+  /** Text style of the caption. */
   captionVariant?: TextProps['variant']
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
 }
 
 /**
- * Checkbox component that provides a customizable, accessible checkbox input.
- * Built on top of Radix UI Checkbox primitive with additional styling.
+ * A checkbox with an optional label and caption. Supports checked, unchecked and indeterminate
+ * (`checked="indeterminate"`) states. Built on the Radix UI checkbox.
+ *
+ * @whenToUse Let the user turn one option on or off, or pick several options from a list.
+ * @whenToNotUse Pick exactly one option from a list (use Radio), or an instant on/off setting (use Switch). For a nested list of checkboxes use CheckboxTree.
  */
 const Checkbox = forwardRef<ElementRef<typeof CheckboxPrimitive.Root>, Omit<CheckboxProps, 'required'>>(
   ({ className, label, caption, error, showOptionalLabel, truncateLabel = true, captionVariant, ...props }, ref) => {

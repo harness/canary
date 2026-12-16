@@ -60,10 +60,8 @@ type TagVariant = 'outline' | 'secondary'
 /** Tag height and type scale. */
 type TagSize = 'md' | 'sm'
 
-/**
- * Decorative colour or PLG theme, not a status. Pass a colour name or plg, never success, danger, warning or error, which don't compile.
- */
-type TagTheme =
+/** The colour themes a Tag takes. Decorative, not a status. */
+type TagColorTheme =
   | 'gray'
   | 'blue'
   | 'brown'
@@ -82,7 +80,11 @@ type TagTheme =
   | 'violet'
   /** @whenToNotUse A stable attribute. It looks identical to a warning. */
   | 'yellow'
-  | 'plg'
+
+/**
+ * Decorative colour or PLG theme, not a status. Pass a colour name or plg, never success, danger, warning or error, which don't compile.
+ */
+type TagTheme = TagColorTheme | 'plg'
 
 // Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
 type _TagVariant = Expect<SameValues<TagVariant, NonNullable<VariantProps<typeof tagVariants>['variant']>>>
@@ -153,7 +155,7 @@ const Tag = forwardRef<HTMLDivElement, TagProps>(
           {...{
             variant,
             size,
-            theme: theme as Exclude<TagTheme, 'plg'>,
+            theme: theme as TagColorTheme,
             rounded,
             icon,
             actionIcon,
@@ -222,7 +224,7 @@ const Tag = forwardRef<HTMLDivElement, TagProps>(
 Tag.displayName = 'Tag'
 
 type TagSplitProps = Omit<TagProps, 'theme'> & {
-  theme?: Exclude<TagTheme, 'plg'> | null
+  theme?: TagColorTheme | null
 }
 
 const TagSplit = forwardRef<HTMLDivElement, TagSplitProps>(
@@ -273,4 +275,4 @@ const TagSplit = forwardRef<HTMLDivElement, TagSplitProps>(
 )
 TagSplit.displayName = 'TagSplit'
 
-export { Tag, type TagProps }
+export { Tag, type TagProps, type TagColorTheme }

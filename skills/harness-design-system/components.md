@@ -90,7 +90,7 @@ Components that have a guide, grouped by purpose. Open only the one you need. A 
 - [ResetTag](./reset-tag/SKILL.md): TODO(designer): when to use ResetTag. For X, use Y.
 
 ## Navigation
-- [Breadcrumb](./breadcrumb/SKILL.md): TODO(designer): when to use Breadcrumb. For X, use Y.
+- [Breadcrumb](./breadcrumb/SKILL.md): Every page: pass a Breadcrumb.Root to the breadcrumbs prop of Page.HeaderV2, so each page shows where the user is. For a folder or file path, use PathBreadcrumbs. For sibling pages, use Tabs.
 - [Command](./command/SKILL.md): TODO(designer): when to use Command. For X, use Y.
 - [Pagination](./pagination/SKILL.md): TODO(designer): when to use Pagination. For X, use Y.
 - [Sidebar](./sidebar/SKILL.md): TODO(designer): when to use Sidebar. For X, use Y.

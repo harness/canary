@@ -45,6 +45,8 @@ Choosing a page layout:
 - Dashboard card layout: the page is a set of cards or widgets that are independent of each other.
 - Resizable split: people should be able to drag the boundary between two areas to give one more room.
 
+If none of these fits, build a custom layout from `@harnessio/ui` pieces; see "Custom layouts" in [rules.md](./rules.md).
+
 ### Modules
 
 Pages that differ from the page layouts in one product. Each builds on the layouts above and states only the differences.

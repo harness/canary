@@ -7,19 +7,26 @@ import omit from 'lodash-es/omit'
 type BaseButtonProps = Omit<ButtonProps, 'size' | 'theme' | 'asChild' | 'rounded' | 'type'>
 
 type DropdownPropsType = {
+  /** The menu items, such as DropdownMenu.Item entries. */
   content: ReactNode
+  /** Props for the menu panel, such as its side or alignment. */
   contentProps?: ComponentProps<typeof DropdownMenu.Content>
 }
 
 export type ButtonGroupButtonProps = BaseButtonProps & {
   ref?: Ref<HTMLButtonElement>
+  /** Makes this button open a dropdown menu instead of acting on click. Pass the menu items as content. */
   dropdownProps?: DropdownPropsType
 }
 
 export interface ButtonGroupProps extends Pick<ButtonProps, 'size'> {
+  /** Direction the buttons are laid out in. Defaults to horizontal. Use vertical only in a narrow column. */
   orientation?: 'horizontal' | 'vertical'
+  /** One entry per button, in order. Each takes the Button props except size, theme, asChild, rounded and type, which the group controls. A button's variant defaults to outline. */
   buttonsProps: ButtonGroupButtonProps[]
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
   className?: string
+  /** Makes every button icon-only, overriding each button's own iconOnly. Each icon-only button still needs an aria-label and tooltipProps. */
   iconOnly?: boolean
 }
 
@@ -44,6 +51,11 @@ const Wrapper: FC<WrapperProps> = ({ children, dropdownProps, orientation }) => 
   return <>{children}</>
 }
 
+/**
+ * A row or column of joined buttons that act as one control.
+ * @whenToUse Closely related actions that belong together, such as a split action with a dropdown.
+ * @whenToNotUse Choosing one option from several, use Tabs or a toggle. Unrelated actions, use separate Buttons.
+ */
 export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(
   ({ orientation = 'horizontal', buttonsProps, size = 'md', iconOnly: iconOnlyProp, className }, ref) => {
     return (

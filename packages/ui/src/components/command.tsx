@@ -5,9 +5,26 @@ import { type DialogProps } from '@radix-ui/react-dialog'
 import { cn } from '@utils/cn'
 import { Command as CommandPrimitive } from 'cmdk'
 
+/** Adds a documented `className` to props inherited from cmdk. */
+type NoClassNameProp = {
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
+}
+
+/**
+ * Container for a searchable command list. It filters its items as the user types in Command.Input,
+ * and arrow keys and Enter move through and pick items. Built on cmdk.
+ *
+ * Useful props from cmdk: `value` and `onValueChange` for the highlighted item, `shouldFilter={false}`
+ * to turn off built-in filtering when you filter the results yourself, `filter` for a custom match
+ * score, `loop` to wrap keyboard focus, and `label` for the accessible name.
+ *
+ * @whenToUse A search-as-you-type list of actions or options, inside a popover or Command.Dialog.
+ * @whenToNotUse A plain list of options without search (use Select or DropdownMenu), or a full-page search (use SearchInput).
+ */
 const CommandRoot = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive>
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive> & NoClassNameProp
 >(({ className, ...props }, ref) => (
   <CommandPrimitive
     ref={ref}
@@ -17,6 +34,13 @@ const CommandRoot = React.forwardRef<
 ))
 CommandRoot.displayName = CommandPrimitive.displayName
 
+/**
+ * Command.Root inside a Dialog, for a command palette opened over the page. Takes the Dialog props
+ * `open` and `onOpenChange`; its children are the Command parts.
+ *
+ * @whenToUse A global command palette or quick-switcher opened with a keyboard shortcut.
+ * @whenToNotUse A search list inside a popover or panel (use Command.Root).
+ */
 const CommandDialog = ({ children, ...props }: DialogProps) => {
   return (
     <Dialog.Root {...props}>
@@ -29,9 +53,16 @@ const CommandDialog = ({ children, ...props }: DialogProps) => {
   )
 }
 
+/**
+ * Search field with a search icon at the top of a Command.Root. Typing filters the Command.Items.
+ * Use `placeholder` for the hint text, and `value` with `onValueChange` to control the search text.
+ *
+ * @whenToUse The search field of a Command.Root.
+ * @whenToNotUse A search field outside a command list (use SearchInput).
+ */
 const CommandInput = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Input>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input> & NoClassNameProp
 >(({ className, ...props }, ref) => (
   // eslint-disable-next-line react/no-unknown-property
   <div className="flex items-center border-b px-cn-sm" cmdk-input-wrapper="">
@@ -49,11 +80,20 @@ const CommandInput = React.forwardRef<
 
 CommandInput.displayName = CommandPrimitive.Input.displayName
 
+/**
+ * Scrolling list that holds the Command.Items, groups and states of a Command.Root. It scrolls once it
+ * is taller than 300px.
+ *
+ * @whenToUse Wrap the items, groups, Command.Empty and Command.Loading of a Command.Root.
+ * @whenToNotUse A list outside a Command.Root.
+ */
 const CommandList = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.List> & {
-    scrollAreaProps?: Omit<ScrollAreaProps, 'children'>
-  }
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.List> &
+    NoClassNameProp & {
+      /** Props for the scroll area around the items. The list scrolls once it is taller than 300px. */
+      scrollAreaProps?: Omit<ScrollAreaProps, 'children'>
+    }
 >(({ className, children, scrollAreaProps, ...props }, ref) => (
   <CommandPrimitive.List ref={ref} className={cn('flex flex-col', className)} {...props}>
     <ScrollArea {...scrollAreaProps} className={cn('max-h-[300px]', scrollAreaProps?.className)}>
@@ -64,6 +104,12 @@ const CommandList = React.forwardRef<
 
 CommandList.displayName = CommandPrimitive.List.displayName
 
+/**
+ * Message shown when no Command.Item matches the search. Put the text in its children.
+ *
+ * @whenToUse Tell the user nothing matched, inside Command.List.
+ * @whenToNotUse A list that is still loading (use Command.Loading).
+ */
 const CommandEmpty = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Empty>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>
@@ -73,9 +119,16 @@ const CommandEmpty = React.forwardRef<
 
 CommandEmpty.displayName = CommandPrimitive.Empty.displayName
 
+/**
+ * Titled set of Command.Items. Set `heading` for the group title. The group hides itself when none of
+ * its items match the search.
+ *
+ * @whenToUse Group related items under a heading inside Command.List.
+ * @whenToNotUse Items that need no heading (put them directly in Command.List).
+ */
 const CommandGroup = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Group>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group> & NoClassNameProp
 >(({ className, ...props }, ref) => (
   <CommandPrimitive.Group
     ref={ref}
@@ -89,9 +142,14 @@ const CommandGroup = React.forwardRef<
 
 CommandGroup.displayName = CommandPrimitive.Group.displayName
 
+/**
+ * Thin line between groups of items. It hides while the user is searching.
+ *
+ * @whenToUse Divide two Command.Groups inside Command.List.
+ */
 const CommandSeparator = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Separator>
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Separator> & NoClassNameProp
 >(({ className, ...props }, ref) => (
   <CommandPrimitive.Separator
     ref={ref}
@@ -101,9 +159,16 @@ const CommandSeparator = React.forwardRef<
 ))
 CommandSeparator.displayName = CommandPrimitive.Separator.displayName
 
+/**
+ * One selectable row. Set `onSelect` for what happens on pick (click or Enter), `value` for the text
+ * matched against the search, `keywords` for extra search terms, and `disabled` to make it unselectable.
+ *
+ * @whenToUse An action or option in a Command.List.
+ * @whenToNotUse A choice in a plain dropdown (use DropdownMenu or Select).
+ */
 const CommandItem = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Item>
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Item> & NoClassNameProp
 >(({ className, ...props }, ref) => (
   <CommandPrimitive.Item
     ref={ref}
@@ -117,17 +182,30 @@ const CommandItem = React.forwardRef<
 
 CommandItem.displayName = CommandPrimitive.Item.displayName
 
-const CommandShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => {
+/**
+ * Right-aligned, dimmed text for the keyboard shortcut of a Command.Item, such as "⌘K".
+ * It is a hint only and does not bind the key.
+ *
+ * @whenToUse Show the shortcut for an action at the end of a Command.Item.
+ */
+const CommandShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement> & NoClassNameProp) => {
   return <span className={cn('text-cn-3 ml-auto text-cn-size-2 tracking-cn-wide', className)} {...props} />
 }
 CommandShortcut.displayName = 'CommandShortcut'
 
+/**
+ * Row shown while options load. `progress` (0 to 100) sets the estimated progress; put the text in children.
+ *
+ * @whenToUse Options in a Command.List are still being fetched.
+ * @whenToNotUse No options matched (use Command.Empty).
+ */
 const CommandLoading = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Loading>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Loading> & {
-    /** Estimated progress of loading asynchronous options, from 0 to 100. */
-    progress?: number
-  }
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Loading> &
+    NoClassNameProp & {
+      /** Estimated progress of loading asynchronous options, from 0 to 100. */
+      progress?: number
+    }
 >(({ className, ...props }, ref) => (
   <CommandPrimitive.Loading
     ref={ref}
@@ -138,6 +216,10 @@ const CommandLoading = React.forwardRef<
 
 CommandLoading.displayName = CommandPrimitive.Loading.displayName
 
+/**
+ * A searchable command list: Command.Root with Command.Input, Command.List, Command.Group and
+ * Command.Item. Use Command.Dialog for a command palette.
+ */
 const Command = {
   Root: CommandRoot,
   Dialog: CommandDialog,

@@ -43,12 +43,13 @@ Every entry point ends in the same chat panel, described in
    app owns the open state.
 2. **Context tag**: what the chat is scoped to, such as "All pipelines" or `@Pipeline.yaml#L15-17`.
    Shown in the composer with `PromptInput.Tags` and removed with `onRemove`. Context always goes
-   in as a removable tag, never as hidden state.
+   in as a removable tag, never as hidden state. Pages register context with `usePageContext` from
+   `@harnessio/ai-chat-core`.
 3. **Welcome screen**: the first thing in the panel when there is no conversation yet. The host
    supplies it. It shows "How can I help you today?" and quick actions. Pages do not add their own
    on-screen messages to it.
 4. **Quick-action chips**: outline buttons in the welcome screen. They come from the actions the
-   page registers, or three defaults ("List pipelines", "Ask a support question", "Analyze
+   page registers (`useQuickAction` in `@harnessio/ai-chat-core`), or three defaults ("List pipelines", "Ask a support question", "Analyze
    pipeline errors"). Each sends its prompt. Keep to three or fewer. A "More options" entry is
    planned for later use cases and does not exist yet.
 5. **Inline AI entry** (optional): a secondary [Button](../../button/SKILL.md) with an AI icon and

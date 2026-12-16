@@ -88,7 +88,7 @@ const buttonVariants = cva('cn-button', {
       danger: 'cn-button-danger',
       /**
        * @whenToUse Pipelines only, for now.
-       * @whenToNotUse Anywhere outside pipelines.
+       * @whenToNotUse Anywhere outside pipelines. For a retrievable action such as Archive, use outline with the default theme.
        */
       warning: 'cn-button-warning'
     }
@@ -167,7 +167,7 @@ type ButtonTheme =
   | 'danger'
   /**
    * @whenToUse Pipelines only, for now.
-   * @whenToNotUse Anywhere outside pipelines.
+   * @whenToNotUse Anywhere outside pipelines. For a retrievable action such as Archive, use outline with the default theme.
    */
   | 'warning'
 
@@ -183,6 +183,8 @@ type CommonButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'
     variant?: ButtonVariant | null
     size?: ButtonSize | null
     theme?: ButtonTheme | null
+    /** The button label, or the single IconV2 for an icon-only button. Text children are dropped when iconOnly is set or size is 2xs or 3xs. */
+    children?: React.ReactNode
     /** Disables the button. */
     disabled?: boolean
     /** What the button does inside a form. A button with no type acts as submit, so set button for a plain click. */

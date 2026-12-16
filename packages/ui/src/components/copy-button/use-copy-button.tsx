@@ -4,12 +4,25 @@ import { ButtonProps, IconPropsV2, IconV2, IconV2Color, toast } from '@/componen
 import copy from 'clipboard-copy'
 
 export interface UseCopyButtonProps {
+  /** Called after the copy is attempted. Use it to track the click; the copy itself needs no handler. */
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void
+  /** The text to copy, or a function that returns it when the button is pressed. */
   copyData: string | (() => string)
+  /** Size of the copy icon. */
   iconSize?: IconPropsV2['size']
+  /** Colour of the copy icon. */
   color?: IconV2Color
 }
 
+/**
+ * Copy-to-clipboard behaviour for a custom button. Returns `copyButtonProps` to spread on a Button
+ * (icon-only, labelled "Copy", with a tooltip), `CopyIcon` to render inside it, and `copied`, which is
+ * true for one second after a successful copy. Pressing the button stops the click from reaching parent
+ * elements and shows an error toast if the copy fails.
+ *
+ * @whenToUse Put a copy action inside a button group or another control where CopyButton does not fit.
+ * @whenToNotUse A standalone copy button (use CopyButton).
+ */
 export const useCopyButton = ({ onClick, copyData, color, iconSize }: UseCopyButtonProps) => {
   const [copied, setCopied] = useState(false)
 

@@ -4,6 +4,7 @@ import {
   forwardRef,
   HTMLAttributes,
   KeyboardEvent,
+  ReactNode,
   useCallback,
   useContext,
   useEffect,
@@ -20,10 +21,15 @@ type CarouselOptions = UseCarouselParameters[0]
 type CarouselPlugin = UseCarouselParameters[1]
 
 type CarouselRootProps = {
+  /** Embla carousel options, such as loop or align. The axis is set by orientation, so leave axis out. */
   opts?: CarouselOptions
+  /** Embla carousel plugins, such as autoplay. */
   plugins?: CarouselPlugin
+  /** Direction the slides scroll in. Defaults to horizontal. */
   orientation?: 'horizontal' | 'vertical'
+  /** Receives the Embla API once it is ready, so you can read or control the current slide. */
   setApi?: (api: CarouselApi) => void
+  /** Index of the slide to show first. Defaults to the first slide. */
   initialSlide?: number
 }
 
@@ -48,123 +54,144 @@ function useCarousel() {
   return context
 }
 
-const CarouselRoot = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement> & CarouselRootProps>(
-  ({ orientation = 'horizontal', opts, setApi, plugins, className, children, initialSlide, ...props }, ref) => {
-    const [carouselRef, api] = useEmblaCarousel(
-      {
-        ...opts,
-        axis: orientation === 'horizontal' ? 'x' : 'y'
-      },
-      plugins
-    )
-    const [canScrollPrev, setCanScrollPrev] = useState(false)
-    const [canScrollNext, setCanScrollNext] = useState(false)
+/**
+ * A set of slides the user moves through one at a time, with optional previous and next buttons.
+ * @whenToUse A few large pieces of content, such as images or feature cards, that share one space.
+ * @whenToNotUse Content people need to compare or scan at once, show it in a list or grid. Choosing between options, use CardSelect.
+ */
+const CarouselRoot = forwardRef<
+  HTMLDivElement,
+  HTMLAttributes<HTMLDivElement> &
+    CarouselRootProps & {
+      /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+      className?: string
+      /** A Carousel.Content, and optionally Carousel.Previous and Carousel.Next. */
+      children?: ReactNode
+    }
+>(({ orientation = 'horizontal', opts, setApi, plugins, className, children, initialSlide, ...props }, ref) => {
+  const [carouselRef, api] = useEmblaCarousel(
+    {
+      ...opts,
+      axis: orientation === 'horizontal' ? 'x' : 'y'
+    },
+    plugins
+  )
+  const [canScrollPrev, setCanScrollPrev] = useState(false)
+  const [canScrollNext, setCanScrollNext] = useState(false)
 
-    const onSelect = useCallback((api: CarouselApi) => {
-      if (!api) {
-        return
+  const onSelect = useCallback((api: CarouselApi) => {
+    if (!api) {
+      return
+    }
+
+    setCanScrollPrev(api.canScrollPrev())
+    setCanScrollNext(api.canScrollNext())
+  }, [])
+
+  const scrollPrev = useCallback(() => {
+    api?.scrollPrev()
+  }, [api])
+
+  const scrollNext = useCallback(() => {
+    api?.scrollNext()
+  }, [api])
+
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        scrollPrev()
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        scrollNext()
       }
+    },
+    [scrollPrev, scrollNext]
+  )
 
-      setCanScrollPrev(api.canScrollPrev())
-      setCanScrollNext(api.canScrollNext())
-    }, [])
+  useEffect(() => {
+    if (!api || !setApi) {
+      return
+    }
 
-    const scrollPrev = useCallback(() => {
-      api?.scrollPrev()
-    }, [api])
+    setApi(api)
+  }, [api, setApi])
 
-    const scrollNext = useCallback(() => {
-      api?.scrollNext()
-    }, [api])
+  useEffect(() => {
+    if (!api) {
+      return
+    }
 
-    const handleKeyDown = useCallback(
-      (event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === 'ArrowLeft') {
-          event.preventDefault()
-          scrollPrev()
-        } else if (event.key === 'ArrowRight') {
-          event.preventDefault()
-          scrollNext()
-        }
-      },
-      [scrollPrev, scrollNext]
-    )
+    onSelect(api)
+    api.on('reInit', onSelect)
+    api.on('select', onSelect)
 
-    useEffect(() => {
-      if (!api || !setApi) {
-        return
-      }
+    return () => {
+      api?.off('select', onSelect)
+    }
+  }, [api, onSelect])
 
-      setApi(api)
-    }, [api, setApi])
+  const scrollToSlide = useCallback(() => {
+    if (api && !!initialSlide) {
+      api.scrollTo(initialSlide)
+    }
+  }, [api, initialSlide])
 
-    useEffect(() => {
-      if (!api) {
-        return
-      }
+  useEffect(() => {
+    if (!api) {
+      return
+    }
 
-      onSelect(api)
-      api.on('reInit', onSelect)
-      api.on('select', onSelect)
+    scrollToSlide()
+    api.on('reInit', scrollToSlide)
+    api.on('init', scrollToSlide)
 
-      return () => {
-        api?.off('select', onSelect)
-      }
-    }, [api, onSelect])
+    return () => {
+      api?.off('init', scrollToSlide)
+    }
+  }, [scrollToSlide, api])
 
-    const scrollToSlide = useCallback(() => {
-      if (api && !!initialSlide) {
-        api.scrollTo(initialSlide)
-      }
-    }, [api, initialSlide])
-
-    useEffect(() => {
-      if (!api) {
-        return
-      }
-
-      scrollToSlide()
-      api.on('reInit', scrollToSlide)
-      api.on('init', scrollToSlide)
-
-      return () => {
-        api?.off('init', scrollToSlide)
-      }
-    }, [scrollToSlide, api])
-
-    return (
-      <CarouselContext.Provider
-        value={{
-          carouselRef,
-          api: api,
-          opts,
-          orientation: orientation || (opts?.axis === 'y' ? 'vertical' : 'horizontal'),
-          scrollPrev,
-          scrollNext,
-          canScrollPrev,
-          canScrollNext
-        }}
+  return (
+    <CarouselContext.Provider
+      value={{
+        carouselRef,
+        api: api,
+        opts,
+        orientation: orientation || (opts?.axis === 'y' ? 'vertical' : 'horizontal'),
+        scrollPrev,
+        scrollNext,
+        canScrollPrev,
+        canScrollNext
+      }}
+    >
+      <div
+        ref={ref}
+        onKeyDownCapture={handleKeyDown}
+        className={cn('relative', className)}
+        role="region"
+        aria-roledescription="carousel"
+        {...props}
       >
-        <div
-          ref={ref}
-          onKeyDownCapture={handleKeyDown}
-          className={cn('relative', className)}
-          role="region"
-          aria-roledescription="carousel"
-          {...props}
-        >
-          {children}
-        </div>
-      </CarouselContext.Provider>
-    )
-  }
-)
+        {children}
+      </div>
+    </CarouselContext.Provider>
+  )
+})
 CarouselRoot.displayName = 'CarouselRoot'
 
 interface CarouselContentProps extends HTMLAttributes<HTMLDivElement> {
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
   carouselBlockClassName?: string
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
+  /** The Carousel.Item slides. */
+  children?: ReactNode
 }
 
+/**
+ * The scrolling track that holds the slides.
+ * @whenToUse Once inside Carousel.Root, wrapping every Carousel.Item.
+ */
 const CarouselContent = forwardRef<HTMLDivElement, CarouselContentProps>(
   ({ className, carouselBlockClassName, ...props }, ref) => {
     const { carouselRef, orientation } = useCarousel()
@@ -182,7 +209,18 @@ const CarouselContent = forwardRef<HTMLDivElement, CarouselContentProps>(
 )
 CarouselContent.displayName = 'CarouselContent'
 
-const CarouselItem = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => {
+interface CarouselItemProps extends HTMLAttributes<HTMLDivElement> {
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
+  /** The slide's content. */
+  children?: ReactNode
+}
+
+/**
+ * One slide. Each takes the full width of the carousel.
+ * @whenToUse Each slide, inside Carousel.Content.
+ */
+const CarouselItem = forwardRef<HTMLDivElement, CarouselItemProps>(({ className, ...props }, ref) => {
   const { orientation } = useCarousel()
 
   return (
@@ -201,8 +239,15 @@ const CarouselItem = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
 })
 CarouselItem.displayName = 'CarouselItem'
 
-type CarouselButtonProp = Omit<ComponentProps<typeof Button>, 'iconOnly' | 'tooltipProps' | 'ignoreIconOnlyTooltip'>
+type CarouselButtonProp = Omit<ComponentProps<typeof Button>, 'iconOnly' | 'tooltipProps' | 'ignoreIconOnlyTooltip'> & {
+  /** Do not use. The arrow icon and its screen reader label are built in, and passing children replaces them. */
+  children?: ReactNode
+}
 
+/**
+ * A button that goes to the previous slide. Disabled on the first slide. Sits outside the carousel's edge, so leave room for it.
+ * @whenToUse Slides the user should move through by clicking.
+ */
 const CarouselPrevious = forwardRef<HTMLButtonElement, CarouselButtonProp>(
   ({ className, variant = 'outline', theme = 'default', size = 'sm', ...props }, ref) => {
     const { orientation, scrollPrev, canScrollPrev } = useCarousel()
@@ -236,6 +281,10 @@ const CarouselPrevious = forwardRef<HTMLButtonElement, CarouselButtonProp>(
 )
 CarouselPrevious.displayName = 'CarouselPrevious'
 
+/**
+ * A button that goes to the next slide. Disabled on the last slide. Sits outside the carousel's edge, so leave room for it.
+ * @whenToUse Slides the user should move through by clicking.
+ */
 const CarouselNext = forwardRef<HTMLButtonElement, CarouselButtonProp>(
   ({ className, variant = 'outline', theme = 'default', size = 'sm', ...props }, ref) => {
     const { orientation, scrollNext, canScrollNext } = useCarousel()

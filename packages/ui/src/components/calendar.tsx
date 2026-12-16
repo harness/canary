@@ -9,6 +9,11 @@ import { IconV2 } from './icon-v2'
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
 export type CalendarDateRange = DateRange
 
+/**
+ * A month grid for picking a date, several dates or a range. Takes the react-day-picker props.
+ * @whenToUse Inline inside a popover or panel you build yourself.
+ * @whenToNotUse A date field in a form, use CalendarInputView. A date range filter, use DateRangeV2.
+ */
 function Calendar({ className, classNames, showOutsideDays = true, ...props }: CalendarProps) {
   return (
     <DayPicker

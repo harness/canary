@@ -71,6 +71,9 @@ two, one of them is a `secondary`.
 
 - **Destructive confirm in a dialog** → `primary` with `theme="danger"`, not `secondary`. It
   is the action the dialog exists for; the theme carries the warning
+- **Permanent action** (Delete, anything that cannot be undone) → `primary` with `theme="danger"`
+- **Retrievable action** (Archive, anything that can be restored) → `outline` with the default
+  theme. Do not use `danger` or `warning` for it
 - **"Cancel" beside a destructive confirm** → `outline`, so the safe choice is still clearly
   clickable rather than fading into the surface
 - **A toolbar of equally-weighted icon actions** → all `ghost`. A `primary` in a toolbar

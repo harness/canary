@@ -6,12 +6,22 @@ import { getDiffViewHighlighter } from '@git-diff-view/shiki'
 import { debounce } from 'lodash-es'
 
 interface ChatDiffViewerProps {
+  /** The diff to show, as a unified diff hunk string. When empty, no diff is shown. A diff that cannot be parsed shows a browser alert with the error. */
   data: string
+  /** Do not set. The diff always renders in unified layout, whatever this is set to. */
   mode?: DiffModeEnum
+  /** Language used for syntax highlighting, such as 'go' or 'ts'. Defaults to 'go', so set it for any other language. */
   lang?: string
+  /** File name shown in a header above the diff. The header is hidden when omitted. */
   fileName?: string
 }
 
+/**
+ * Read-only, syntax-highlighted diff of one file, with an optional file name header.
+ *
+ * @whenToUse A diff shown inside the conversation of a simple chat column.
+ * @whenToNotUse A diff reviewed in the Harness AI chat panel or anywhere outside chat. Use DiffViewer, as the ai-suggestions pattern describes.
+ */
 export const ChatDiffViewer = ({ data, mode = 4, lang = 'go', fileName }: ChatDiffViewerProps) => {
   const [, setLoading] = useState(false)
   const [diffFileInstance, setDiffFileInstance] = useState<DiffFile>()

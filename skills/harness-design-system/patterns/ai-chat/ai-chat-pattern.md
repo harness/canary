@@ -38,6 +38,12 @@ pattern fixes what the panel contains and how the conversation is built from
 `@harnessio/ui/components`: `MessageBubble`, `Reasoning`, `PromptInput`, `DiffViewer`, `Layout`,
 `Text` and `Button`.
 
+The conversation state behind the panel comes from `@harnessio/ai-chat-core` (not
+`@harnessio/ui`): a framework-agnostic runtime for threads, streaming messages, plugins,
+capabilities, quick actions and page context, with React hooks such as `useMessages`,
+`useComposer`, `useThreadList` and `usePageContext`. `@harnessio/ui` renders it. See
+`packages/ai-chat-core/AGENTS.md`.
+
 The panel sits beside the content area, on the left or the right, and can collapse to a thin
 rail. It is never narrower than 320px.
 

@@ -3,13 +3,25 @@ import { useRouterContext } from '@/context'
 import { getTrimmedSha } from '@/utils'
 
 interface CommitCopyActionsProps {
+  /** Full commit SHA. The button shows a shortened SHA, and the copy button copies the full one. */
   sha: string
+  /** Returns the link to the commit details page. Pressing the SHA navigates there. Takes precedence over `toPullRequestChange`. */
   toCommitDetails?: ({ sha }: { sha: string }) => string
+  /** Pull request id passed to `toPullRequestChange`. Not used when `toCommitDetails` is set. */
   pullRequestId?: number
+  /** Returns the link to the commit within a pull request. Used only when `toCommitDetails` is not set. */
   toPullRequestChange?: ({ pullRequestId, commitSHA }: { pullRequestId: number; commitSHA: string }) => string
+  /** Size of the buttons. Defaults to 'xs'. */
   size?: ButtonProps['size']
 }
 
+/**
+ * A short commit SHA that links to the commit, with a copy button beside it that copies the full SHA.
+ * Set `toCommitDetails` or `toPullRequestChange`; with neither, pressing the SHA navigates to an empty path.
+ *
+ * @whenToUse Show a commit SHA in a list row or header where the user can open or copy the commit.
+ * @whenToNotUse Text that is only a label, or a SHA that should not be a link (show it as Text with CopyButton).
+ */
 export const CommitCopyActions = ({
   sha,
   toCommitDetails,

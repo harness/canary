@@ -83,6 +83,7 @@ interface DeterminateProgressProps {
   value: number
   hidePercentage?: boolean
   hideIcon?: boolean
+  /** `default` fills to `value`. `indeterminate` has no known progress and takes no `value`, `hidePercentage` or `hideIcon`. */
   variant?: 'default'
 }
 interface IndeterminateProgressProps {

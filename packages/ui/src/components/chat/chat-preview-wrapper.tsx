@@ -17,9 +17,16 @@ const diffData =
   '+    Author: scm.User{\n' +
   '+    Body: src.Resource.PullRequest.Description,\n'
 
+/**
+ * Preview of a chat column filled with sample messages and a sample diff. It takes no props, its
+ * content is fixed and its buttons do nothing.
+ *
+ * @whenToUse Previewing the Chat.* parts together in docs or stories.
+ * @whenToNotUse A real chat surface. It has fixed sample content and no behaviour.
+ */
 export const ChatPreviewWrapper: FC = () => {
   return (
-    <div className="border-cn-3 h-[calc(100vh-var(--cn-page-nav-full-height))] border-r">
+    <div className="h-[calc(100vh-var(--cn-page-nav-full-height))] border-r border-cn-3">
       <Chat.Root>
         <Chat.Header onClose={() => {}} />
         <Chat.Body>

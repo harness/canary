@@ -7,12 +7,20 @@ import { Sidebar } from '@components/sidebar'
 import { Text } from '@components/text'
 
 interface AppSidebarUserProps {
+  /** The signed-in user. Shows their name (display name, or uid if there is none), email and avatar. */
   user?: TypesUser
+  /** Called when the user picks Appearance in the menu. Open your theme dialog here. */
   openThemeDialog: () => void
+  /** Called when the user picks Language in the menu. Open your language dialog here. */
   openLanguageDialog: () => void
+  /** Called when the user picks Logout in the menu. Sign the user out here. */
   handleLogOut: () => void
 }
 
+/**
+ * The signed-in user's row at the bottom of the app sidebar. Opens a menu with Settings, Appearance, Language and Logout.
+ * @whenToNotUse A user avatar or menu anywhere else, or a menu with different items. Use Avatar or DropdownMenu. This row is only for the app sidebar footer.
+ */
 export const AppSidebarUser = ({ user, openThemeDialog, openLanguageDialog, handleLogOut }: AppSidebarUserProps) => {
   const { Link } = useRouterContext()
   const { t } = useTranslation()

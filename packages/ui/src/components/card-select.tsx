@@ -11,12 +11,19 @@ import { StatusBadge } from './status-badge/status-badge'
 type CardSelectType = 'single' | 'multiple'
 
 type CardSelectRootProps<T> = {
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
   className?: string
+  /** single picks one card, like radio buttons. multiple picks several, like checkboxes. */
   type: CardSelectType
+  /** The form field name shared by the cards. A random one is generated if left out. */
   name?: string
+  /** The selected value for single, or the selected values for multiple. Makes the group controlled, so pair it with onValueChange. Pass null to clear. */
   value?: T extends 'single' ? unknown : unknown[]
+  /** The starting selection when the group is uncontrolled. */
   defaultValue?: T extends 'single' ? unknown : unknown[]
+  /** Called with the new selection. With deselectable, clearing a single group passes null. */
   onValueChange?: T extends 'single' ? (val: unknown) => void : (val: unknown[]) => void
+  /** Disables every card in the group. */
   disabled?: boolean
   /**
    * Single-select only. When true, re-clicking the selected item clears it (`onValueChange(null)`).
@@ -24,20 +31,34 @@ type CardSelectRootProps<T> = {
    * `type="multiple"`, which already toggles.
    */
   deselectable?: boolean
+  /** Number of grid rows. Only applies when layout is grid. */
   rows?: number
+  /** Number of grid columns. Only applies when layout is grid. */
   cols?: number
+  /** The CardSelect.Item cards. */
   children: ReactNode
+  /** How the cards are arranged. Defaults to vertical. Use grid with cols for many cards. */
+  layout?: VariantProps<typeof cardSelectVariants>['layout']
+  /** Space between the cards: xs, sm, md or lg. Defaults to md. */
+  gap?: VariantProps<typeof cardSelectVariants>['gap']
 } & VariantProps<typeof cardSelectVariants>
 
 interface CardSelectItemProps extends HTMLAttributes<HTMLInputElement> {
+  /** What the group receives when this card is picked. Must be unique within the group. */
   value: unknown
+  /** An icon shown at the start of the card. Takes precedence over logo. */
   icon?: IconV2NamesType
+  /** A product logo shown at the start of the card. Ignored when icon is set. */
   logo?: LogoV2NamesType
+  /** Disables this card only. */
   disabled?: boolean
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
   /** Renders a selected-state glow ring in addition to the standard checked border. */
   glow?: boolean
   /** Forces disabled + renders a "Coming Soon" badge (see status-badge.tsx theme="info"). Overrides `disabled`. */
   comingSoon?: boolean
+  /** The card's text, usually a CardSelect.Title and a CardSelect.Description. */
   children: ReactNode
 }
 
@@ -84,6 +105,11 @@ const cardSelectVariants = cva('cn-card-select-root', {
   }
 })
 
+/**
+ * A group of selectable cards, where one or several can be picked.
+ * @whenToUse Choosing between a few options that need an icon, a title and a description, such as a template or a connector type.
+ * @whenToNotUse Simple options with a short label, use Radio or Checkbox. A clickable card that opens something, use Card.
+ */
 function CardSelectRoot<T extends CardSelectType>({
   className,
   type,
@@ -155,6 +181,11 @@ function CardSelectRoot<T extends CardSelectType>({
   )
 }
 
+/**
+ * One selectable card inside CardSelect.Root.
+ * @whenToUse Each option in the group.
+ * @whenToNotUse Outside CardSelect.Root, where it throws.
+ */
 const CardSelectItem = forwardRef<HTMLLabelElement, CardSelectItemProps>(
   (
     {
@@ -243,14 +274,29 @@ const CardSelectItem = forwardRef<HTMLLabelElement, CardSelectItemProps>(
 )
 CardSelectItem.displayName = 'CardSelectItem'
 
-const CardSelectTitle = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
+interface CardSelectTextProps extends HTMLAttributes<HTMLDivElement> {
+  /** The text. */
+  children?: ReactNode
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
+}
+
+/**
+ * The option's name, shown first in a CardSelect.Item.
+ * @whenToUse Once per Item.
+ */
+const CardSelectTitle = forwardRef<HTMLDivElement, CardSelectTextProps>(({ className, ...props }, ref) => (
   <div ref={ref} className={cn('cn-card-select-title', className)} {...props} />
 ))
 CardSelectTitle.displayName = 'CardSelectTitle'
 
-const CardSelectDescription = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => <div ref={ref} className={cn('cn-card-select-description', className)} {...props} />
-)
+/**
+ * A short line explaining the option, shown under the title.
+ * @whenToUse One or two sentences of detail.
+ */
+const CardSelectDescription = forwardRef<HTMLDivElement, CardSelectTextProps>(({ className, ...props }, ref) => (
+  <div ref={ref} className={cn('cn-card-select-description', className)} {...props} />
+))
 CardSelectDescription.displayName = 'CardSelectDescription'
 
 const CardSelect = {

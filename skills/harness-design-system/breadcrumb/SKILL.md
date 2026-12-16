@@ -1,9 +1,9 @@
 ---
 name: breadcrumb
-description: TODO(designer): one-line summary of Breadcrumb and its main options
+description: A trail showing where the user is in the Account, Organization and Project hierarchy, ending in the current page, with an optional ellipsis for long trails
 metadata:
   category: Navigation
-  use-when: 'TODO(designer): when to use Breadcrumb. For X, use Y.'
+  use-when: 'Every page: pass a Breadcrumb.Root to the breadcrumbs prop of Page.HeaderV2, so each page shows where the user is. For a folder or file path, use PathBreadcrumbs. For sibling pages, use Tabs.'
 ---
 
 # Breadcrumb Component

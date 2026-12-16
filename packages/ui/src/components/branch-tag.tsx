@@ -1,6 +1,6 @@
 import { CopyTag, Link, Tag } from '@/components'
 
-import type { TagProps } from './tag'
+import type { TagColorTheme, TagProps } from './tag'
 
 interface BranchTagProps {
   /** The branch to show. It is also what the copy button copies and where the link goes. */
@@ -14,7 +14,7 @@ interface BranchTagProps {
   /** Removes the copy button. The tag still links. */
   hideCopyButton?: boolean
   /** Same values as Tag's theme. The default is gray. */
-  theme?: Exclude<TagProps['theme'], 'plg'>
+  theme?: TagColorTheme
   /** Same values as Tag's variant. The default is secondary, unlike Tag. */
   variant?: TagProps['variant']
   /** Same values as Tag's size. The default is md. */
@@ -39,7 +39,7 @@ interface ForkTagProps {
   /** Builds the link from the fork's path. Without it the tag does not link. */
   toUpstreamRepo?: (path: string, subPath?: string) => string
   /** Same values as Tag's theme. The default is gray. */
-  theme?: Exclude<TagProps['theme'], 'plg'>
+  theme?: TagColorTheme
   /** Same values as Tag's variant. The default is secondary, unlike Tag. */
   variant?: TagProps['variant']
   /** Same values as Tag's size. The default is md. */

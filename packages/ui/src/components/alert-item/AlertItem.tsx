@@ -18,7 +18,16 @@ function extractTextContent(node: ReactNode): string {
   return ''
 }
 
-export type AlertItemTheme = 'info' | 'success' | 'warning' | 'danger'
+/** Meaning of the item, not decoration. Sets the colour. */
+export type AlertItemTheme =
+  /** @whenToUse A neutral item. */
+  | 'info'
+  /** @whenToUse Something finished successfully. */
+  | 'success'
+  /** @whenToUse Something needs attention, but the person can proceed. */
+  | 'warning'
+  /** @whenToUse An error, or something is blocked. */
+  | 'danger'
 
 export const alertItemVariants = cva('cn-alert-item', {
   variants: {
@@ -48,14 +57,26 @@ export const alertItemVariants = cva('cn-alert-item', {
 })
 
 export interface AlertItemProps extends Omit<ComponentProps<'div'>, 'ref'>, VariantProps<typeof alertItemVariants> {
+  /** Meaning of the item, not decoration. Sets the colour. */
   theme: AlertItemTheme
+  /** Highlights the row. Use it for the item the person has open. */
   selected?: boolean
+  /** Set to false for an unread item: it shows an unread dot and unread styling. The default is true. */
   read?: boolean
+  /** When the item happened. Shown as a relative time at the right of the row. */
   timestamp?: string | number | null
+  /** Makes the whole row a link to this path. Use it, or onClick, not both. */
   to?: string
+  /** Props for the row link, such as aria-label. Only used when to is set. */
   linkProps?: Omit<LinkProps, 'to'>
+  /** Makes the whole row a button. With to set, it also runs on a normal click of the row link, not on Cmd, Ctrl or Shift clicks. */
   onClick?: () => void
+  /** AlertItem.Title, AlertItem.Description and AlertItem.Link, one of each. Anything else is not shown. */
   children: ReactNode
+  /** Do not use. Use the component's own props; if they can't do it, report the gap to the design system team. */
+  className?: string
+  /** Do not use. It is set from to and onClick. */
+  clickable?: boolean
 }
 
 function partitionChildren(children: ReactNode) {

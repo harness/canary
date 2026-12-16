@@ -7,7 +7,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod/v3'
 
 export interface CommitSuggestionsFormType {
+  /** Optional extended description of the commit. */
   message?: string
+  /** Commit title. */
   title: string
 }
 
@@ -19,15 +21,28 @@ const commitSuggestionsSchema = z.object({
 export type CommitSuggestionsFormFields = z.infer<typeof commitSuggestionsSchema>
 
 export interface CommitSuggestionsDialogProps {
+  /** Whether the dialog is open. The form resets each time this changes. */
   isOpen: boolean
+  /** Text the commit title starts with, and the hint shown when the title is empty. Defaults to no text and the hint "Add a commit message". */
   commitTitlePlaceHolder?: string
   // TODO: We need to decide how to display errors from the API.
+  /** Error to show as a danger alert in the dialog. Shows its message, or a generic message when it has none. */
   error?: UsererrorError
+  /** Called when the user cancels, or closes the dialog (Escape or clicking outside). */
   onClose: () => void
+  /** Called with the commit title and optional description when the user presses "Commit changes". */
   onFormSubmit: (formValues: CommitSuggestionsFormType) => Promise<void>
+  /** Disables Cancel and the submit button and shows "Committing..." while the commit is running. */
   isSubmitting: boolean
 }
 
+/**
+ * Dialog that asks for a commit title and an optional description before committing suggested
+ * changes. It has no target branch field, so show the branch elsewhere in the page.
+ *
+ * @whenToUse Commit accepted suggestions on a pull request.
+ * @whenToNotUse A dialog that needs other fields (build it with Dialog).
+ */
 export const CommitSuggestionsDialog: FC<CommitSuggestionsDialogProps> = ({
   isOpen,
   onClose,

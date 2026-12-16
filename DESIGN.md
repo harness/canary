@@ -251,11 +251,11 @@ colors:
   cn-bg-2:           "{colors.gray-25}"      # cards, form fields, dropdowns
   cn-bg-3:           "{colors.pure-white}"   # popovers, tooltips, dialogs
 
-  # Text — four contrast levels + intent
+  # Text — three contrast levels + intent
   cn-text-1:         "{colors.pure-black}"   # headings, max emphasis
   cn-text-2:         "{colors.gray-850}"     # body, default
   cn-text-3:         "{colors.gray-700}"     # secondary, metadata
-  cn-text-4:         "{colors.gray-600}"     # disabled, hints
+  cn-text-4:         "{colors.gray-600}"     # deprecated, unused; use cn-text-3
   cn-text-success:   "{colors.lime-700}"
   cn-text-danger:    "{colors.red-700}"
   cn-text-warning:   "{colors.yellow-700}"
@@ -527,7 +527,7 @@ The color system has two layers and components only ever consume the second one.
 **Layer 2 — Semantic aliases.** The `cn-*` namespace. Components reference these and only these. Light-theme assignments live in `design-tokens/mode/light/default.json`; dark in `design-tokens/mode/dark/default.json`. The aliases break down into:
 
 - `cn-bg-0`…`cn-bg-3` — four elevation layers from page chrome up to floating surface.
-- `cn-text-1`…`cn-text-4` — four contrast levels from headings down to disabled.
+- `cn-text-1`…`cn-text-3` — three contrast levels from headings down to secondary text. `cn-text-4` is deprecated and unused; disabled states use opacity.
 - `cn-text-{success,danger,warning,merged,brand}` — intent text.
 - `cn-border-1`…`cn-border-3` plus `cn-border-{brand,success,danger,warning}` — three neutral weights and intent borders.
 - `cn-set-{intent}-{primary|secondary|outline}-{bg,text,bg-hover,bg-selected,ring}` — the full intent matrix. Fourteen intents (brand, success, danger, warning, blue, purple, brown, cyan, indigo, lime, mint, orange, pink, violet, gray, ai), three roles, four-to-five properties each.

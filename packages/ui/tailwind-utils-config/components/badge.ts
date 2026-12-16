@@ -41,9 +41,7 @@ function createBadgeVariantStyles() {
          * text color (same as the ghost variant above).
          */
         const textToken =
-          variant === 'outline'
-            ? `--cn-set-${themeStyle}-secondary-text`
-            : `--cn-set-${themeStyle}-${variant}-text`
+          variant === 'outline' ? `--cn-set-${themeStyle}-secondary-text` : `--cn-set-${themeStyle}-${variant}-text`
 
         style[`backgroundColor`] = `var(--cn-set-${themeStyle}-${variant}-bg)`
         style[`color`] = `var(${textToken})`

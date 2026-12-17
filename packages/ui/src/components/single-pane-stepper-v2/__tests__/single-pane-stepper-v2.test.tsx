@@ -469,6 +469,28 @@ describe('SinglePaneStepperV2', () => {
     expect(screen.queryByRole('button', { name: 'Edit this answer' })).not.toBeInTheDocument()
   })
 
+  test('keeps opted-in content visible alongside the completed answer', async () => {
+    function LiveCard() {
+      const { complete } = useFlowCard()
+      return (
+        <SinglePaneStepperV2.Card title="Watch" showContentWhenCompleted>
+          <span>Live tail and treatment controls</span>
+          <button onClick={() => complete({ answer: 'flag is now live' })}>Finish watching</button>
+        </SinglePaneStepperV2.Card>
+      )
+    }
+
+    render(
+      <SinglePaneStepperV2.Root
+        flow={{ steps: { goal: { title: 'Watch', component: LiveCard } }, initialStep: 'goal' }}
+      />
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Finish watching' }))
+
+    expect(screen.getByText('flag is now live')).toBeInTheDocument()
+    expect(screen.getByText('Live tail and treatment controls')).toBeInTheDocument()
+  })
+
   test('keeps the form visible when a step errors', async () => {
     function ErrorCard() {
       const { error } = useFlowCard()

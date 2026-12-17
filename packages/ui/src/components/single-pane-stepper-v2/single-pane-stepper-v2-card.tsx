@@ -23,6 +23,7 @@ export function SinglePaneStepperV2Card({
   title,
   description,
   answer,
+  showContentWhenCompleted = false,
   children,
   className
 }: SinglePaneStepperV2CardProps) {
@@ -72,14 +73,17 @@ export function SinglePaneStepperV2Card({
       </div>
 
       {status === 'completed' ? (
-        resolvedAnswer ? (
-          <SinglePaneStepperV2Answer
-            stepId={stepId}
-            answer={resolvedAnswer}
-            completedAt={entry?.completedAt}
-            showRestart={showRestart}
-          />
-        ) : null
+        <>
+          {resolvedAnswer ? (
+            <SinglePaneStepperV2Answer
+              stepId={stepId}
+              answer={resolvedAnswer}
+              completedAt={entry?.completedAt}
+              showRestart={showRestart}
+            />
+          ) : null}
+          {showContentWhenCompleted ? <div className="cn-single-pane-stepper-v2-card-content">{children}</div> : null}
+        </>
       ) : status === 'skipped' ? (
         <div className="cn-single-pane-stepper-v2-card-content">
           <Text as="p" variant="body-normal" color="foreground-3">

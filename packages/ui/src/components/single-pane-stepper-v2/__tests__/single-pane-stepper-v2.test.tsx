@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -489,6 +489,34 @@ describe('SinglePaneStepperV2', () => {
 
     expect(screen.getByText('flag is now live')).toBeInTheDocument()
     expect(screen.getByText('Live tail and treatment controls')).toBeInTheDocument()
+  })
+
+  test('preserves opted-in content state and subscriptions after completion', async () => {
+    function StatefulCard() {
+      const { complete } = useFlowCard()
+      const [mountCount, setMountCount] = useState(0)
+      useEffect(() => {
+        setMountCount(count => count + 1)
+      }, [])
+      return (
+        <SinglePaneStepperV2.Card title="Watch" showContentWhenCompleted>
+          <span>content mount count {mountCount}</span>
+          <button onClick={() => complete({ answer: 'live' })}>Complete</button>
+        </SinglePaneStepperV2.Card>
+      )
+    }
+
+    render(
+      <SinglePaneStepperV2.Root
+        flow={{ steps: { goal: { title: 'Watch', component: StatefulCard } }, initialStep: 'goal' }}
+      />
+    )
+    await waitFor(() => expect(screen.getByText('content mount count 1')).toBeInTheDocument())
+    await userEvent.click(screen.getByRole('button', { name: 'Complete' }))
+
+    expect(screen.getByText('live')).toBeInTheDocument()
+    expect(screen.getByText('content mount count 1')).toBeInTheDocument()
+    expect(screen.queryByText('content mount count 2')).not.toBeInTheDocument()
   })
 
   test('keeps the form visible when a step errors', async () => {

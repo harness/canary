@@ -492,15 +492,19 @@ describe('SinglePaneStepperV2', () => {
   })
 
   test('preserves opted-in content state and subscriptions after completion', async () => {
-    function StatefulCard() {
-      const { complete } = useFlowCard()
+    function LiveContent() {
       const [mountCount, setMountCount] = useState(0)
       useEffect(() => {
         setMountCount(count => count + 1)
       }, [])
+      return <span>content mount count {mountCount}</span>
+    }
+
+    function StatefulCard() {
+      const { complete } = useFlowCard()
       return (
         <SinglePaneStepperV2.Card title="Watch" showContentWhenCompleted>
-          <span>content mount count {mountCount}</span>
+          <LiveContent />
           <button onClick={() => complete({ answer: 'live' })}>Complete</button>
         </SinglePaneStepperV2.Card>
       )

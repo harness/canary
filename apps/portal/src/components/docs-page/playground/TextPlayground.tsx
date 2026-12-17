@@ -26,7 +26,6 @@ const SAMPLE_TEXT =
 const VARIANT_OPTIONS = [
   "heading-hero",
   "heading-section",
-  "heading-default",
   "heading-subsection",
   "heading-base",
   "heading-small",

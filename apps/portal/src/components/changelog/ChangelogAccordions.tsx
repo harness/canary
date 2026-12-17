@@ -35,6 +35,28 @@ const Code: FC<{ children: ReactNode }> = ({ children }) => (
 
 const ENTRIES: ChangelogEntry[] = [
   {
+    value: "heading-default-removal",
+    version: "1.22.0",
+    date: "December 17, 2026",
+    status: "Shipped",
+    statusTheme: "success",
+    title: "heading-default typography variant removed",
+    body: (
+      <>
+        <Text as="p" variant="body-normal" color="foreground-1">
+          The deprecated <Code>heading-default</Code> variant is removed from{" "}
+          <Code>Text</Code>, along with the <Code>font-heading-default</Code>{" "}
+          utility. It had no remaining usages in platformUI. Use{" "}
+          <Code>heading-subsection</Code> instead.
+        </Text>
+        <Text as="p" variant="body-normal" color="foreground-1">
+          The typography foundations and the Text, Skeleton and Shimmer docs are
+          updated to match.
+        </Text>
+      </>
+    ),
+  },
+  {
     value: "hds-678",
     version: "1.20.0",
     date: "December 14, 2026",

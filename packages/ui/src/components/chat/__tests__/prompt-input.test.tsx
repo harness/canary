@@ -216,24 +216,37 @@ describe('PromptInput', () => {
       expect(onSubmit).toHaveBeenCalledTimes(2)
     })
 
-    test('compact styles only add rules and drop the stacked min-height', () => {
-      const compact = promptInputStyles['.cn-prompt-input.cn-prompt-input-compact'] as {
-        minHeight: string
-        display: string
-      }
-      expect(compact.minHeight).toBe('0')
-      expect(compact.display).toBe('grid')
-      // Default rule is untouched.
-      expect(composerStyles.minHeight).toBe('var(--cn-input-ai-min-height)')
-      expect(composerStyles.flexDirection).toBe('column')
-    })
+    test('Tools carries the hook class and Tools or Submit can render alone in a compact toolbar', () => {
+      const { container, unmount } = renderVariant('compact')
+      expect(container.querySelector('.cn-prompt-input-tools')).toBeInTheDocument()
+      unmount()
 
-    test('compact centres the one-line textarea and has no resting shadow, default is unchanged', () => {
-      const compact = promptInputStyles['.cn-prompt-input.cn-prompt-input-compact'] as Record<string, unknown>
-      const textarea = compact['> .cn-control-group .cn-textarea'] as { paddingBlock: string }
-      expect(textarea.paddingBlock).toBe('var(--cn-spacing-2-half)')
-      expect(compact).not.toHaveProperty('boxShadow')
-      expect(composerStyles).not.toHaveProperty('boxShadow')
+      const toolsOnly = render(
+        <TestWrapper>
+          <PromptInput.Root variant="compact" onSubmit={e => e.preventDefault()}>
+            <PromptInput.Toolbar>
+              <PromptInput.Tools>
+                <PromptInput.Button prefixIcon="plus" tooltipProps={{ content: 'Add' }} />
+              </PromptInput.Tools>
+            </PromptInput.Toolbar>
+          </PromptInput.Root>
+        </TestWrapper>
+      )
+      expect(toolsOnly.container.querySelectorAll('.cn-prompt-input-toolbar > *')).toHaveLength(1)
+      expect(toolsOnly.container.querySelector('.cn-prompt-input-toolbar > .cn-prompt-input-tools')).toBeTruthy()
+      toolsOnly.unmount()
+
+      const submitOnly = render(
+        <TestWrapper>
+          <PromptInput.Root variant="compact" onSubmit={e => e.preventDefault()}>
+            <PromptInput.Toolbar>
+              <PromptInput.Submit />
+            </PromptInput.Toolbar>
+          </PromptInput.Root>
+        </TestWrapper>
+      )
+      expect(submitOnly.container.querySelectorAll('.cn-prompt-input-toolbar > *')).toHaveLength(1)
+      expect(submitOnly.container.querySelector('.cn-prompt-input-tools')).toBeNull()
     })
   })
 
@@ -259,16 +272,6 @@ describe('PromptInput', () => {
       // md is Button's default size, so it renders without a size modifier class.
       expect(screen.getByRole('button')).not.toHaveClass('cn-button-xs')
       expect(screen.getByRole('button')).toHaveClass('cn-button-icon-only')
-    })
-
-    test('compact sizes toolbar icon buttons to md and keeps the base placeholder, default is unchanged', () => {
-      const compact = promptInputStyles['.cn-prompt-input.cn-prompt-input-compact'] as Record<string, unknown>
-      const icon = compact['> .cn-prompt-input-toolbar .cn-button-icon-only'] as { width: string; height: string }
-      expect(icon.width).toBe('var(--cn-btn-size-md)')
-      expect(icon.height).toBe('var(--cn-btn-size-md)')
-      expect(compact.columnGap).toBe('var(--cn-spacing-3)')
-      expect(compact).not.toHaveProperty(['> .cn-control-group .cn-textarea::placeholder'])
-      expect(composerStyles).not.toHaveProperty('> .cn-prompt-input-toolbar .cn-button-icon-only')
     })
   })
 

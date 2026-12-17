@@ -122,11 +122,15 @@ export default {
       minHeight: 'var(--cn-size-10)'
     },
 
-    '> .cn-prompt-input-toolbar > :first-child': {
+    // A lone toolbar child is both :first-child and :last-child, so the plain pair of rules would
+    // send a Tools-only toolbar to column 3. Tools always takes column 1 (via its hook class), the
+    // first of several children takes column 1, and the last child takes column 3 unless it is Tools.
+    // Submit alone therefore lands in column 3, Tools alone in column 1.
+    '> .cn-prompt-input-toolbar > :first-child:not(:only-child), > .cn-prompt-input-toolbar > .cn-prompt-input-tools': {
       gridColumn: '1'
     },
 
-    '> .cn-prompt-input-toolbar > :last-child': {
+    '> .cn-prompt-input-toolbar > :last-child:not(.cn-prompt-input-tools)': {
       gridColumn: '3'
     },
 

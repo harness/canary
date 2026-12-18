@@ -22,5 +22,39 @@ jobs:
         run: |
           echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_GRANULAR_PUBLISH_TOKEN }}" > ~/.npmrc
 
-      - name: Publish packages to npm
-        run: pnpm publish:all
+      - name: Publish @harnessio/ui@1.16.1 under the ui-1.16 tag
+        run: pnpm --filter @harnessio/ui publish --access public --no-git-checks --tag ui-1.16
+
+      - name: Verify 1.16.1 is published and latest was not moved
+        run: |
+          node <<'NODE'
+          async function check() {
+            const res = await fetch("https://registry.npmjs.org/@harnessio/ui")
+            if (!res.ok) throw new Error("registry " + res.status)
+            const data = await res.json()
+            const latest = data["dist-tags"].latest
+            const line = data["dist-tags"]["ui-1.16"]
+            const version = data.versions["1.16.1"]
+            console.log(JSON.stringify({
+              latest,
+              ui116: line,
+              has: Boolean(version),
+              gitHead: version && version.gitHead
+            }))
+            if (!version) throw new Error("1.16.1 is not on the registry yet")
+            if (line !== "1.16.1") throw new Error("ui-1.16 tag is " + line)
+            if (latest === "1.16.1") throw new Error("latest dist-tag moved to 1.16.1")
+          }
+          let last
+          for (let i = 0; i < 12; i++) {
+            try {
+              await check()
+              process.exit(0)
+            } catch (err) {
+              last = err
+              console.log(String(err))
+              await new Promise((resolve) => setTimeout(resolve, 5000))
+            }
+          }
+          throw last
+          NODE

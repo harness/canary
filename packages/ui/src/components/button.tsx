@@ -31,6 +31,16 @@ const buttonVariants = cva('cn-button', {
        * @whenToNotUse With a theme. It takes none.
        */
       ai: 'cn-button-ai',
+      /**
+       * @whenToUse The outlined call to action on PLG and growth surfaces.
+       * @whenToNotUse Outside growth surfaces, or with a theme. It takes none.
+       */
+      'plg-outline': 'cn-button-plg-outline',
+      /**
+       * @whenToUse The filled call to action on PLG and growth surfaces.
+       * @whenToNotUse Outside growth surfaces, or with a theme. It takes none.
+       */
+      'plg-primary': 'cn-button-plg-primary',
       /** @whenToUse Quiet actions in a toolbar, table row or card header. */
       ghost: 'cn-button-ghost',
       /**
@@ -74,7 +84,7 @@ const buttonVariants = cva('cn-button', {
     },
 
     /**
-     * Semantic meaning of the action, not decoration. Only applies to primary, secondary, outline and ghost. ai, link and transparent ignore it. primary with theme default renders the brand colour.
+     * Semantic meaning of the action, not decoration. Only applies to primary, secondary, outline and ghost. ai, plg-outline, plg-primary, link and transparent ignore it. primary with theme default renders the brand colour.
      */
     theme: {
       /** @whenToUse No special meaning. Use it unless the action is success, danger or warning. */
@@ -116,6 +126,16 @@ type ButtonVariant =
    * @whenToNotUse With a theme. It takes none.
    */
   | 'ai'
+  /**
+   * @whenToUse The outlined call to action on PLG and growth surfaces.
+   * @whenToNotUse Outside growth surfaces, or with a theme. It takes none.
+   */
+  | 'plg-outline'
+  /**
+   * @whenToUse The filled call to action on PLG and growth surfaces.
+   * @whenToNotUse Outside growth surfaces, or with a theme. It takes none.
+   */
+  | 'plg-primary'
   /** @whenToUse Quiet actions in a toolbar, table row or card header. */
   | 'ghost'
   /**
@@ -154,7 +174,7 @@ type ButtonSize =
    */
   | '3xs'
 
-/** Semantic meaning of the action, not decoration. Only applies to primary, secondary, outline and ghost. ai, link and transparent ignore it. primary with theme default renders the brand colour. */
+/** Semantic meaning of the action, not decoration. Only applies to primary, secondary, outline and ghost. ai, plg-outline, plg-primary, link and transparent ignore it. primary with theme default renders the brand colour. */
 type ButtonTheme =
   /** @whenToUse No special meaning. Use it unless the action is success, danger or warning. */
   | 'default'

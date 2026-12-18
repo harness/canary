@@ -22,7 +22,7 @@ const ICON_NAMES = [
   "nav-arrow-right",
 ];
 
-// Variants that actually render a theme. ai / link / transparent ignore it.
+// Variants that actually render a theme. ai / plg-* / link / transparent ignore it.
 const THEMED_VARIANTS = ["primary", "secondary", "outline", "ghost"];
 
 // ② State — one field per control.
@@ -33,6 +33,8 @@ interface State {
     | "secondary"
     | "outline"
     | "ai"
+    | "plg-outline"
+    | "plg-primary"
     | "ghost"
     | "link"
     | "transparent";
@@ -91,6 +93,8 @@ const ButtonPlayground: FC = () => {
         "secondary",
         "outline",
         "ai",
+        "plg-outline",
+        "plg-primary",
         "ghost",
         "link",
         "transparent",
@@ -100,7 +104,7 @@ const ButtonPlayground: FC = () => {
       name: "theme",
       type: "select",
       options: ["default", "success", "danger", "warning"],
-      description: "Ignored by ai, link, and transparent",
+      description: "Ignored by ai, plg-outline, plg-primary, link, and transparent",
     },
     { name: "size", type: "select", options: ["md", "sm", "xs"] },
     {

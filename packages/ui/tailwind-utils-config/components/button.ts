@@ -196,6 +196,42 @@ export default {
       }
     },
 
+    // PLG buttons (growth surfaces). Both use the --cn-border-plg gradient.
+    '&:where(.cn-button-plg-outline)': {
+      color: 'var(--cn-text-1)',
+      backgroundColor: 'var(--cn-set-gray-outline-bg)',
+      // Fill layer (padding-box) over the gradient (border-box) = gradient border
+      backgroundImage:
+        'linear-gradient(var(--cn-set-gray-outline-bg), var(--cn-set-gray-outline-bg)), var(--cn-border-plg)',
+      backgroundOrigin: 'border-box',
+      backgroundClip: 'padding-box, border-box',
+      borderColor: 'transparent',
+
+      '&:hover:not(:disabled, .cn-button-disabled)': {
+        backgroundImage:
+          'linear-gradient(var(--cn-set-gray-outline-bg-hover), var(--cn-set-gray-outline-bg-hover)), var(--cn-border-plg)'
+      },
+      '&:active:not(:disabled, .cn-button-disabled), &:where(.cn-button-active), &:where([data-state=open])': {
+        backgroundImage:
+          'linear-gradient(var(--cn-set-gray-outline-bg-selected), var(--cn-set-gray-outline-bg-selected)), var(--cn-border-plg)'
+      }
+    },
+
+    '&:where(.cn-button-plg-primary)': {
+      color: 'var(--cn-set-brand-primary-text) !important',
+      backgroundImage: 'var(--cn-border-plg)',
+      backgroundOrigin: 'border-box',
+      backgroundClip: 'border-box',
+      borderColor: 'transparent',
+
+      '&:hover:not(:disabled, .cn-button-disabled)': {
+        filter: 'brightness(1.1)'
+      },
+      '&:active:not(:disabled, .cn-button-disabled), &:where(.cn-button-active), &:where([data-state=open])': {
+        filter: 'brightness(0.92)'
+      }
+    },
+
     // Ghost style
     '&:where(.cn-button-ghost)': {
       color: 'var(--cn-text-2)',

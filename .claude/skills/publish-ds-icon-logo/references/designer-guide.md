@@ -79,6 +79,8 @@ You need Claude Code open in the canary repo, with the official **Figma MCP** co
 1. Start Claude Code in your canary checkout.
 2. Ask it, for example: *"Publish the `<name>` icon to canary"* (or *"publish the `<name>` logo"*). Give it the Figma link to the component on main if you have one.
 3. For a logo, have the brand hex ready. It is in the component description in Figma.
+   - The skill first asks two questions: **do you already have a Jira ticket** (paste the link and it reuses that ticket instead of creating one), and **are you publishing more than one asset** (a bulk publish). Have the ticket link and the list of asset names ready.
+   - A bulk publish still produces **one** branch, **one** Jira ticket, **one** PR and **one** version bump for the whole set.
 4. The skill then does the following without you:
    - confirms the component is on main
    - exports the SVG and a screenshot, read-only
@@ -98,7 +100,7 @@ The skill stops here and shows you drafts. **Nothing is created until you approv
    - the Figma source and the screenshot are right
    - only the expected files changed: the SVG(s), the name map(s), and the `packages/ui/package.json` version bump
 3. Reply with your approval, or ask for changes.
-4. The skill creates the Jira ticket, pushes the branch and opens the PR. Canary adds the design lead as a reviewer automatically.
+4. The skill creates the Jira ticket (or reuses the one you gave it), pushes the branch and opens the PR. Canary adds the design lead as a reviewer automatically.
 
 ## Part 6: Merge
 

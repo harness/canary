@@ -5,10 +5,54 @@ description: Publish an EXISTING, already-built icon, logo, symbol or brand mark
 
 # Publish an icon or logo to canary
 
-Takes one approved Figma component to a pushed branch with a drafted Jira ticket and PR.
+Takes one approved Figma component (or a bulk set of them) to a pushed branch with a drafted Jira
+ticket and PR.
 
-**Publish one asset per branch, ticket and PR.** The name maps change on every asset, so batching
-guarantees merge conflicts.
+**One publish = one branch, one Jira ticket, one PR and one `@harnessio/ui` version bump**, whether it
+carries one asset or many. Never open a separate ticket, PR or bump per asset inside a bulk publish:
+the name maps change on every asset, so splitting a bulk set across PRs guarantees merge conflicts
+between them.
+
+## Step 00 — Ask the intake questions (before anything else)
+
+Ask both in chat, in one message, and wait for the answers. Do not guess them, and do not start
+exporting first.
+
+1. **"Do you already have a Jira ticket for this? If so, paste the link."**
+   - **Yes:** take the key from the link (e.g. `HDS-673` from `.../browse/HDS-673`) and use it as
+     `<TICKET-KEY>` for the branch commit, the PR title and the PR description. **Do not create a new
+     ticket.** Skip the ticket-creation and summary-edit steps at the checkpoint; instead check that
+     the existing ticket's project is accepted (`HDS`, `UUI`, `CODE`, `ENGOPS`; never `XD`), and offer
+     (do not silently do) to edit its summary to the `<type>: [<KEY>]: <description>` form and move it
+     to `Eng Development`.
+   - **No:** the ticket is drafted and created at the checkpoint after approval, as before.
+2. **"Are you publishing more than one asset (a bulk publish)? If so, list them."**
+   - **No:** single-asset flow, exactly as written below.
+   - **Yes:** bulk flow. Get the full list of names and types (icon or logo) now and confirm it back.
+     Then follow "Bulk publish" below. It changes Steps 1, 3, 4, 5, 6 and the checkpoint, and
+     nothing else.
+
+### Bulk publish
+
+- **One branch** named for the set, e.g. `feat/<theme>-icons` or `feat/add-<n>-assets` (not one per
+  asset).
+- Run Step 2 (verify) and Step 3 (name check) for **every** asset before exporting any of them. One
+  bad component stops the batch, so you find out before the worktree and install, and the user can
+  decide to drop it or wait.
+- Run Step 4 (export + `add-asset.mjs`) **once per asset**, in sequence on the same branch. Run the
+  parity check once for the session, not per asset. Lint with the whole-page form, or pass each name
+  to `--only`.
+- Step 5: run `check-regressions.mjs` with **every** name, `--expect <a>,<b>,...`, so the full set
+  is the intended change and anything else is reported. Typecheck once. Map diffs are net +2 lines
+  **per asset** (icons) or per map per asset (logos).
+- Step 6: run `bump-ui-version.mjs` **once**: one minor bump for the whole PR, however many assets.
+  Make **one commit** staging the union of the paths each `add-asset.mjs` printed plus
+  `packages/ui/package.json`.
+- Checkpoint: draft **one** Jira ticket and **one** PR for the set. Title uses a summary of the set,
+  not one asset name, e.g. `feat: [HDS-673]: Add 5 payment provider logos`. The ticket description
+  and PR body list every asset: name, type, Figma component link, brand hex (logos), and its
+  screenshot. Attach all screenshots.
+- If the ticket already exists (question 1), the one PR links to that one ticket.
 
 **Prerequisite: the component is already on the MAIN Figma file.** Designers build on a Figma branch,
 an admin (Jared, Katie, Igor or Aaron) lints and reviews it and merges it into main, and only then does
@@ -97,6 +141,7 @@ Do this before any export, so nothing lands in a dirty tree.
 git -C <canary> fetch origin
 git -C <canary> worktree add ../canary-<name>-<icon|logo> -b feat/<name>-<icon|logo> origin/main
 cd ../canary-<name>-<icon|logo> && pnpm install
+# bulk publish: use one set-wide name instead, e.g. ../canary-<theme>-assets and feat/<theme>-assets
 ```
 
 `pnpm install` is **required** — a fresh worktree has no `node_modules`, and every script here needs
@@ -542,7 +587,8 @@ silently rewrite hundreds of unrelated files, which is why it is not a good path
 
 ## Step 6 — Commit
 
-Bump the `@harnessio/ui` **minor** version first. Every asset PR ships a new package version, and the
+Bump the `@harnessio/ui` **minor** version first. Every PR ships **one** new package version (a bulk
+publish bumps once, not once per asset), and the
 script computes it from `origin/main` rather than the working tree, so re-running it is safe and a
 rebase onto a newer `main` just needs one more run:
 
@@ -558,10 +604,11 @@ Stage by explicit path. Never `git add .`, so `.env` cannot slip in.
 ```bash
 git add <the exact paths add-asset.mjs printed> packages/ui/package.json
 git commit -m "feat: [<TICKET-KEY>]: Add <name> <icon|logo>"
+# bulk: one commit for the set, e.g. "feat: [<TICKET-KEY>]: Add <n> <icon|logo> assets"
 ```
 
-The ticket key is required by CI. If the ticket does not exist yet, this is the moment to stop —
-go to the checkpoint, get the ticket created, then commit.
+The ticket key is required by CI. If the user supplied a ticket link at Step 00, use its key now.
+Otherwise this is the moment to stop — go to the checkpoint, get the ticket created, then commit.
 
 ## ⛔ CHECKPOINT — get approval before anything leaves the machine
 
@@ -578,6 +625,9 @@ node .claude/skills/publish-ds-icon-logo/scripts/prepare-submission.mjs \
   --figma-file-key <key> --figma-file-name "<file>" --figma-link "<component url>" \
   --screenshot /tmp/<name>.png --approver "<name>" --jira-link "<url>" --assignee <real account id>
 # logos add --hex '#RRGGBB'
+# bulk: --name a,b,c (comma-separated) and --desc "Add 3 <icon|logo> assets"; it drafts ONE title, ONE
+# ticket and ONE PR body that lists every name. Omit the per-asset --figma-link/--hex/--screenshot or
+# pass them comma-separated in the same order as --name.
 ```
 
 Exit 1 means the draft would be rejected downstream — fix it before presenting. Then present to the
@@ -586,7 +636,9 @@ user, and wait:
 1. `git diff --stat` plus the full map diff.
 2. The rendered asset: the `get_screenshot` PNG from Step 4M (or `figma_capture_screenshot` on the
    bridge route). Attach it to the Jira ticket and the PR.
-3. **Drafted Jira ticket** — do not create it yet:
+3. **Drafted Jira ticket** — do not create it yet. **If the user gave an existing ticket at Step 00,
+   skip this item** (pass `--jira-link <url>` to `prepare-submission.mjs` and it prints "create nothing" instead of the creation steps): show its link instead and use its key in the PR title; create nothing. For a
+   bulk publish this is still **one** ticket for the whole set:
    - Project: **`HDS`** (Harness Design System, board 1603:
      https://harness.atlassian.net/jira/software/projects/HDS/boards/1603/backlog). Not `UUI`.
      **`XD` is rejected by `messageCheck`.**
@@ -643,7 +695,8 @@ user, and wait:
    PR reviewer, and chasing that review is the author's job, not the skill's. Adding reviewers
    programmatically would duplicate repo configuration and create noise.
 
-Only once the user approves: create the ticket, then push and open the PR.
+Only once the user approves: create the ticket (unless one was supplied), then push and open the PR.
+Bulk publish: exactly one ticket and one PR.
 
 ## Step 7 — Push and open the PR
 

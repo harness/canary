@@ -32,6 +32,7 @@
  *     --screenshot /tmp/ai-evals.png \
  *     --assignee 5f1a… --base origin/main
  *
+ * Bulk publish: --name a,b,c --desc "Add 3 icon assets" drafts ONE title, ticket and PR for the set.
  * Logos add --hex '#1F6FEB'. The asset is always published from the MAIN Figma
  * file after the design branch has been merged, so there is no merge gate.
  *
@@ -118,6 +119,18 @@ function jiraPreflight(type, ticket, desc) {
   const keyShown = isPlaceholder(ticket) ? '<KEY>' : ticket
   const fullSummary = `${type || '<type>'}: [${keyShown}]: ${desc || '<description>'}`
 
+  // An existing ticket was supplied: nothing to create, only (optionally) tidy its summary.
+  if (args['jira-link']) {
+    return [
+      'JIRA TICKET — existing ticket supplied, CREATE NOTHING',
+      '',
+      `  Ticket:    ${args['jira-link']}`,
+      `  Project:   ${project}${project === 'XD' ? '  ❌ XD is rejected' : ''}`,
+      `  Summary:   optionally edit to  ${fullSummary}  (ask the user first)`,
+      '  Status:    offer to move to Eng Development (id 4); Eng Review (id 7) once the PR is open'
+    ].join('\n')
+  }
+
   // Assignee: cannot resolve a real account ID here, only catch an obvious stub.
   if (!args.assignee) {
     W('No --assignee given. The ticket must be assigned to the user by their REAL Jira account ID ' +
@@ -144,7 +157,10 @@ function jiraPreflight(type, ticket, desc) {
 
 function prBody(type, ticket, desc) {
   const assetType = args['asset-type']
-  const name = args.name
+  // Bulk publish: --name a,b,c lists every asset in the one PR.
+  const names = typeof args.name === 'string' ? args.name.split(',').map(n => n.trim()).filter(Boolean) : []
+  const name = names.join(', ')
+  const isBulk = names.length > 1
   const isLogo = assetType === 'logo'
   const { range, out } = diffStat(args.base ? String(args.base) : 'origin/main')
   const signoff = args['signoff-date'] ? String(args['signoff-date']) : today()
@@ -154,9 +170,13 @@ function prBody(type, ticket, desc) {
 
   lines.push('## Summary')
   lines.push(
-    `Add the \`${name || '<name>'}\` ${assetType || '<icon|logo>'} to \`@harnessio/ui\`` +
-      `${isLogo ? ' (LogoV2 + LogoSymbol).' : ' (IconV2 set).'}`
+    isBulk
+      ? `Add ${names.length} ${assetType || '<icon|logo>'} assets to \`@harnessio/ui\`` +
+          `${isLogo ? ' (LogoV2 + LogoSymbol)' : ' (IconV2 set)'}, in one PR with one version bump:`
+      : `Add the \`${name || '<name>'}\` ${assetType || '<icon|logo>'} to \`@harnessio/ui\`` +
+          `${isLogo ? ' (LogoV2 + LogoSymbol).' : ' (IconV2 set).'}`
   )
+  if (isBulk) for (const n of names) lines.push(`- \`${n}\``)
   lines.push('')
 
   lines.push('## Source')
@@ -164,7 +184,11 @@ function prBody(type, ticket, desc) {
     `- Figma file: ${args['figma-file-name'] ? `\`${args['figma-file-name']}\`` : todo('Figma file name')}` +
       ` (key \`${args['figma-file-key'] || '<key>'}\`, main file)`
   )
-  lines.push(`- Component: ${args['figma-link'] || todo('Figma component link')}`)
+  lines.push(
+    isBulk
+      ? `- Components: ${args['figma-link'] || todo('one Figma component link per asset, in the order listed above')}`
+      : `- Component: ${args['figma-link'] || todo('Figma component link')}`
+  )
   if (isLogo) {
     if (args.hex && HEX6.test(String(args.hex))) {
       lines.push(`- Brand hex: \`${args.hex}\` (background); mark is monochrome on that field`)
@@ -177,7 +201,7 @@ function prBody(type, ticket, desc) {
   lines.push('## Preview')
   lines.push(
     args.screenshot
-      ? `Figma render of the component (attach \`${args.screenshot}\` to the PR and the ticket):`
+      ? `Figma render${isBulk ? 's' : ''} of the component${isBulk ? 's' : ''} (attach \`${args.screenshot}\` to the PR and the ticket):`
       : todo('attach the Figma screenshot of the component')
   )
   lines.push('')

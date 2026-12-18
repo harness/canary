@@ -14,7 +14,8 @@
  *   node ../../.claude/skills/publish-ds-icon-logo/scripts/check-regressions.mjs --ref origin/main
  *
  *   --ref <git-ref>  baseline to compare against (default HEAD)
- *   --expect <name>  the one asset you intend to add; anything else new is an error
+ *   --expect <name>  the asset you intend to add; anything else new is an error.
+ *                    Bulk publish: comma-separate (--expect a,b,c)
  *
  * Exit 0 = clean. Exit 1 = regression detected.
  */
@@ -26,6 +27,11 @@ import path from 'path'
 import { PATHS, assertRunFromPackagesUi, parseArgs, parseMapFilenames, readIfExists } from './lib.mjs'
 
 const args = parseArgs(process.argv.slice(2))
+
+// --expect a,b,c declares every asset this PR intends to add (bulk publish).
+const EXPECTED = new Set(
+  typeof args.expect === 'string' ? args.expect.split(',').map(n => n.trim()).filter(Boolean).map(n => `${n}.svg`) : []
+)
 const REF = args.ref ? String(args.ref) : 'HEAD'
 
 const errors = []
@@ -82,12 +88,12 @@ async function checkKind(kind) {
 
   for (const f of liveTree) {
     if (liveRef.has(f)) continue
-    if (args.expect && f === `${args.expect}.svg`) {
+    if (EXPECTED.has(f)) {
       info.push(`${kind}: "${f}" added (expected)`)
     } else {
       errors.push(
         `${kind}: "${f}" is NEW and unexpected. Someone else's in-progress asset was picked up ` +
-          `by the regen. Remove it and its map entry — publish one asset per PR` +
+          `by the regen. Remove it and its map entry — only the assets you declared belong in this PR` +
           (args.expect ? ` (you declared --expect ${args.expect})` : '')
       )
     }

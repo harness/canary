@@ -43,6 +43,8 @@ export interface SinglePaneStepperV2CardProps {
    * Prefer also passing `answer` via `complete({ answer })` so it survives remounts.
    */
   answer?: string
+  /** When true, completed cards render both their answer and content. Default false. */
+  showContentWhenCompleted?: boolean
   children: ReactNode
   className?: string
 }

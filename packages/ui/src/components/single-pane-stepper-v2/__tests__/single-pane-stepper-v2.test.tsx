@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -467,6 +467,60 @@ describe('SinglePaneStepperV2', () => {
       expect(screen.queryByText('Still a form')).not.toBeInTheDocument()
     })
     expect(screen.queryByRole('button', { name: 'Edit this answer' })).not.toBeInTheDocument()
+  })
+
+  test('keeps opted-in content visible alongside the completed answer', async () => {
+    function LiveCard() {
+      const { complete } = useFlowCard()
+      return (
+        <SinglePaneStepperV2.Card title="Watch" showContentWhenCompleted>
+          <span>Live tail and treatment controls</span>
+          <button onClick={() => complete({ answer: 'flag is now live' })}>Finish watching</button>
+        </SinglePaneStepperV2.Card>
+      )
+    }
+
+    render(
+      <SinglePaneStepperV2.Root
+        flow={{ steps: { goal: { title: 'Watch', component: LiveCard } }, initialStep: 'goal' }}
+      />
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Finish watching' }))
+
+    expect(screen.getByText('flag is now live')).toBeInTheDocument()
+    expect(screen.getByText('Live tail and treatment controls')).toBeInTheDocument()
+  })
+
+  test('preserves opted-in content state and subscriptions after completion', async () => {
+    function LiveContent() {
+      const [mountCount, setMountCount] = useState(0)
+      useEffect(() => {
+        setMountCount(count => count + 1)
+      }, [])
+      return <span>content mount count {mountCount}</span>
+    }
+
+    function StatefulCard() {
+      const { complete } = useFlowCard()
+      return (
+        <SinglePaneStepperV2.Card title="Watch" showContentWhenCompleted>
+          <LiveContent />
+          <button onClick={() => complete({ answer: 'live' })}>Complete</button>
+        </SinglePaneStepperV2.Card>
+      )
+    }
+
+    render(
+      <SinglePaneStepperV2.Root
+        flow={{ steps: { goal: { title: 'Watch', component: StatefulCard } }, initialStep: 'goal' }}
+      />
+    )
+    await waitFor(() => expect(screen.getByText('content mount count 1')).toBeInTheDocument())
+    await userEvent.click(screen.getByRole('button', { name: 'Complete' }))
+
+    expect(screen.getByText('live')).toBeInTheDocument()
+    expect(screen.getByText('content mount count 1')).toBeInTheDocument()
+    expect(screen.queryByText('content mount count 2')).not.toBeInTheDocument()
   })
 
   test('keeps the form visible when a step errors', async () => {

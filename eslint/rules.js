@@ -43,9 +43,9 @@ function getClassNameRules() {
 }
 
 /**
- * PLG Button variants (`plg-outline`, `plg-primary`) are for PLG / growth surfaces only.
+ * The Button `plg` theme (`theme="plg"`) is for PLG / growth surfaces only.
  * Allowed locations are listed in `plgAllowedFiles` and re-enabled via an override in .eslintrc.js.
- * Note: only static usage is detectable. A variant passed through a variable is not caught.
+ * Note: only static usage is detectable. A theme passed through a variable is not caught.
  */
 const plgAllowedFiles = [
   // The component, its tests and docs
@@ -59,17 +59,20 @@ const plgAllowedFiles = [
 
 function getPlgButtonRules() {
   const message =
-    "Button variants 'plg-outline' and 'plg-primary' are only for PLG / growth surfaces. Use 'primary' or 'outline' elsewhere. For a genuine PLG surface, place the file under a 'growth/' folder or name it '*.plg.tsx'."
-  const plg = '/^plg-(outline|primary)$/'
+    "Button theme 'plg' is only for PLG / growth surfaces. Use the default theme elsewhere. For a genuine PLG surface, place the file under a 'growth/' folder or name it '*.plg.tsx'."
+
+  // Scoped to Button so Tag's own theme='plg' is not affected
+  const button = "JSXOpeningElement[name.name='Button']"
+  const attr = "JSXAttribute[name.name='theme']"
 
   return [
-    { selector: `JSXAttribute[name.name='variant'][value.value=${plg}]`, message },
-    { selector: `JSXAttribute[name.name='variant'] > JSXExpressionContainer > Literal[value=${plg}]`, message },
+    { selector: `${button} > ${attr}[value.value='plg']`, message },
+    { selector: `${button} > ${attr} > JSXExpressionContainer > Literal[value='plg']`, message },
     {
-      selector: `JSXAttribute[name.name='variant'] > JSXExpressionContainer > ConditionalExpression > Literal[value=${plg}]`,
+      selector: `${button} > ${attr} > JSXExpressionContainer > ConditionalExpression > Literal[value='plg']`,
       message
     },
-    { selector: `JSXAttribute[name.name='className'][value.value=/cn-button-plg-/]`, message }
+    { selector: `JSXAttribute[name.name='className'][value.value=/cn-button-plg/]`, message }
   ]
 }
 

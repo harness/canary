@@ -31,16 +31,6 @@ const buttonVariants = cva('cn-button', {
        * @whenToNotUse With a theme. It takes none.
        */
       ai: 'cn-button-ai',
-      /**
-       * @whenToUse The outlined call to action on PLG and growth surfaces.
-       * @whenToNotUse Outside growth surfaces, or with a theme. It takes none.
-       */
-      'plg-outline': 'cn-button-plg-outline',
-      /**
-       * @whenToUse The filled call to action on PLG and growth surfaces.
-       * @whenToNotUse Outside growth surfaces, or with a theme. It takes none.
-       */
-      'plg-primary': 'cn-button-plg-primary',
       /** @whenToUse Quiet actions in a toolbar, table row or card header. */
       ghost: 'cn-button-ghost',
       /**
@@ -84,7 +74,7 @@ const buttonVariants = cva('cn-button', {
     },
 
     /**
-     * Semantic meaning of the action, not decoration. Only applies to primary, secondary, outline and ghost. ai, plg-outline, plg-primary, link and transparent ignore it. primary with theme default renders the brand colour.
+     * Semantic meaning of the action, not decoration. Only applies to primary, secondary, outline and ghost. plg only renders on primary and outline; on secondary and ghost it looks like default. ai, link and transparent ignore it. primary with theme default renders the brand colour.
      */
     theme: {
       /** @whenToUse No special meaning. Use it unless the action is success, danger or warning. */
@@ -100,7 +90,12 @@ const buttonVariants = cva('cn-button', {
        * @whenToUse Pipelines only, for now.
        * @whenToNotUse Anywhere outside pipelines. For a retrievable action such as Archive, use outline with the default theme.
        */
-      warning: 'cn-button-warning'
+      warning: 'cn-button-warning',
+      /**
+       * @whenToUse PLG and growth surfaces only. Use with primary (gradient fill) or outline (gradient border).
+       * @whenToNotUse Anywhere outside PLG and growth surfaces.
+       */
+      plg: 'cn-button-plg'
     }
   },
   defaultVariants: {
@@ -126,16 +121,6 @@ type ButtonVariant =
    * @whenToNotUse With a theme. It takes none.
    */
   | 'ai'
-  /**
-   * @whenToUse The outlined call to action on PLG and growth surfaces.
-   * @whenToNotUse Outside growth surfaces, or with a theme. It takes none.
-   */
-  | 'plg-outline'
-  /**
-   * @whenToUse The filled call to action on PLG and growth surfaces.
-   * @whenToNotUse Outside growth surfaces, or with a theme. It takes none.
-   */
-  | 'plg-primary'
   /** @whenToUse Quiet actions in a toolbar, table row or card header. */
   | 'ghost'
   /**
@@ -174,7 +159,7 @@ type ButtonSize =
    */
   | '3xs'
 
-/** Semantic meaning of the action, not decoration. Only applies to primary, secondary, outline and ghost. ai, plg-outline, plg-primary, link and transparent ignore it. primary with theme default renders the brand colour. */
+/** Semantic meaning of the action, not decoration. Only applies to primary, secondary, outline and ghost. plg only renders on primary and outline; on secondary and ghost it looks like default. ai, link and transparent ignore it. primary with theme default renders the brand colour. */
 type ButtonTheme =
   /** @whenToUse No special meaning. Use it unless the action is success, danger or warning. */
   | 'default'
@@ -190,6 +175,11 @@ type ButtonTheme =
    * @whenToNotUse Anywhere outside pipelines. For a retrievable action such as Archive, use outline with the default theme.
    */
   | 'warning'
+  /**
+   * @whenToUse PLG and growth surfaces only. Use with primary (gradient fill) or outline (gradient border).
+   * @whenToNotUse Anywhere outside PLG and growth surfaces.
+   */
+  | 'plg'
 
 // Guard: these hand-written unions must list exactly the cva variants. Typecheck fails if they drift.
 type _ButtonVariant = Expect<SameValues<ButtonVariant, NonNullable<VariantProps<typeof buttonVariants>['variant']>>>

@@ -48,9 +48,9 @@ import { Button } from '@harnessio/ui/components'
 // AI button (a special variant for AI-related actions)
 <Button variant="ai">AI Button</Button>
 
-// PLG buttons (growth surfaces; gradient from the PLG border token, no theme)
-<Button variant="plg-outline">PLG Outline</Button>
-<Button variant="plg-primary">PLG Primary</Button>
+// PLG theme (growth surfaces only; gradient from the PLG border token)
+<Button variant="outline" theme="plg">PLG Outline</Button>
+<Button variant="primary" theme="plg">PLG Primary</Button>
 
 // Link button (note: doesn't accept theme prop)
 <Button variant="link">Link Button</Button>
@@ -222,7 +222,7 @@ The `size` prop scales all of these together. The `2xs` and `3xs` sizes are icon
       description: "Visual style of the button.",
       required: false,
       value:
-        "'primary' | 'secondary' | 'outline' | 'ai' | 'plg-outline' | 'plg-primary' | 'ghost' | 'link' | 'transparent'",
+        "'primary' | 'secondary' | 'outline' | 'ai' | 'ghost' | 'link' | 'transparent'",
       defaultValue: "'primary'",
     },
     {
@@ -319,7 +319,8 @@ The `size` prop scales all of these together. The `2xs` and `3xs` sizes are icon
 The Button component implements a discriminated union pattern with conditional prop requirements:
 
 - When variant is "ghost" or "link", no theme is allowed
-- When variant is "ai", "plg-outline" or "plg-primary", no theme is needed
+- When variant is "ai", no theme is needed
+- Theme "plg" is for PLG and growth surfaces only, and only renders on "primary" and "outline" (on other variants it looks like default)
 - When variant is "solid", themes "success" and "danger" are not allowed
 
 This ensures type safety and provides proper development-time feedback on invalid component usage.

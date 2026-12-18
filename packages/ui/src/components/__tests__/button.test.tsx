@@ -339,9 +339,9 @@ describe('Button', () => {
       expect(button).toHaveClass('cn-button-ai')
     })
 
-    test.each(['plg-outline', 'plg-primary'] as const)('should apply %s variant class', variant => {
-      renderComponent({ variant })
-      expect(screen.getByRole('button')).toHaveClass(`cn-button-${variant}`)
+    test.each(['outline', 'primary'] as const)('should apply plg theme class on %s variant', variant => {
+      renderComponent({ variant, theme: 'plg' })
+      expect(screen.getByRole('button')).toHaveClass(`cn-button-${variant}`, 'cn-button-plg')
     })
 
     test('should apply transparent variant class', () => {
@@ -739,9 +739,15 @@ describe('Button', () => {
     })
 
     test('should handle all variants with all sizes', () => {
-      const variants: Array<
-        'primary' | 'secondary' | 'outline' | 'ghost' | 'link' | 'ai' | 'plg-outline' | 'plg-primary' | 'transparent'
-      > = ['primary', 'secondary', 'outline', 'ghost', 'link', 'ai', 'plg-outline', 'plg-primary', 'transparent']
+      const variants: Array<'primary' | 'secondary' | 'outline' | 'ghost' | 'link' | 'ai' | 'transparent'> = [
+        'primary',
+        'secondary',
+        'outline',
+        'ghost',
+        'link',
+        'ai',
+        'transparent'
+      ]
       const sizes: Array<'md' | 'sm' | 'xs' | '2xs' | '3xs'> = ['md', 'sm', 'xs', '2xs', '3xs']
 
       variants.forEach(variant => {

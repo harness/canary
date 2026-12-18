@@ -3,7 +3,7 @@ import { CSSRuleObject } from 'tailwindcss/types/config'
 /** Variants */
 const variants = ['primary', 'secondary', 'outline', 'ghost'] as const
 
-const themes = ['success', 'danger', 'warning', 'default'] as const
+const themes = ['success', 'danger', 'warning', 'default', 'plg'] as const
 
 const sizes = ['3xs', '2xs', 'xs', 'sm', 'md'] as const
 
@@ -15,7 +15,9 @@ const themeStyleMapper: Record<(typeof themes)[number], string> = {
   success: 'success',
   danger: 'danger',
   warning: 'warning',
-  default: 'gray'
+  default: 'gray',
+  // plg has no token set of its own. Primary/outline get dedicated styles below; secondary/ghost look like default.
+  plg: 'gray'
 }
 
 function createButtonVariantStyles() {
@@ -24,6 +26,9 @@ function createButtonVariantStyles() {
 
   variants.forEach(variant => {
     themes.forEach(theme => {
+      // PLG is styled separately for primary and outline (see '.cn-button-plg' rules in the component below)
+      if (theme === 'plg' && (variant === 'primary' || variant === 'outline')) return
+
       const style: CSSRuleObject = {}
 
       const themeStyle = themeStyleMapper[theme as keyof typeof themeStyleMapper]
@@ -196,8 +201,8 @@ export default {
       }
     },
 
-    // PLG buttons (growth surfaces). Both use the --cn-border-plg gradient.
-    '&:where(.cn-button-plg-outline)': {
+    // PLG theme (growth surfaces). Both use the --cn-border-plg gradient.
+    '&:where(.cn-button-outline.cn-button-plg)': {
       color: 'var(--cn-text-1)',
       backgroundColor: 'var(--cn-set-gray-outline-bg)',
       // Fill layer (padding-box) over the gradient (border-box) = gradient border
@@ -217,7 +222,7 @@ export default {
       }
     },
 
-    '&:where(.cn-button-plg-primary)': {
+    '&:where(.cn-button-primary.cn-button-plg)': {
       color: 'var(--cn-set-brand-primary-text) !important',
       backgroundImage: 'var(--cn-border-plg)',
       backgroundOrigin: 'border-box',

@@ -42,6 +42,39 @@ function getClassNameRules() {
   return [...deprecatedCnRules, ...deprecatedColorRules]
 }
 
+/**
+ * PLG Button variants (`plg-outline`, `plg-primary`) are for PLG / growth surfaces only.
+ * Allowed locations are listed in `plgAllowedFiles` and re-enabled via an override in .eslintrc.js.
+ * Note: only static usage is detectable. A variant passed through a variable is not caught.
+ */
+const plgAllowedFiles = [
+  // The component, its tests and docs
+  'packages/ui/src/components/button.tsx',
+  'packages/ui/src/components/__tests__/button.test.tsx',
+  'apps/portal/src/components/docs-page/playground/ButtonPlayground.tsx',
+  // PLG / growth surfaces
+  '**/growth/**/*.{ts,tsx}',
+  '**/*.plg.{ts,tsx}'
+]
+
+function getPlgButtonRules() {
+  const message =
+    "Button variants 'plg-outline' and 'plg-primary' are only for PLG / growth surfaces. Use 'primary' or 'outline' elsewhere. For a genuine PLG surface, place the file under a 'growth/' folder or name it '*.plg.tsx'."
+  const plg = '/^plg-(outline|primary)$/'
+
+  return [
+    { selector: `JSXAttribute[name.name='variant'][value.value=${plg}]`, message },
+    { selector: `JSXAttribute[name.name='variant'] > JSXExpressionContainer > Literal[value=${plg}]`, message },
+    {
+      selector: `JSXAttribute[name.name='variant'] > JSXExpressionContainer > ConditionalExpression > Literal[value=${plg}]`,
+      message
+    },
+    { selector: `JSXAttribute[name.name='className'][value.value=/cn-button-plg-/]`, message }
+  ]
+}
+
 module.exports = {
-  classNameRules: getClassNameRules()
+  classNameRules: getClassNameRules(),
+  plgButtonRules: getPlgButtonRules(),
+  plgAllowedFiles
 }

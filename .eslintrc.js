@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
-const { classNameRules } = require('./eslint/rules.js')
+const { classNameRules, plgButtonRules, plgAllowedFiles } = require('./eslint/rules.js')
 
 module.exports = {
   root: true,
@@ -50,7 +50,7 @@ module.exports = {
      * Soon it will be converted to "error"
      * once all the old variants are removed
      */
-    'no-restricted-syntax': ['error', ...classNameRules],
+    'no-restricted-syntax': ['error', ...classNameRules, ...plgButtonRules],
 
     'jsx-a11y/click-events-have-key-events': 'warn',
     'jsx-a11y/no-autofocus': 'off',
@@ -79,6 +79,13 @@ module.exports = {
   },
   ignorePatterns: ['**/dist/**'],
   overrides: [
+    {
+      // PLG / growth surfaces may use PLG Button variants. Re-declare the base rules (this replaces, not merges).
+      files: plgAllowedFiles,
+      rules: {
+        'no-restricted-syntax': ['error', ...classNameRules]
+      }
+    },
     {
       files: [
         'packages/ui/**/*.{ts,tsx}',

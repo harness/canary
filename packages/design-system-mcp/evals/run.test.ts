@@ -142,34 +142,47 @@ describe('eval subprocesses', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('escalates a timeout for the whole tree even when the leader exits early', async () => {
-    vi.useFakeTimers()
-    const signal = vi.spyOn(process, 'kill').mockReturnValue(true)
-    const child = Object.assign(new ChildProcess(), {
-      pid: 12345,
-      unref: vi.fn(),
-      stdout: new PassThrough(),
-      stderr: new PassThrough(),
-      kill: vi.fn()
-    })
-    vi.mocked(spawn).mockReturnValueOnce(child)
-    const result = runProcess('test', [], process.cwd())
-    child.stdout.write('partial')
-    vi.advanceTimersToNextTimer()
-    child.emit('close', null, 'SIGTERM')
-    vi.advanceTimersToNextTimer()
-    if (process.platform === 'win32') {
-      expect(spawnSync).toHaveBeenCalledWith('taskkill', ['/PID', '12345', '/T', '/F'], expect.anything())
-    } else {
-      expect(spawn).toHaveBeenCalledWith('test', [], expect.objectContaining({ detached: true }))
-      expect(signal).toHaveBeenNthCalledWith(1, -12345, 'SIGTERM')
-      expect(signal).toHaveBeenNthCalledWith(2, -12345, 'SIGKILL')
+  it.each(['clean exit', 'signal', 'error', 'ignores SIGTERM'])(
+    'finishes timeout cleanup once when the leader reports %s',
+    async outcome => {
+      vi.useFakeTimers()
+      const signal = vi.spyOn(process, 'kill').mockReturnValue(true)
+      const child = Object.assign(new ChildProcess(), {
+        pid: 12345,
+        unref: vi.fn(),
+        stdout: new PassThrough(),
+        stderr: new PassThrough(),
+        kill: vi.fn()
+      })
+      vi.mocked(spawn).mockReturnValueOnce(child)
+      const result = runProcess('test', [], process.cwd())
+      child.stdout.write('partial')
+      vi.advanceTimersToNextTimer()
+      expect(vi.getTimerCount()).toBe(1)
+      if (outcome === 'clean exit') child.emit('close', 0, null)
+      if (outcome === 'signal') child.emit('close', null, 'SIGTERM')
+      if (outcome === 'error') child.emit('error', new Error('failed during shutdown'))
+      if (outcome === 'ignores SIGTERM') vi.advanceTimersToNextTimer()
+
+      expect(vi.getTimerCount()).toBe(0)
+      child.emit('close', null, 'SIGKILL')
+      vi.runAllTimers()
+      expect(child.unref).toHaveBeenCalledOnce()
+      if (process.platform === 'win32') {
+        expect(spawnSync).toHaveBeenCalledTimes(2)
+        expect(spawnSync).toHaveBeenCalledWith('taskkill', ['/PID', '12345', '/T', '/F'], expect.anything())
+      } else {
+        expect(spawn).toHaveBeenCalledWith('test', [], expect.objectContaining({ detached: true }))
+        expect(signal).toHaveBeenCalledTimes(2)
+        expect(signal).toHaveBeenNthCalledWith(1, -12345, 'SIGTERM')
+        expect(signal).toHaveBeenNthCalledWith(2, -12345, 'SIGKILL')
+      }
+      await expect(result).resolves.toMatchObject({
+        exitCode: null,
+        stdout: 'partial',
+        failure: expect.stringContaining('timed out')
+      })
+      expect(vi.getTimerCount()).toBe(0)
     }
-    await expect(result).resolves.toMatchObject({
-      exitCode: null,
-      stdout: 'partial',
-      failure: expect.stringContaining('timed out')
-    })
-    expect(vi.getTimerCount()).toBe(0)
-  })
+  )
 })

@@ -44,34 +44,30 @@ export async function runProcess(command: string, args: string[], cwd: string): 
     active.add(child)
     let stdout = ''
     let stderr = ''
-    let timedOut = false
+    let graceTimer: NodeJS.Timeout | undefined
     const timer = setTimeout(() => {
-      timedOut = true
+      graceTimer = setTimeout(() => finish(null), KILL_GRACE_MS)
       stopTree(child, 'SIGTERM')
-      // The leader may exit before a descendant that ignored SIGTERM.
-      setTimeout(() => {
+    }, TIMEOUT_MS)
+
+    function finish(exitCode: number | null, failure?: string): void {
+      if (!active.delete(child)) return
+      clearTimeout(timer)
+      if (graceTimer) {
+        clearTimeout(graceTimer)
+        // A prompt exit can leave descendants running. Stop them now, before the group ID can be reused.
         stopTree(child, 'SIGKILL')
         child.stdout?.destroy()
         child.stderr?.destroy()
         child.unref()
-        finish(null, `timed out after ${TIMEOUT_MS / 1000}s`)
-      }, KILL_GRACE_MS)
-    }, TIMEOUT_MS)
-
-    function finish(exitCode: number | null, failure?: string): void {
-      clearTimeout(timer)
-      active.delete(child)
+        resolve({ stdout, stderr, exitCode: null, failure: `timed out after ${TIMEOUT_MS / 1000}s` })
+        return
+      }
       resolve({ stdout, stderr, exitCode, failure })
     }
 
-    const onClose = (code: number | null, signal: NodeJS.Signals | null): void => {
-      if (!timedOut) finish(code, signal ? `terminated by ${signal}` : undefined)
-    }
-    child.once('close', onClose)
-    child.once('error', error => {
-      child.off('close', onClose)
-      if (!timedOut) finish(null, error.message)
-    })
+    child.once('close', (code, signal) => finish(code, signal ? `terminated by ${signal}` : undefined))
+    child.on('error', error => finish(null, error.message))
     // The OS can reject a launch before it creates the requested pipes.
     child.stdout?.setEncoding('utf8').on('data', chunk => (stdout += chunk))
     child.stderr?.setEncoding('utf8').on('data', chunk => (stderr += chunk))

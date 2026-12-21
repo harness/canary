@@ -46,7 +46,8 @@ export async function runProcess(command: string, args: string[], cwd: string): 
     let stderr = ''
     let graceTimer: NodeJS.Timeout | undefined
     const timer = setTimeout(() => {
-      graceTimer = setTimeout(() => finish(null), KILL_GRACE_MS)
+      // A descendant can hold the pipes open after the leader has already exited.
+      graceTimer = setTimeout(() => onClose(child.exitCode, child.signalCode), KILL_GRACE_MS)
       stopTree(child, 'SIGTERM')
     }, TIMEOUT_MS)
 
@@ -60,13 +61,19 @@ export async function runProcess(command: string, args: string[], cwd: string): 
         child.stdout?.destroy()
         child.stderr?.destroy()
         child.unref()
-        resolve({ stdout, stderr, exitCode: null, failure: `timed out after ${TIMEOUT_MS / 1000}s` })
+        const timeout = `timed out after ${TIMEOUT_MS / 1000}s`
+        const detail = failure ?? (exitCode !== null ? `exit ${exitCode}` : undefined)
+        resolve({ stdout, stderr, exitCode, failure: detail ? `${timeout} (${detail})` : timeout })
         return
       }
       resolve({ stdout, stderr, exitCode, failure })
     }
 
-    child.once('close', (code, signal) => finish(code, signal ? `terminated by ${signal}` : undefined))
+    function onClose(code: number | null, signal: NodeJS.Signals | null): void {
+      finish(code, signal ? `terminated by ${signal}` : undefined)
+    }
+
+    child.once('close', onClose)
     child.on('error', error => finish(null, error.message))
     // The OS can reject a launch before it creates the requested pipes.
     child.stdout?.setEncoding('utf8').on('data', chunk => (stdout += chunk))

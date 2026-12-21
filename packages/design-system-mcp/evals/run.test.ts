@@ -142,47 +142,52 @@ describe('eval subprocesses', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it.each(['clean exit', 'signal', 'error', 'ignores SIGTERM'])(
-    'finishes timeout cleanup once when the leader reports %s',
-    async outcome => {
-      vi.useFakeTimers()
-      const signal = vi.spyOn(process, 'kill').mockReturnValue(true)
-      const child = Object.assign(new ChildProcess(), {
-        pid: 12345,
-        unref: vi.fn(),
-        stdout: new PassThrough(),
-        stderr: new PassThrough(),
-        kill: vi.fn()
-      })
-      vi.mocked(spawn).mockReturnValueOnce(child)
-      const result = runProcess('test', [], process.cwd())
-      child.stdout.write('partial')
-      vi.advanceTimersToNextTimer()
-      expect(vi.getTimerCount()).toBe(1)
-      if (outcome === 'clean exit') child.emit('close', 0, null)
-      if (outcome === 'signal') child.emit('close', null, 'SIGTERM')
-      if (outcome === 'error') child.emit('error', new Error('failed during shutdown'))
-      if (outcome === 'ignores SIGTERM') vi.advanceTimersToNextTimer()
+  it.each([
+    ['clean exit', 0, 'exit 0'],
+    ['nonzero exit', 17, 'exit 17'],
+    ['signal', null, 'terminated by SIGTERM'],
+    ['error', null, 'failed during shutdown'],
+    ['open pipes', 23, 'exit 23'],
+    ['ignores SIGTERM', null, '']
+  ] as const)('finishes timeout cleanup once and preserves the outcome for %s', async (outcome, exitCode, detail) => {
+    vi.useFakeTimers()
+    const signal = vi.spyOn(process, 'kill').mockReturnValue(true)
+    const child = Object.assign(new ChildProcess(), {
+      pid: 12345,
+      unref: vi.fn(),
+      stdout: new PassThrough(),
+      stderr: new PassThrough(),
+      kill: vi.fn()
+    })
+    vi.mocked(spawn).mockReturnValueOnce(child)
+    const result = runProcess('test', [], process.cwd())
+    child.stdout.write('partial')
+    vi.advanceTimersToNextTimer()
+    expect(vi.getTimerCount()).toBe(1)
+    if (outcome === 'clean exit' || outcome === 'nonzero exit') child.emit('close', exitCode, null)
+    if (outcome === 'signal') child.emit('close', null, 'SIGTERM')
+    if (outcome === 'error') child.emit('error', new Error('failed during shutdown'))
+    if (outcome === 'open pipes') Object.assign(child, { exitCode })
+    if (outcome === 'ignores SIGTERM' || outcome === 'open pipes') vi.advanceTimersToNextTimer()
 
-      expect(vi.getTimerCount()).toBe(0)
-      child.emit('close', null, 'SIGKILL')
-      vi.runAllTimers()
-      expect(child.unref).toHaveBeenCalledOnce()
-      if (process.platform === 'win32') {
-        expect(spawnSync).toHaveBeenCalledTimes(2)
-        expect(spawnSync).toHaveBeenCalledWith('taskkill', ['/PID', '12345', '/T', '/F'], expect.anything())
-      } else {
-        expect(spawn).toHaveBeenCalledWith('test', [], expect.objectContaining({ detached: true }))
-        expect(signal).toHaveBeenCalledTimes(2)
-        expect(signal).toHaveBeenNthCalledWith(1, -12345, 'SIGTERM')
-        expect(signal).toHaveBeenNthCalledWith(2, -12345, 'SIGKILL')
-      }
-      await expect(result).resolves.toMatchObject({
-        exitCode: null,
-        stdout: 'partial',
-        failure: expect.stringContaining('timed out')
-      })
-      expect(vi.getTimerCount()).toBe(0)
+    expect(vi.getTimerCount()).toBe(0)
+    child.emit('close', null, 'SIGKILL')
+    vi.runAllTimers()
+    expect(child.unref).toHaveBeenCalledOnce()
+    if (process.platform === 'win32') {
+      expect(spawnSync).toHaveBeenCalledTimes(2)
+      expect(spawnSync).toHaveBeenCalledWith('taskkill', ['/PID', '12345', '/T', '/F'], expect.anything())
+    } else {
+      expect(spawn).toHaveBeenCalledWith('test', [], expect.objectContaining({ detached: true }))
+      expect(signal).toHaveBeenCalledTimes(2)
+      expect(signal).toHaveBeenNthCalledWith(1, -12345, 'SIGTERM')
+      expect(signal).toHaveBeenNthCalledWith(2, -12345, 'SIGKILL')
     }
-  )
+    await expect(result).resolves.toMatchObject({
+      exitCode,
+      stdout: 'partial',
+      failure: detail ? `timed out after 900s (${detail})` : 'timed out after 900s'
+    })
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })

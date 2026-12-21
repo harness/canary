@@ -1,14 +1,18 @@
-import { ChildProcess, spawn } from 'node:child_process'
+import { ChildProcess, spawn, spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { agentArgs, loadJobFailures, runJobs, saveJobFailures, type Job } from './jobs'
 import { parseOptions } from './options'
 import { runProcess } from './run-process'
 
 vi.mock('node:child_process', async importOriginal => {
   const actual = await importOriginal<typeof import('node:child_process')>()
-  return { ...actual, spawn: vi.fn(actual.spawn) }
+  return { ...actual, spawn: vi.fn(actual.spawn), spawnSync: vi.fn(() => ({ status: 0 })) }
 })
 
 describe('eval options', () => {
@@ -46,9 +50,61 @@ describe('eval options', () => {
   })
 })
 
+describe('eval jobs', () => {
+  const job: Job = { task: { id: 1, title: 'example', brief: 'write a page' }, arm: 'mcp', run: 1, dir: 'scratch' }
+
+  it.each(['mcp', 'control'] as const)(
+    'limits %s to file tools in the scratch job and its own MCP configuration',
+    arm => {
+      const args = agentArgs('root', { ...job, arm }, 'prompt')
+      expect(args).toContain('--restricted')
+      expect(args).toContain('--strict-mcp-config')
+      expect(args[args.indexOf('--mcp-config') + 1]).toMatch(arm === 'mcp' ? /mcp\.json$/ : /mcp-none\.json$/)
+      expect(args[args.indexOf('--permission-mode') + 1]).toBe('dontAsk')
+      expect(args[args.indexOf('--tools') + 1]).toBe('Read,Write,Edit,Glob,Grep')
+      expect(args.slice(args.indexOf('--allowedTools') + 1)).toEqual([
+        'Read(./**)',
+        'Edit(./*.tsx)',
+        ...(arm === 'mcp' ? ['mcp__harness-design-system'] : [])
+      ])
+    }
+  )
+
+  it('retains unarchived failures across rescores and supports old results directories', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'eval-results-'))
+    try {
+      const failures = [{ name: 'mcp-task1-run2', message: 'mcp-task1-run2 (scratch): archive failed' }]
+      expect(loadJobFailures(dir, [job])).toEqual([])
+      saveJobFailures(dir, failures)
+      expect(loadJobFailures(dir, [job])).toEqual(failures)
+      expect(loadJobFailures(dir, [job, { ...job, run: 2 }])).toEqual([])
+      writeFileSync(join(dir, 'job-failures.json'), '[1]')
+      expect(() => loadJobFailures(dir, [job])).toThrow(/Invalid job failures/)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it.each([1, 2])('continues after a job throws with %i workers', async concurrency => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const jobs = [1, 2, 3].map(run => ({ ...job, run }))
+      const batch = await runJobs(jobs, concurrency, async item => {
+        if (item.run === 2) throw new Error('archive failed')
+        return item.run
+      })
+      expect(batch.completed.sort()).toEqual([1, 3])
+      expect(batch.failures).toEqual([{ name: 'mcp-task1-run2', message: 'mcp-task1-run2 (scratch): archive failed' }])
+    } finally {
+      log.mockRestore()
+    }
+  })
+})
+
 describe('eval subprocesses', () => {
   afterEach(() => {
     vi.useRealTimers()
+    vi.restoreAllMocks()
     vi.clearAllMocks()
   })
 
@@ -86,9 +142,12 @@ describe('eval subprocesses', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('escalates a timeout when the child ignores SIGTERM and keeps its partial output', async () => {
+  it('escalates a timeout for the whole tree even when the leader exits early', async () => {
     vi.useFakeTimers()
+    const signal = vi.spyOn(process, 'kill').mockReturnValue(true)
     const child = Object.assign(new ChildProcess(), {
+      pid: 12345,
+      unref: vi.fn(),
       stdout: new PassThrough(),
       stderr: new PassThrough(),
       kill: vi.fn()
@@ -97,10 +156,15 @@ describe('eval subprocesses', () => {
     const result = runProcess('test', [], process.cwd())
     child.stdout.write('partial')
     vi.advanceTimersToNextTimer()
-    expect(child.kill).toHaveBeenNthCalledWith(1, 'SIGTERM')
+    child.emit('close', null, 'SIGTERM')
     vi.advanceTimersToNextTimer()
-    expect(child.kill).toHaveBeenNthCalledWith(2, 'SIGKILL')
-    child.emit('close', null, 'SIGKILL')
+    if (process.platform === 'win32') {
+      expect(spawnSync).toHaveBeenCalledWith('taskkill', ['/PID', '12345', '/T', '/F'], expect.anything())
+    } else {
+      expect(spawn).toHaveBeenCalledWith('test', [], expect.objectContaining({ detached: true }))
+      expect(signal).toHaveBeenNthCalledWith(1, -12345, 'SIGTERM')
+      expect(signal).toHaveBeenNthCalledWith(2, -12345, 'SIGKILL')
+    }
     await expect(result).resolves.toMatchObject({
       exitCode: null,
       stdout: 'partial',

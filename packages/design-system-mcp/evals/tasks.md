@@ -4,9 +4,9 @@
 
 **What a run looks like.**
 
-- A headless `claude -p` session, in a scratch app folder outside the canary repo. Its only MCP server is `harness-design-system`.
-- The folder has `node_modules/@harnessio/ui` (linked to `packages/ui/dist`) and React 17 types. "Check the installed type declarations" is then a real option, as it is in a consuming app.
-- Tell the agent not to read anything outside the scratch folder.
+- Each job starts `claude -p --restricted` in its own scratch app outside the Canary repo. Use Claude Code 2.1.248 or newer. The MCP arm loads only `harness-design-system`.
+- The folder has a copy of the `@harnessio/ui` declarations from `packages/ui/dist` and React 17 types. The agent can check those declarations as it would in a consuming app.
+- File tools can read and search the scratch app and edit its `.tsx` files. The runner disables shell tools and denies permission prompts.
 - The agent writes one `.tsx` file per task. Score each run with `tsc --noEmit`, the rule checks below, and the transcript of its tool calls.
 - Run each task 3 times on the same model. One run tells you little; a gap that shows up in 2 of 3 runs is real.
 - **Optional control arm:** the same tasks with the MCP disabled. This gives you the "with vs without" comparison for the review conversation.
@@ -187,7 +187,7 @@
   - raw `<input|textarea|select|label|button|table|dialog`
   - imports not from `@harnessio/ui/<entry>` (or the three allowed form packages, or `@tanstack/react-table` for the column and state types `DataTable` takes but `@harnessio/ui` doesn't re-export)
 
-**Runner failures.** If the agent fails or the compiler cannot grade an output, the runner finishes the other jobs, lists failures in `summary.md` and exits with a nonzero status. Failed jobs stay out of the guess log. Ordinary source errors still count toward the score.
+**Runner failures.** If setup, the agent, grading or archiving fails, the runner finishes the other jobs, lists failures in `summary.md` and exits with a nonzero status. Failed jobs stay out of the guess log. Ordinary source errors still count toward the score. Rescoring grades only complete archives and preserves the original failures for jobs without an archive in `job-failures.json`.
 
 **From the transcript, per component the agent touched:**
 

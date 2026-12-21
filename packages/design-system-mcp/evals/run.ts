@@ -2,9 +2,11 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   statSync,
   writeFileSync
 } from 'node:fs'
@@ -14,8 +16,18 @@ import { fileURLToPath } from 'node:url'
 
 import type { DesignSystemContent } from '../src/content'
 import { analyzeRun, parseTranscript, renderSummary, type RunAnalysis } from './analyze'
+import {
+  agentArgs,
+  jobName,
+  loadJobFailures,
+  runJobs,
+  saveJobFailures,
+  type Job,
+  type JobBatch,
+  type Task
+} from './jobs'
 import { parseOptions } from './options'
-import { runProcess, type ProcessResult } from './run-process'
+import { runProcess, stopRunningJobs, type ProcessResult } from './run-process'
 
 const evalsDir = dirname(fileURLToPath(import.meta.url))
 const packageDir = resolve(evalsDir, '..')
@@ -27,20 +39,6 @@ const serverCli = join(packageDir, 'dist/cli.js')
 
 const MCP_SENTENCE = 'Use the harness-design-system MCP for every component and design decision.'
 const CONTROL_SENTENCE = "Use the installed package's type declarations to choose components and props."
-const AGENT_TOOLS = ['mcp__harness-design-system', 'Read', 'Write', 'Edit', 'Glob', 'Grep']
-
-interface Task {
-  id: number
-  title: string
-  brief: string
-}
-
-interface Job {
-  task: Task
-  run: number
-  arm: 'mcp' | 'control'
-  dir: string
-}
 
 function loadTasks(): { wrapper: string; tasks: Task[] } {
   const markdown = readFileSync(join(evalsDir, 'tasks.md'), 'utf8')
@@ -122,7 +120,9 @@ function buildTemplate(root: string): string {
     join(root, 'settings.json'),
     JSON.stringify({
       permissions: {
-        deny: ['Read', 'Grep', 'Glob', 'Edit', 'Write'].map(tool => `${tool}(/${repoRoot}/**)`)
+        blockReadsOutsideWorkingDirectories: true,
+        blockWritesOutsideWorkingDirectories: true,
+        deny: ['Read', 'Edit'].map(tool => `${tool}(/${repoRoot}/**)`)
       }
     })
   )
@@ -136,27 +136,7 @@ function prepareJob(template: string, job: Job): void {
 }
 
 async function runAgent(root: string, job: Job, prompt: string, model?: string): Promise<void> {
-  const args = [
-    '-p',
-    prompt,
-    '--output-format',
-    'stream-json',
-    '--verbose',
-    '--mcp-config',
-    join(root, job.arm === 'mcp' ? 'mcp.json' : 'mcp-none.json'),
-    '--strict-mcp-config',
-    '--setting-sources',
-    'project',
-    '--settings',
-    join(root, 'settings.json'),
-    '--disable-slash-commands',
-    '--no-session-persistence',
-    '--permission-mode',
-    'dontAsk',
-    '--allowedTools',
-    ...(job.arm === 'mcp' ? AGENT_TOOLS : AGENT_TOOLS.slice(1)),
-    ...(model ? ['--model', model] : [])
-  ]
+  const args = agentArgs(root, job, prompt, model)
   const result = await runProcess('claude', args, job.dir)
   const status = result.failure ?? `exit ${result.exitCode}`
   writeFileSync(join(job.dir, 'transcript.jsonl'), result.stdout)
@@ -222,22 +202,23 @@ async function grade(job: Job, content: DesignSystemContent): Promise<RunAnalysi
   return analysis
 }
 
-async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void>): Promise<void> {
-  const queue = [...items]
-  const workers = Array.from({ length: Math.min(size, queue.length) }, async () => {
-    for (let item = queue.shift(); item !== undefined; item = queue.shift()) await work(item)
-  })
-  await Promise.all(workers)
-}
-
-function writeSummary(dir: string, analyses: RunAnalysis[], content: DesignSystemContent): void {
-  if (!analyses.length) throw new Error(`No runs found in ${dir}`)
+function writeSummary(dir: string, batch: JobBatch<RunAnalysis>, content: DesignSystemContent): void {
+  const { completed, failures } = batch
+  const total = completed.length + failures.length
+  if (!total) throw new Error(`No runs found in ${dir}`)
   const file = join(dir, 'summary.md')
-  writeFileSync(file, renderSummary(analyses, content))
+  writeFileSync(
+    file,
+    renderSummary(
+      completed,
+      content,
+      failures.map(failure => failure.message)
+    )
+  )
   console.log(`Summary: ${file}`)
-  const failed = analyses.filter(run => run.agentFailure || run.tscFailure)
-  if (failed.length) {
-    console.error(`Runner failures in ${failed.length} of ${analyses.length} runs. See summary.md for details.`)
+  const failed = failures.length + completed.filter(run => run.agentFailure || run.tscFailure).length
+  if (failed) {
+    console.error(`Runner failures in ${failed} of ${total} runs. See summary.md for details.`)
     process.exitCode = 1
   }
 }
@@ -267,10 +248,12 @@ async function main(): Promise<void> {
 
   if (options.rescore) {
     const resultsDir = resolve(options.rescore)
-    const analyses: RunAnalysis[] = []
-    for (const job of jobsIn(resultsDir, tasks)) analyses.push(await grade(job, content))
-    writeSummary(resultsDir, analyses, content)
-    console.log(`Rescored ${analyses.length} runs`)
+    const archived = jobsIn(resultsDir, tasks)
+    const previousFailures = loadJobFailures(resultsDir, archived)
+    const batch = await runJobs(archived, 1, job => grade(job, content))
+    batch.failures.push(...previousFailures)
+    writeSummary(resultsDir, batch, content)
+    console.log(`Rescored ${batch.completed.length} runs`)
     return
   }
 
@@ -279,8 +262,8 @@ async function main(): Promise<void> {
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')
   const resultsDir = join(evalsDir, 'results', stamp)
-  const sandboxRoot = join(tmpdir(), `ds-mcp-evals-${stamp}`)
-  mkdirSync(resultsDir, { recursive: true })
+  const sandboxRoot = mkdtempSync(join(tmpdir(), 'ds-mcp-evals-'))
+  mkdirSync(join(resultsDir, 'runs'), { recursive: true })
   const template = buildTemplate(sandboxRoot)
 
   const jobs: Job[] = arms.flatMap(arm =>
@@ -295,26 +278,34 @@ async function main(): Promise<void> {
   )
   console.log(`${jobs.length} runs, ${options.concurrency} at a time. Sandbox: ${sandboxRoot}`)
 
-  const analyses: RunAnalysis[] = []
-  await pool(jobs, options.concurrency, async job => {
+  const batch = await runJobs(jobs, options.concurrency, async job => {
     prepareJob(template, job)
-    writeFileSync(join(job.dir, 'prompt.txt'), buildPrompt(wrapper, job))
-    await runAgent(sandboxRoot, job, buildPrompt(wrapper, job), options.model)
+    const prompt = buildPrompt(wrapper, job)
+    writeFileSync(join(job.dir, 'prompt.txt'), prompt)
+    await runAgent(sandboxRoot, job, prompt, options.model)
     const analysis = await grade(job, content)
-    analyses.push(analysis)
-    const name = `${job.arm}-task${job.task.id}-run${job.run}`
-    cpSync(job.dir, join(resultsDir, 'runs', name), {
+    const name = jobName(job)
+    const archive = join(resultsDir, 'runs', name)
+    // Only publish a complete job to --rescore.
+    cpSync(job.dir, `${archive}.partial`, {
       recursive: true,
       filter: source => !source.endsWith('node_modules')
     })
+    renameSync(`${archive}.partial`, archive)
     const failure = analysis.agentFailure ?? analysis.tscFailure
     if (failure) console.error(`failed ${name}: ${failure}`)
     else
       console.log(`done ${name}: ${analysis.tscErrors.length} type errors, ${analysis.ruleBreaks.length} rule breaks`)
+    return analysis
   })
 
-  writeSummary(resultsDir, analyses, content)
+  saveJobFailures(resultsDir, batch.failures)
+  writeSummary(resultsDir, batch, content)
 }
+
+process.once('SIGINT', () => process.exit(130))
+process.once('SIGTERM', () => process.exit(143))
+process.once('exit', stopRunningJobs)
 
 main().catch(error => {
   console.error(error instanceof Error ? error.message : error)

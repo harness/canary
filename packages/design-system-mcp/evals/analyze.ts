@@ -72,6 +72,12 @@ export interface RunAnalysis {
 
 const IGNORED_PROPS = new Set(['key', 'ref'])
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+
+const finiteNumber = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) ? value : undefined
+
 export function parseTranscript(path: string): Transcript {
   const lines = readFileSync(path, 'utf8').split('\n').filter(Boolean)
   const calls = new Map<string, ToolCall>()
@@ -82,27 +88,31 @@ export function parseTranscript(path: string): Transcript {
   let durationMs: number | undefined
 
   for (const line of lines) {
-    let event: any
+    let event: unknown
     try {
       event = JSON.parse(line)
     } catch {
       continue
     }
+    if (!isRecord(event)) continue
     if (event.type === 'result') {
       finalText = typeof event.result === 'string' ? event.result : ''
-      turns = event.num_turns
-      costUsd = event.total_cost_usd
-      durationMs = event.duration_ms
+      turns = finiteNumber(event.num_turns)
+      costUsd = finiteNumber(event.total_cost_usd)
+      durationMs = finiteNumber(event.duration_ms)
       continue
     }
-    const blocks: any[] = Array.isArray(event.message?.content) ? event.message.content : []
-    for (const block of blocks) {
-      if (block.type === 'tool_use') {
-        calls.set(block.id, { name: block.name, input: block.input ?? {}, result: '', isError: false })
+    if (!isRecord(event.message) || !Array.isArray(event.message.content)) continue
+    for (const block of event.message.content) {
+      if (!isRecord(block)) continue
+      if (block.type === 'tool_use' && typeof block.id === 'string' && typeof block.name === 'string') {
+        const input = isRecord(block.input) ? block.input : {}
+        calls.set(block.id, { name: block.name, input, result: '', isError: false })
         order.push(block.id)
       }
-      if (block.type === 'tool_result' && calls.has(block.tool_use_id)) {
-        const call = calls.get(block.tool_use_id)!
+      if (block.type === 'tool_result' && typeof block.tool_use_id === 'string') {
+        const call = calls.get(block.tool_use_id)
+        if (!call) continue
         call.result = resultText(block.content)
         call.isError = Boolean(block.is_error)
       }
@@ -195,9 +205,35 @@ const fullDoc = (content: DesignSystemContent, name: string): string => {
 
 const mentionsProp = (text: string, prop: string): boolean => text.includes(`\`${prop}\``) || text.includes(`${prop}=`)
 
-const inExample = (text: string, tag: JsxTag, prop: string): boolean => {
-  const name = tag.member ? `${tag.component}\\.${tag.member}` : `${tag.component}(?![.\\w])`
-  return new RegExp(`<${name}[^>]*\\b${prop.replace(/[-:]/g, '\\$&')}=`).test(text)
+const propKey = (tag: JsxTag, prop: string): string => `${tag.component}.${tag.member ?? ''}.${prop}`
+
+function exampleProps(calls: ToolCall[]): Set<string> {
+  const props = new Set<string>()
+  for (const call of calls) {
+    if (call.isError) continue
+    // Keep fenced examples intact, including any template strings inside them.
+    const snippets = call.result
+      .split('```')
+      .flatMap((block, i) => (i % 2 ? [block.replace(/^\w*\r?\n/, '')] : block.split('`')))
+    for (const code of snippets) {
+      if (!code.includes('<')) continue
+      // Guidelines also pair setup code with a standalone JSX example. Without a
+      // statement boundary TypeScript can interpret the opening tag as a comparison.
+      const standalone = code.split(/\r?\n[ \t]*\r?\n(?=[ \t]*<[A-Z])/).slice(1)
+      for (const tag of [code, ...standalone].flatMap(scanJsx)) {
+        for (const prop of tag.props) props.add(propKey(tag, prop))
+      }
+    }
+  }
+  return props
+}
+
+function mentionsName(text: string, name: string): boolean {
+  if (!name) return false
+  for (let i = text.indexOf(name); i !== -1; i = text.indexOf(name, i + 1)) {
+    if (!/[\w$]/.test(text[i - 1] ?? '') && !/[\w$]/.test(text[i + name.length] ?? '')) return true
+  }
+  return false
 }
 
 export function analyzeRun(options: {
@@ -221,7 +257,7 @@ export function analyzeRun(options: {
     const name = resolveComponent(content, String(call.input.name ?? ''))
     if (name) fetched.set(name, `${fetched.get(name) ?? ''}\n${call.result}`)
   }
-  const allMcpText = mcpCalls.map(call => call.result).join('\n')
+  const examples = exampleProps(mcpCalls)
 
   const tags = scanJsx(source).filter(tag => content.components[tag.component])
   // Visit inner tags first when a diagnostic also lies inside an outer tag's prop expression.
@@ -243,12 +279,12 @@ export function analyzeRun(options: {
   const props: PropUse[] = []
   for (const tag of tags) {
     for (const prop of tag.props) {
-      const key = `${tag.component}.${tag.member ?? ''}.${prop}`
+      const key = propKey(tag, prop)
       if (IGNORED_PROPS.has(prop) || prop.startsWith('data-') || seen.has(key)) continue
       seen.add(key)
       const readText = fetched.get(tag.component) ?? ''
       const status: PropStatus =
-        mentionsProp(readText, prop) || inExample(allMcpText, tag, prop)
+        mentionsProp(readText, prop) || examples.has(key)
           ? 'read'
           : mentionsProp(fullDoc(content, tag.component), prop)
             ? 'unread'
@@ -290,9 +326,7 @@ export function analyzeRun(options: {
       .map(call => `${call.name} ${JSON.stringify(call.input).slice(0, 160)}`),
     components,
     props,
-    reportMentions: Object.keys(content.components).filter(name =>
-      new RegExp(`\\b${name}\\b`).test(transcript.finalText)
-    ),
+    reportMentions: Object.keys(content.components).filter(name => mentionsName(transcript.finalText, name)),
     finalText: transcript.finalText,
     turns: transcript.turns,
     costUsd: transcript.costUsd,
@@ -343,7 +377,7 @@ const table = (header: string[], rows: (string | number)[][]): string =>
     ...rows.map(row => `| ${row.join(' | ')} |`)
   ].join('\n')
 
-export function renderSummary(runs: RunAnalysis[], content: DesignSystemContent): string {
+export function renderSummary(runs: RunAnalysis[], content: DesignSystemContent, jobFailures: string[] = []): string {
   const sorted = [...runs].sort((a, b) => a.arm.localeCompare(b.arm) || a.task - b.task || a.run - b.run)
   const runRows = sorted.map(run => [
     run.arm,
@@ -387,6 +421,7 @@ export function renderSummary(runs: RunAnalysis[], content: DesignSystemContent)
       .filter(Boolean)
       .map(reason => `- ${run.arm} task ${run.task} run ${run.run}: ${reason}`)
   )
+  failures.push(...jobFailures.map(message => `- ${message}`))
   if (failures.length) sections.push('**Runner failures** (excluded from the guess log)', failures.join('\n'))
 
   for (const arm of ['mcp', 'control'] as const) {

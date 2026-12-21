@@ -2,3 +2,5 @@ coverage/
 dist
 node_modules
 .env
+# Build output of scripts/compile-agent-catalog.mjs. Sources are listed in packages/design-system-mcp/AGENTS.md.
+catalog/generated/agent/

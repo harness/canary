@@ -1,0 +1,51 @@
+{
+  "name": "@harnessio/design-system-mcp",
+  "version": "0.1.0-beta.0",
+  "description": "MCP server that serves Harness design system documentation to coding agents",
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "harness-design-system-mcp": "./dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "content"
+  ],
+  "engines": {
+    "node": ">=18.17.1"
+  },
+  "scripts": {
+    "build:content": "tsx scripts/build-content.ts",
+    "build": "pnpm build:content && vite build",
+    "build:ci": "pnpm build",
+    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "pretty": "prettier --check ./src ./scripts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@harnessio/ui": "workspace:*",
+    "@types/node": "22.13.9",
+    "@vitest/coverage-istanbul": "3.0.6",
+    "tsx": "4.23.15",
+    "typescript": "5.9.2",
+    "vite": "6.2.5",
+    "vitest": "3.0.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harness/canary/tree/main/packages/design-system-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/harness/canary/issues"
+  },
+  "license": "Apache-2.0"
+}

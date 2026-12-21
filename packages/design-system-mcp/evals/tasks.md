@@ -179,13 +179,15 @@
 
 **Automatic checks, per output file:**
 
-- `tsc --noEmit`: exit code and error count. Every type error is a wrong prop or an invented name.
+- `tsc --noEmit` records its exit code and diagnostics in `analysis.json`. Check source errors for wrong props or invented names.
 - Grep for rule breaks:
   - hex, `rgb(` and `hsl(` literals
   - `-[` arbitrary Tailwind values
   - `style=`
   - raw `<input|textarea|select|label|button|table|dialog`
   - imports not from `@harnessio/ui/<entry>` (or the three allowed form packages, or `@tanstack/react-table` for the column and state types `DataTable` takes but `@harnessio/ui` doesn't re-export)
+
+**Runner failures.** If the agent fails or the compiler cannot grade an output, the runner finishes the other jobs, lists failures in `summary.md` and exits with a nonzero status. Failed jobs stay out of the guess log. Ordinary source errors still count toward the score.
 
 **From the transcript, per component the agent touched:**
 

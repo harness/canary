@@ -1,4 +1,3 @@
-import { spawn } from 'node:child_process'
 import {
   cpSync,
   existsSync,
@@ -12,10 +11,11 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseArgs } from 'node:util'
 
 import type { DesignSystemContent } from '../src/content'
 import { analyzeRun, parseTranscript, renderSummary, type RunAnalysis } from './analyze'
+import { parseOptions } from './options'
+import { runProcess, type ProcessResult } from './run-process'
 
 const evalsDir = dirname(fileURLToPath(import.meta.url))
 const packageDir = resolve(evalsDir, '..')
@@ -28,7 +28,6 @@ const serverCli = join(packageDir, 'dist/cli.js')
 const MCP_SENTENCE = 'Use the harness-design-system MCP for every component and design decision.'
 const CONTROL_SENTENCE = "Use the installed package's type declarations to choose components and props."
 const AGENT_TOOLS = ['mcp__harness-design-system', 'Read', 'Write', 'Edit', 'Glob', 'Grep']
-const RUN_TIMEOUT_MS = 15 * 60 * 1000
 
 interface Task {
   id: number
@@ -136,7 +135,7 @@ function prepareJob(template: string, job: Job): void {
   cpSync(join(template, 'package.json'), join(job.dir, 'package.json'))
 }
 
-function runAgent(root: string, job: Job, prompt: string, model?: string): Promise<void> {
+async function runAgent(root: string, job: Job, prompt: string, model?: string): Promise<void> {
   const args = [
     '-p',
     prompt,
@@ -158,23 +157,13 @@ function runAgent(root: string, job: Job, prompt: string, model?: string): Promi
     ...(job.arm === 'mcp' ? AGENT_TOOLS : AGENT_TOOLS.slice(1)),
     ...(model ? ['--model', model] : [])
   ]
-  return new Promise(done => {
-    const child = spawn('claude', args, { cwd: job.dir, stdio: ['ignore', 'pipe', 'pipe'] })
-    const chunks: Buffer[] = []
-    const errors: Buffer[] = []
-    child.stdout.on('data', chunk => chunks.push(chunk))
-    child.stderr.on('data', chunk => errors.push(chunk))
-    const timer = setTimeout(() => child.kill('SIGTERM'), RUN_TIMEOUT_MS)
-    child.on('close', code => {
-      clearTimeout(timer)
-      writeFileSync(join(job.dir, 'transcript.jsonl'), Buffer.concat(chunks))
-      writeFileSync(join(job.dir, 'agent-stderr.txt'), `exit ${code}\n${Buffer.concat(errors)}`)
-      done()
-    })
-  })
+  const result = await runProcess('claude', args, job.dir)
+  const status = result.failure ?? `exit ${result.exitCode}`
+  writeFileSync(join(job.dir, 'transcript.jsonl'), result.stdout)
+  writeFileSync(join(job.dir, 'agent-stderr.txt'), `${status}\n${result.stderr}`)
 }
 
-function typecheck(dir: string, files: string[]): Promise<string> {
+function typecheck(dir: string, files: string[]): Promise<ProcessResult> {
   writeFileSync(
     join(dir, 'tsconfig.grade.json'),
     JSON.stringify({
@@ -199,19 +188,21 @@ function typecheck(dir: string, files: string[]): Promise<string> {
       files
     })
   )
-  return new Promise(done => {
-    const child = spawn(tscBin, ['-p', 'tsconfig.grade.json'], { cwd: dir })
-    let output = ''
-    child.stdout.on('data', chunk => (output += chunk))
-    child.stderr.on('data', chunk => (output += chunk))
-    child.on('close', () => done(output))
-  })
+  return runProcess(tscBin, ['-p', 'tsconfig.grade.json', '--pretty', 'false'], dir)
+}
+
+function agentFailure(dir: string): string | undefined {
+  const path = join(dir, 'agent-stderr.txt')
+  if (!existsSync(path)) return
+  const [status] = readFileSync(path, 'utf8').split(/\r?\n/, 1)
+  if (status && status !== 'exit 0') return `claude: ${status}. See agent-stderr.txt for details.`
 }
 
 async function grade(job: Job, content: DesignSystemContent): Promise<RunAnalysis> {
   const outputs = readdirSync(job.dir).filter(file => file.endsWith('.tsx'))
   const outputFile = outputs.find(file => file === `Task${job.task.id}.tsx`) ?? outputs[0]
-  const tscOutput = outputFile ? await typecheck(job.dir, [outputFile]) : ''
+  const tsc = outputFile ? await typecheck(job.dir, [outputFile]) : undefined
+  const tscOutput = [tsc?.stdout, tsc?.stderr, tsc?.failure].filter(Boolean).join('\n')
   writeFileSync(join(job.dir, 'tsc.txt'), tscOutput)
   const transcriptPath = join(job.dir, 'transcript.jsonl')
   const analysis = analyzeRun({
@@ -222,6 +213,9 @@ async function grade(job: Job, content: DesignSystemContent): Promise<RunAnalysi
     source: outputFile ? readFileSync(join(job.dir, outputFile), 'utf8') : undefined,
     outputFile,
     tscOutput,
+    tscExitCode: tsc?.exitCode,
+    tscFailure: tsc?.failure && `tsc: ${tsc.failure}`,
+    agentFailure: agentFailure(job.dir),
     content
   })
   writeFileSync(join(job.dir, 'analysis.json'), JSON.stringify(analysis, null, 2))
@@ -236,9 +230,16 @@ async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void
   await Promise.all(workers)
 }
 
-function parseList(value: string | undefined, all: number[]): number[] {
-  if (!value) return all
-  return value.split(',').map(part => Number(part.trim()))
+function writeSummary(dir: string, analyses: RunAnalysis[], content: DesignSystemContent): void {
+  if (!analyses.length) throw new Error(`No runs found in ${dir}`)
+  const file = join(dir, 'summary.md')
+  writeFileSync(file, renderSummary(analyses, content))
+  console.log(`Summary: ${file}`)
+  const failed = analyses.filter(run => run.agentFailure || run.tscFailure)
+  if (failed.length) {
+    console.error(`Runner failures in ${failed.length} of ${analyses.length} runs. See summary.md for details.`)
+    process.exitCode = 1
+  }
 }
 
 function loadContent(): DesignSystemContent {
@@ -257,35 +258,24 @@ function jobsIn(resultsDir: string, tasks: Task[]): Job[] {
 }
 
 async function main(): Promise<void> {
-  const { values } = parseArgs({
-    options: {
-      tasks: { type: 'string' },
-      runs: { type: 'string', default: '3' },
-      concurrency: { type: 'string', default: '3' },
-      model: { type: 'string' },
-      control: { type: 'boolean', default: false },
-      rescore: { type: 'string' }
-    }
-  })
-  const content = loadContent()
   const { wrapper, tasks } = loadTasks()
+  const options = parseOptions(
+    process.argv.slice(2),
+    tasks.map(task => task.id)
+  )
+  const content = loadContent()
 
-  if (values.rescore) {
-    const resultsDir = resolve(values.rescore)
+  if (options.rescore) {
+    const resultsDir = resolve(options.rescore)
     const analyses: RunAnalysis[] = []
     for (const job of jobsIn(resultsDir, tasks)) analyses.push(await grade(job, content))
-    writeFileSync(join(resultsDir, 'summary.md'), renderSummary(analyses, content))
-    console.log(`Rescored ${analyses.length} runs: ${join(resultsDir, 'summary.md')}`)
+    writeSummary(resultsDir, analyses, content)
+    console.log(`Rescored ${analyses.length} runs`)
     return
   }
 
-  const taskIds = parseList(
-    values.tasks,
-    tasks.map(task => task.id)
-  )
-  const selected = tasks.filter(task => taskIds.includes(task.id))
-  const runCount = Number(values.runs)
-  const arms: Job['arm'][] = values.control ? ['mcp', 'control'] : ['mcp']
+  const selected = tasks.filter(task => options.tasks.includes(task.id))
+  const arms: Job['arm'][] = options.control ? ['mcp', 'control'] : ['mcp']
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')
   const resultsDir = join(evalsDir, 'results', stamp)
@@ -295,7 +285,7 @@ async function main(): Promise<void> {
 
   const jobs: Job[] = arms.flatMap(arm =>
     selected.flatMap(task =>
-      Array.from({ length: runCount }, (_, index) => ({
+      Array.from({ length: options.runs }, (_, index) => ({
         arm,
         task,
         run: index + 1,
@@ -303,13 +293,13 @@ async function main(): Promise<void> {
       }))
     )
   )
-  console.log(`${jobs.length} runs, ${values.concurrency} at a time. Sandbox: ${sandboxRoot}`)
+  console.log(`${jobs.length} runs, ${options.concurrency} at a time. Sandbox: ${sandboxRoot}`)
 
   const analyses: RunAnalysis[] = []
-  await pool(jobs, Number(values.concurrency), async job => {
+  await pool(jobs, options.concurrency, async job => {
     prepareJob(template, job)
     writeFileSync(join(job.dir, 'prompt.txt'), buildPrompt(wrapper, job))
-    await runAgent(sandboxRoot, job, buildPrompt(wrapper, job), values.model)
+    await runAgent(sandboxRoot, job, buildPrompt(wrapper, job), options.model)
     const analysis = await grade(job, content)
     analyses.push(analysis)
     const name = `${job.arm}-task${job.task.id}-run${job.run}`
@@ -317,11 +307,13 @@ async function main(): Promise<void> {
       recursive: true,
       filter: source => !source.endsWith('node_modules')
     })
-    console.log(`done ${name}: ${analysis.tscErrors.length} type errors, ${analysis.ruleBreaks.length} rule breaks`)
+    const failure = analysis.agentFailure ?? analysis.tscFailure
+    if (failure) console.error(`failed ${name}: ${failure}`)
+    else
+      console.log(`done ${name}: ${analysis.tscErrors.length} type errors, ${analysis.ruleBreaks.length} rule breaks`)
   })
 
-  writeFileSync(join(resultsDir, 'summary.md'), renderSummary(analyses, content))
-  console.log(`Summary: ${join(resultsDir, 'summary.md')}`)
+  writeSummary(resultsDir, analyses, content)
 }
 
 main().catch(error => {

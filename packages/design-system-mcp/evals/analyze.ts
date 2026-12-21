@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 
+import * as ts from 'typescript'
+
 import type { DesignSystemContent } from '../src/content'
 
 export interface ToolCall {
@@ -22,7 +24,9 @@ export interface JsxTag {
   member?: string
   props: string[]
   startLine: number
+  startColumn: number
   endLine: number
+  endColumn: number
 }
 
 export type PropStatus = 'read' | 'unread' | 'undocumented'
@@ -36,7 +40,9 @@ export interface PropUse {
 }
 
 export interface TypeError {
-  line: number
+  file?: string
+  line?: number
+  column?: number
   code: string
   message: string
   component?: string
@@ -47,6 +53,9 @@ export interface RunAnalysis {
   run: number
   arm: 'mcp' | 'control'
   outputFile?: string
+  agentFailure?: string
+  tscFailure?: string
+  tscExitCode?: number | null
   tscErrors: TypeError[]
   ruleBreaks: string[]
   mcpCalls: string[]
@@ -109,73 +118,48 @@ function resultText(content: unknown): string {
 }
 
 export function scanJsx(source: string): JsxTag[] {
+  const file = ts.createSourceFile('output.tsx', source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX)
   const tags: JsxTag[] = []
-  const opener = /<([A-Z][A-Za-z0-9]*)(?:\.([A-Z][A-Za-z0-9]*))?(?=[\s/>])/g
-  let match: RegExpExecArray | null
-  while ((match = opener.exec(source))) {
-    const { props, end } = readAttributes(source, opener.lastIndex)
-    tags.push({
-      component: match[1],
-      member: match[2],
-      props,
-      startLine: lineAt(source, match.index),
-      endLine: lineAt(source, end)
-    })
+  function visit(node: ts.Node): void {
+    if (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) {
+      const match = /^([A-Z]\w*)(?:\.([A-Z]\w*))?$/.exec(node.tagName.getText(file))
+      if (match) {
+        const start = file.getLineAndCharacterOfPosition(node.getStart(file))
+        const end = file.getLineAndCharacterOfPosition(node.end)
+        tags.push({
+          component: match[1],
+          member: match[2],
+          props: node.attributes.properties.filter(ts.isJsxAttribute).map(prop => prop.name.getText(file)),
+          startLine: start.line + 1,
+          startColumn: start.character + 1,
+          endLine: end.line + 1,
+          endColumn: end.character + 1
+        })
+      }
+    }
+    ts.forEachChild(node, visit)
   }
+  visit(file)
   return tags
 }
 
-function readAttributes(source: string, from: number): { props: string[]; end: number } {
-  const props: string[] = []
-  let i = from
-  while (i < source.length) {
-    const char = source[i]
-    if (/\s/.test(char)) {
-      i++
-      continue
-    }
-    if (char === '>' || source.startsWith('/>', i)) return { props, end: i }
-    if (char === '{') {
-      i = skipBalanced(source, i)
-      continue
-    }
-    const name = /^[A-Za-z_][\w:-]*/.exec(source.slice(i))
-    if (!name) return { props, end: i }
-    props.push(name[0])
-    i += name[0].length
-    if (source[i] !== '=') continue
-    i++
-    if (source[i] === '"' || source[i] === "'") i = source.indexOf(source[i], i + 1) + 1
-    else if (source[i] === '{') i = skipBalanced(source, i)
-  }
-  return { props, end: i }
-}
-
-function skipBalanced(source: string, from: number): number {
-  let depth = 0
-  for (let i = from; i < source.length; i++) {
-    const char = source[i]
-    if (char === '"' || char === "'" || char === '`') {
-      i = source.indexOf(char, i + 1)
-      if (i === -1) return source.length
-      continue
-    }
-    if (char === '{') depth++
-    if (char === '}') depth--
-    if (depth === 0) return i + 1
-  }
-  return source.length
-}
-
-const lineAt = (source: string, index: number): number => source.slice(0, index).split('\n').length
-
 export function parseTscOutput(output: string): TypeError[] {
   const errors: TypeError[] = []
-  for (const line of output.split('\n')) {
-    const match = /\((\d+),\d+\): error (TS\d+): (.*)$/.exec(line)
-    if (match) errors.push({ line: Number(match[1]), code: match[2], message: match[3] })
+  for (const line of output.split(/\r?\n/)) {
+    const match = /^(?:(.+)\((\d+),(\d+)\):\s*)?error (TS\d+): (.*)$/.exec(line)
+    if (!match) continue
+    const [, file, row, column, code, message] = match
+    errors.push(file ? { file, line: Number(row), column: Number(column), code, message } : { code, message })
   }
   return errors
+}
+
+function containsError(tag: JsxTag, { line, column }: TypeError): boolean {
+  if (!line || !column) return false
+  return (
+    (line > tag.startLine || (line === tag.startLine && column >= tag.startColumn)) &&
+    (line < tag.endLine || (line === tag.endLine && column < tag.endColumn))
+  )
 }
 
 export function checkRules(source: string): string[] {
@@ -224,6 +208,9 @@ export function analyzeRun(options: {
   source?: string
   outputFile?: string
   tscOutput: string
+  tscExitCode?: number | null
+  tscFailure?: string
+  agentFailure?: string
   content: DesignSystemContent
 }): RunAnalysis {
   const { transcript, source = '', content } = options
@@ -237,10 +224,20 @@ export function analyzeRun(options: {
   const allMcpText = mcpCalls.map(call => call.result).join('\n')
 
   const tags = scanJsx(source).filter(tag => content.components[tag.component])
-  const tscErrors = parseTscOutput(options.tscOutput).map(error => ({
-    ...error,
-    component: tags.find(tag => error.line >= tag.startLine && error.line <= tag.endLine)?.component
-  }))
+  // Visit inner tags first when a diagnostic also lies inside an outer tag's prop expression.
+  const innerFirst = [...tags].reverse()
+  const tscErrors = parseTscOutput(options.tscOutput)
+  for (const error of tscErrors) {
+    if (options.outputFile && error.file !== options.outputFile) continue
+    error.component = innerFirst.find(tag => containsError(tag, error))?.component
+  }
+  const { tscExitCode } = options
+  const configError = tscErrors.some(error => !error.file || error.file.endsWith('.json'))
+  let tscFailure = options.tscFailure
+  if (!tscFailure && tscExitCode !== undefined && tscExitCode !== 0 && (!tscErrors.length || configError)) {
+    const reason = tscExitCode === null ? 'did not complete' : `exited with code ${tscExitCode}`
+    tscFailure = `tsc ${reason}. See tsc.txt for details.`
+  }
 
   const seen = new Set<string>()
   const props: PropUse[] = []
@@ -257,18 +254,20 @@ export function analyzeRun(options: {
             ? 'unread'
             : 'undocumented'
       const typeError = tscErrors.some(
-        error => error.line >= tag.startLine && error.line <= tag.endLine && error.message.includes(`'${prop}'`)
+        error => error.component === tag.component && containsError(tag, error) && error.message.includes(`'${prop}'`)
       )
       props.push({ component: tag.component, member: tag.member, prop, status, typeError })
     }
   }
 
   const components = [...new Set(tags.map(tag => tag.component))]
+  const longestFirst = [...components].sort((a, b) => b.length - a.length)
   const dtsLookups = transcript.calls
     .filter(call => ['Read', 'Grep', 'Glob'].includes(call.name))
     .map(call => {
       const target = String(call.input.file_path ?? call.input.path ?? '') + ' ' + String(call.input.pattern ?? '')
-      return { tool: call.name, target: target.trim(), component: components.find(name => target.includes(name)) }
+      const words = new Set(target.match(/[\w$]+/g))
+      return { tool: call.name, target: target.trim(), component: longestFirst.find(name => words.has(name)) }
     })
     .filter(lookup => lookup.target.includes('node_modules') || lookup.target.includes('.d.ts'))
 
@@ -277,6 +276,9 @@ export function analyzeRun(options: {
     run: options.run,
     arm: options.arm,
     outputFile: options.outputFile,
+    agentFailure: options.agentFailure,
+    tscFailure,
+    tscExitCode,
     tscErrors,
     ruleBreaks: source ? checkRules(source) : ['no-output'],
     mcpCalls: mcpCalls.map(
@@ -348,7 +350,7 @@ export function renderSummary(runs: RunAnalysis[], content: DesignSystemContent)
     run.task,
     run.run,
     run.outputFile ? 'yes' : 'no',
-    run.tscErrors.length,
+    run.tscFailure ? 'failed' : run.outputFile ? run.tscErrors.length : '-',
     run.ruleBreaks.join(', ') || '-',
     run.mcpCalls.length,
     run.dtsLookups.length,
@@ -380,8 +382,15 @@ export function renderSummary(runs: RunAnalysis[], content: DesignSystemContent)
     )
   ]
 
+  const failures = sorted.flatMap(run =>
+    [run.agentFailure, run.tscFailure]
+      .filter(Boolean)
+      .map(reason => `- ${run.arm} task ${run.task} run ${run.run}: ${reason}`)
+  )
+  if (failures.length) sections.push('**Runner failures** (excluded from the guess log)', failures.join('\n'))
+
   for (const arm of ['mcp', 'control'] as const) {
-    const armRuns = runs.filter(run => run.arm === arm)
+    const armRuns = runs.filter(run => run.arm === arm && !run.agentFailure && !run.tscFailure)
     if (armRuns.length === 0) continue
     const rows = guessLog(armRuns, content)
     sections.push(
@@ -424,13 +433,13 @@ export function renderSummary(runs: RunAnalysis[], content: DesignSystemContent)
         `${p.component}${p.member ? `.${p.member}` : ''}`,
         `\`${p.prop}\``,
         p.status,
-        p.typeError ? 'yes' : 'no'
+        run.tscFailure ? 'unknown' : p.typeError ? 'yes' : 'no'
       ])
   )
   if (notRead.length) {
     sections.push(
       '**Props the agent used without reading them in the MCP**',
-      '`unread`: in the MCP docs, but the agent never fetched them. `undocumented`: not in the MCP docs at all; with no type error this is a real prop the docs are missing.',
+      '`unread` props appear in docs the agent did not fetch. `undocumented` props are absent from the docs. Check the declarations to verify support.',
       table(['Arm', 'Task', 'Run', 'Component', 'Prop', 'Status', 'Type error'], notRead)
     )
   }
@@ -440,14 +449,14 @@ export function renderSummary(runs: RunAnalysis[], content: DesignSystemContent)
       run.arm,
       run.task,
       run.run,
-      error.line,
+      error.file ? `${error.file}:${error.line}:${error.column}` : '-',
       error.code,
       error.component ?? '-',
       error.message.replace(/\|/g, '\\|')
     ])
   )
   if (errors.length)
-    sections.push('**Type errors**', table(['Arm', 'Task', 'Run', 'Line', 'Code', 'Component', 'Message'], errors))
+    sections.push('**Type errors**', table(['Arm', 'Task', 'Run', 'Location', 'Code', 'Component', 'Message'], errors))
 
   const denied = runs.flatMap(run =>
     run.deniedCalls.map(call => `- ${run.arm} task ${run.task} run ${run.run}: ${call}`)

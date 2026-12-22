@@ -9,6 +9,10 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     include: ['src/**/*.test.{ts,tsx}'],
+    coverage: {
+      provider: 'istanbul',
+      include: ['src']
+    },
     server: {
       deps: {
         inline: [/react/]
@@ -16,8 +20,15 @@ export default defineConfig({
     }
   },
   resolve: {
-    alias: {
-      '@views': resolve(__dirname, 'src')
-    }
+    alias: [
+      {
+        find: /^monaco-editor/,
+        replacement: resolve(__dirname, 'config/mocks/monaco-editor.ts')
+      },
+      {
+        find: '@views',
+        replacement: resolve(__dirname, 'src')
+      }
+    ]
   }
 })

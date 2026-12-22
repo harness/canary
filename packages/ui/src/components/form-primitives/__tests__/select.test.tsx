@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { fireEvent, render, RenderResult, screen } from '@testing-library/react'
+import { fireEvent, render, RenderResult, screen, waitFor } from '@testing-library/react'
 import { vi } from 'vitest'
 
 import { Select } from '../select'
@@ -318,6 +318,75 @@ describe('Select', () => {
       render(<Select ref={ref} options={options} />)
 
       expect(ref.current).toBeInstanceOf(HTMLButtonElement)
+    })
+  })
+
+  describe('Search', () => {
+    test('should ignore surrounding whitespace when filtering options', async () => {
+      const onSearch = vi.fn()
+      renderComponent({ allowSearch: true, onSearch })
+
+      fireEvent.keyDown(screen.getByRole('button'), { key: 'ArrowDown' })
+      fireEvent.change(screen.getByPlaceholderText('Search'), { target: { value: '  Option 1  ' } })
+
+      await waitFor(() => expect(onSearch).toHaveBeenCalledWith('  Option 1  '))
+      expect(screen.getByText('Option 1')).toBeInTheDocument()
+      expect(screen.queryByText('Option 2')).not.toBeInTheDocument()
+      expect(screen.queryByText('No results found')).not.toBeInTheDocument()
+    })
+
+    test('should show all options for a whitespace-only search', async () => {
+      const onSearch = vi.fn()
+      renderComponent({ allowSearch: true, onSearch })
+
+      fireEvent.keyDown(screen.getByRole('button'), { key: 'ArrowDown' })
+      fireEvent.change(screen.getByPlaceholderText('Search'), { target: { value: '   ' } })
+
+      await waitFor(() => expect(onSearch).toHaveBeenCalledWith('   '))
+      expect(screen.getByText('Option 1')).toBeInTheDocument()
+      expect(screen.getByText('Option 2')).toBeInTheDocument()
+      expect(screen.getByText('Option 3')).toBeInTheDocument()
+    })
+
+    test('should ignore surrounding whitespace when filtering grouped options', async () => {
+      const onSearch = vi.fn()
+      render(
+        <Select
+          allowSearch
+          onSearch={onSearch}
+          options={[
+            {
+              label: 'Group',
+              options: [{ label: 'Grouped option', value: 'grouped' }]
+            }
+          ]}
+        />
+      )
+
+      fireEvent.keyDown(screen.getByRole('button'), { key: 'ArrowDown' })
+      fireEvent.change(screen.getByPlaceholderText('Search'), { target: { value: '  Grouped option  ' } })
+
+      await waitFor(() => expect(onSearch).toHaveBeenCalledWith('  Grouped option  '))
+      expect(screen.getByText('Grouped option')).toBeInTheDocument()
+      expect(screen.queryByText('No results found')).not.toBeInTheDocument()
+    })
+
+    test('should ignore surrounding whitespace when filtering non-string labels by value', async () => {
+      const onSearch = vi.fn()
+      render(
+        <Select
+          allowSearch
+          onSearch={onSearch}
+          options={[{ label: <span>Visual label</span>, value: 'FallbackValue' }]}
+        />
+      )
+
+      fireEvent.keyDown(screen.getByRole('button'), { key: 'ArrowDown' })
+      fireEvent.change(screen.getByPlaceholderText('Search'), { target: { value: '  fallbackvalue  ' } })
+
+      await waitFor(() => expect(onSearch).toHaveBeenCalledWith('  fallbackvalue  '))
+      expect(screen.getByText('Visual label')).toBeInTheDocument()
+      expect(screen.queryByText('No results found')).not.toBeInTheDocument()
     })
   })
 

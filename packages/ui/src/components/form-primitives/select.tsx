@@ -242,7 +242,7 @@ function SelectInner<T = string>(props: SelectProps<T>, ref: ForwardedRef<HTMLBu
     }
 
     // Default search implementation
-    const searchLower = debouncedSearchQuery.toLowerCase()
+    const searchLower = debouncedSearchQuery.trim().toLowerCase()
 
     return options.reduce<SelectOption<T>[]>((acc, option) => {
       if (isSeparatorOption(option)) {

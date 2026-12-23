@@ -117,7 +117,13 @@ export const DrawerHeaderV2 = forwardRef<HTMLDivElement, DrawerHeaderV2Props>(
           />
           {!hideClose && (
             <DrawerPrimitive.Close asChild>
-              <Button className="cn-drawer-close-button" variant="ghost" iconOnly ignoreIconOnlyTooltip>
+              <Button
+                className="cn-drawer-close-button"
+                variant="ghost"
+                iconOnly
+                ignoreIconOnlyTooltip
+                aria-label="Close"
+              >
                 <IconV2 className="cn-drawer-close-button-icon" name="xmark" skipSize />
               </Button>
             </DrawerPrimitive.Close>

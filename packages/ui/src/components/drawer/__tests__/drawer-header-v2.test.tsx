@@ -182,11 +182,9 @@ describe('DrawerHeaderV2', () => {
     expect(container.querySelector('.cn-drawer-header-v2-icon')).toBeInTheDocument()
   })
 
-  test('renders close button by default', () => {
+  test('renders close button with an accessible name by default', () => {
     render(<HeaderV2 title="Build" />)
-    // DrawerPrimitive.Close with asChild renders children directly
-    // The Button inside should be rendered
-    expect(screen.getByRole('button')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
   })
 
   test('hides close button when hideClose=true', () => {

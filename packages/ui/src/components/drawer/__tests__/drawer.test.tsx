@@ -406,6 +406,7 @@ describe('Drawer', () => {
 
         const closeButton = container.querySelector('.cn-drawer-close-button')
         expect(closeButton).toBeInTheDocument()
+        expect(closeButton).toHaveAttribute('aria-label', 'Close')
       })
 
       test('should hide close button when hideClose is true', () => {

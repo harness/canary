@@ -373,6 +373,7 @@ export const MultiSelect = forwardRef<MultiSelectRef, MultiSelectProps>(
                         label={option.key}
                         value={option?.value || ''}
                         actionIcon={disabled ? undefined : 'xmark'}
+                        actionLabel={`Remove ${option.value || option.key}`}
                         onActionClick={() => handleUnselect(option)}
                         disabled={disabled}
                         title={option.title}

@@ -88,6 +88,14 @@ describe('MultiSelect', () => {
       expect(screen.getByText('option2')).toBeInTheDocument()
     })
 
+    test('should expose option-specific accessible names on remove buttons', () => {
+      const value = [mockOptions[0], mockOptions[1]]
+      renderComponent({ value })
+
+      expect(screen.getByRole('button', { name: 'Remove Option 1' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Remove Option 2' })).toBeInTheDocument()
+    })
+
     test('should call onChange when clicking available option', async () => {
       const handleChange = vi.fn()
       renderComponent({ onChange: handleChange })

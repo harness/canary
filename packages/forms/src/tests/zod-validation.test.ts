@@ -174,6 +174,32 @@ describe('Zod Validation System', () => {
       expect(invalidResult.success).toBe(false)
     })
 
+    it('should handle list inputs without nested input definitions', async () => {
+      const formDefinition: IFormDefinition = {
+        inputs: [
+          {
+            inputType: 'group',
+            path: 'email',
+            label: 'Email',
+            inputs: [
+              {
+                inputType: 'list',
+                path: 'recipients',
+                label: 'Recipients',
+                inputConfig: {}
+              }
+            ]
+          }
+        ]
+      }
+      const values = { email: { recipients: [{}] } }
+
+      const schema = getValidationSchema(formDefinition, values)
+      const result = await schema.safeParseAsync(values)
+
+      expect(result.success).toBe(true)
+    })
+
     // TODO: fix
     it.skip('should handle global validation configuration', async () => {
       const formDefinition: IFormDefinition = {

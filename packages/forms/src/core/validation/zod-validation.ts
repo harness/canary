@@ -439,7 +439,7 @@ function populateSchemaTreeRec<T = any>(
           (input.inputConfig as { inputs: (IInputDefinition & { relativePath: string })[] })?.inputs?.map(item => ({
             ...item,
             path: item.relativePath
-          })),
+          })) ?? [],
           values,
           options,
           utils

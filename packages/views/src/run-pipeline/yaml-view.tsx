@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { Problem, ProblemSeverity } from '@harnessio/ui/components'
-import { Resizable } from '@harnessio/ui/components'
 import {
   countProblems,
   monacoMarkers2Problems
@@ -9,7 +7,9 @@ import {
 import { UnifiedPipelineStudioProblemsPanel } from '@views/unified-pipeline-studio/components/panel/unified-pipeline-studio-problems-panel'
 import { editor } from 'monaco-editor'
 
-import { useYamlEditorContext, YamlEditor, YamlRevision } from '@harnessio/yaml-editor'
+import { Problem, ProblemSeverity, Resizable } from '@harnessio/ui/components'
+import { YamlEditor, type YamlRevision } from '@harnessio/yaml-editor'
+import { useYamlEditorContext } from '@harnessio/yaml-editor/context'
 
 import { monacoThemes } from '..'
 

@@ -1,4 +1,5 @@
-import { SelectorType, type InlineAction, type PathSelector } from '@harnessio/yaml-editor'
+import type { InlineAction, PathSelector } from '@harnessio/yaml-editor'
+import { SelectorType } from '@harnessio/yaml-editor/utils'
 
 export type InlineActionArgsType = {
   entityType: 'stages' | 'stage' | 'step' | 'inputs' | 'input' | 'group'

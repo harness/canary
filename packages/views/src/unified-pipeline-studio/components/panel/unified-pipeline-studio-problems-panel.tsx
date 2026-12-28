@@ -1,6 +1,5 @@
 import { NoProblemsFound, Problems } from '@harnessio/ui/components'
-
-import { useYamlEditorContext } from '@harnessio/yaml-editor'
+import { useYamlEditorContext } from '@harnessio/yaml-editor/context'
 
 export function UnifiedPipelineStudioProblemsPanel({ problems }: { problems: any }): JSX.Element {
   const { updateCursorPosition } = useYamlEditorContext()

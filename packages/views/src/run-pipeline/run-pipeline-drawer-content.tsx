@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react'
 
+import { InputFactory } from '@harnessio/forms'
 import { Button, ButtonLayout, Drawer, Skeleton, Text } from '@harnessio/ui/components'
 import { cn } from '@harnessio/ui/utils'
-
-import { InputFactory } from '@harnessio/forms'
-import { YamlRevision } from '@harnessio/yaml-editor'
+import type { YamlRevision } from '@harnessio/yaml-editor'
 
 import { PipelineInputDefinition, VisualYamlToggle, VisualYamlValue } from '..'
 import RunPipelineFormInputs from './run-pipeline-from-inputs'

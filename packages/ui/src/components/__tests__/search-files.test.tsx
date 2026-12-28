@@ -17,7 +17,7 @@ vi.mock('@/context', async importOriginal => {
 })
 
 // Mock useSearchableDropdownKeyboardNavigation
-vi.mock('@/components', async importOriginal => {
+vi.mock('../dropdown-menu', async importOriginal => {
   const actual = (await importOriginal()) as Record<string, unknown>
   return {
     ...actual,

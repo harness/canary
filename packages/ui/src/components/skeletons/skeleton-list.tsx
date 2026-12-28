@@ -1,7 +1,9 @@
 import { FC } from 'react'
 
-import { Skeleton, StackedList } from '@/components'
 import { cn } from '@utils/cn'
+
+import { StackedList } from '../stacked-list'
+import { Skeleton } from './index'
 
 export interface SkeletonListProps {
   className?: string

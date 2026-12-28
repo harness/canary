@@ -35,7 +35,7 @@ vi.mock('@utils/cn', () => ({
 }))
 
 // Mock avatarVariants from components
-vi.mock('@/components', () => ({
+vi.mock('../../avatar', () => ({
   avatarVariants: vi.fn()
 }))
 

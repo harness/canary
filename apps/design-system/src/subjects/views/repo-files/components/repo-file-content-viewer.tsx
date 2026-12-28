@@ -2,14 +2,8 @@ import { useState } from 'react'
 
 import { noop } from '@utils/viewUtils'
 
-import {
-  FileViewerControlBar,
-  GitCommitDialog,
-  GitCommitFormType,
-  MarkdownViewer,
-  Tabs,
-  ViewTypeValue
-} from '@harnessio/ui/components'
+import { FileViewerControlBar, GitCommitDialog, GitCommitFormType, Tabs, ViewTypeValue } from '@harnessio/ui/components'
+import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
 import { BlameEditor, CodeEditor } from '@harnessio/yaml-editor'
 
 import { themes } from '../theme/monaco-theme'

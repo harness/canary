@@ -8,7 +8,7 @@ import { FileEditorControlBar } from './file-editor-control-bar'
 import { FileViewerControlBar } from './file-viewer-control-bar'
 
 // Mock dependencies
-vi.mock('@/components', () => ({
+vi.mock('../stacked-list', () => ({
   StackedList: {
     Root: ({ children, rounded }: any) => (
       <div data-testid="stacked-list-root" data-rounded={rounded}>
@@ -25,7 +25,10 @@ vi.mock('@/components', () => ({
         {title}
       </div>
     )
-  },
+  }
+}))
+
+vi.mock('../tabs', () => ({
   Tabs: {
     List: ({ children, variant }: any) => (
       <div data-testid="tabs-list" data-variant={variant}>
@@ -37,14 +40,20 @@ vi.mock('@/components', () => ({
         {children}
       </button>
     )
-  },
+  }
+}))
+
+vi.mock('../dropdown-menu', () => ({
   DropdownMenu: {
     Item: ({ onSelect, title, children }: any) => (
       <button data-testid="dropdown-item" onClick={onSelect}>
         {children || title}
       </button>
     )
-  },
+  }
+}))
+
+vi.mock('../file-toolbar-actions', () => ({
   FileToolbarActions: ({ showEdit, onDownloadClick, onEditClick, additionalButtonsProps }: any) => (
     <div data-testid="file-toolbar-actions" data-show-edit={showEdit ? 'true' : 'false'}>
       <button data-testid="download-button" onClick={onDownloadClick}>
@@ -62,28 +71,46 @@ vi.mock('@/components', () => ({
         </button>
       ))}
     </div>
-  ),
-  IconV2: ({ name }: any) => <span data-testid="icon" data-name={name} />,
+  )
+}))
+
+vi.mock('../icon-v2/icon-v2', () => ({
+  IconV2: ({ name }: any) => <span data-testid="icon" data-name={name} />
+}))
+
+vi.mock('../layout', () => ({
   Layout: {
     Horizontal: ({ children, gap, align }: any) => (
       <div data-testid="layout-horizontal" data-gap={gap} data-align={align}>
         {children}
       </div>
     )
-  },
+  }
+}))
+
+vi.mock('../separator', () => ({
   Separator: ({ orientation, className }: any) => (
     <div data-testid="separator" data-orientation={orientation} className={className} />
-  ),
+  )
+}))
+
+vi.mock('../tag', () => ({
   Tag: ({ value, icon }: any) => (
     <div data-testid="tag" data-icon={icon}>
       {value}
     </div>
-  ),
+  )
+}))
+
+vi.mock('../text', () => ({
   Text: ({ children, color }: any) => (
     <span data-testid="text" data-color={color}>
       {children}
     </span>
-  ),
+  )
+}))
+
+vi.mock('./types', () => ({
   ViewTypeValue: {}
 }))
 

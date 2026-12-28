@@ -1,9 +1,13 @@
 import { ComponentPropsWithoutRef, ElementRef, forwardRef } from 'react'
 
-import { FormCaption, IconV2, Label, TextProps } from '@/components'
 import { cn } from '@/utils/cn'
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
 import { cva } from 'class-variance-authority'
+
+import { FormCaption } from './form-primitives/form-caption'
+import { Label } from './form-primitives/label'
+import { IconV2 } from './icon-v2/icon-v2'
+import { TextProps } from './text'
 
 const checkboxVariants = cva('cn-checkbox-root', {
   variants: {

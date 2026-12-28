@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getIsMarkdown, MarkdownViewer } from '../index'
 
 // Mock dependencies
-vi.mock('@/components', () => ({
+vi.mock('../../copy-button/copy-button', () => ({
   CopyButton: ({ name, className, buttonVariant, iconSize, size }: any) => (
     <button
       data-testid="copy-button"
@@ -18,7 +18,10 @@ vi.mock('@/components', () => ({
     >
       Copy
     </button>
-  ),
+  )
+}))
+
+vi.mock('../../text', () => ({
   Text: ({ children, variant, color, className, as }: any) => {
     const Tag = as || 'span'
     return (

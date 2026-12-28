@@ -10,13 +10,16 @@ import {
   useState
 } from 'react'
 
-import { CopyButton, IconV2, IconV2NamesType, Text } from '@/components'
 import MarkdownPreview from '@uiw/react-markdown-preview'
 import rehypeExternalLinks from 'rehype-external-links'
 import { getCodeString, RehypeRewriteOptions } from 'rehype-rewrite'
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
 import rehypeVideo from 'rehype-video'
 import remarkBreaks from 'remark-breaks'
+
+import { CopyButton } from '../copy-button/copy-button'
+import { IconV2, IconV2NamesType } from '../icon-v2/icon-v2'
+import { Text } from '../text'
 
 import './style.css'
 
@@ -27,7 +30,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { CodeSuggestionBlock, SuggestionBlock } from './CodeSuggestionBlock'
 import { applyAllowedClasses, type MarkdownViewerPlugin } from './markdown-plugin-classes'
 
-export const getIsMarkdown = (language?: string) => language === 'markdown'
+export { getIsMarkdown } from './get-is-markdown'
 
 const isHeadingElement = (tagName: string) => /^h(1|2|3|4|5|6)/.test(tagName)
 const isRelativeLink = (href: string) =>

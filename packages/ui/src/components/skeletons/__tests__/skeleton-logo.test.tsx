@@ -35,7 +35,7 @@ vi.mock('@utils/cn', () => ({
 }))
 
 // Mock logoVariants from components
-vi.mock('@/components', () => ({
+vi.mock('../../logo-v2/logo-v2', () => ({
   logoVariants: vi.fn()
 }))
 

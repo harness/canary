@@ -1,8 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 
-import { AppSidebarItem, IconV2NamesType, NavbarItemType, Sidebar } from '@/components'
 import { useNav } from '@hooks/useNav'
 import { noop } from 'lodash-es'
+
+import { AppSidebarItem } from '../app-sidebar/sidebar-item'
+import { NavbarItemType } from '../app-sidebar/types'
+import { IconV2NamesType } from '../icon-v2/icon-v2'
+import { Sidebar } from '../sidebar'
 
 interface SidebarItemProps {
   item: NavbarItemType

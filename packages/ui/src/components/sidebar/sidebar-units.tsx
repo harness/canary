@@ -10,10 +10,15 @@ import {
   useState
 } from 'react'
 
-import { Button, IconV2, IconV2NamesType, Layout, ScrollArea, Separator, Text, useScrollArea } from '@/components'
 import { useTranslation } from '@/context'
 import { cn } from '@utils/cn'
 
+import { Button } from '../button'
+import { IconV2, IconV2NamesType } from '../icon-v2/icon-v2'
+import { Layout } from '../layout'
+import { ScrollArea, useScrollArea } from '../scroll-area'
+import { Separator } from '../separator'
+import { Text } from '../text'
 import { AnimatedSideBarRail } from './animated-sidebar-rail'
 import { useSidebar } from './sidebar-context'
 

@@ -1,6 +1,7 @@
-import { HarnessLogo, Layout } from '@/components'
 import { useRouterContext } from '@/context'
 
+import { HarnessLogo } from '../app-sidebar/harness-logo'
+import { Layout } from '../layout'
 import AvatarDropdown from './avatar-dropdown'
 import ScopeSelector from './scope-selector'
 

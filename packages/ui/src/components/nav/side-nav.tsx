@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import {
-  Drawer,
-  ManageNavigation,
-  Sidebar,
-  useSidebar,
-  type DrawerContentProps,
-  type NavbarItemType
-} from '@/components'
 import { useRouterContext, useTranslation } from '@/context'
 import { cn } from '@/utils'
 
 import { useLocationChange } from '../../hooks/useLocationChange'
 import { useNav } from '../../hooks/useNav'
+import { type NavbarItemType } from '../app-sidebar/types'
+import { Drawer } from '../drawer'
+import { type DrawerContentProps } from '../drawer/DrawerContent'
+import { ManageNavigation } from '../manage-navigation'
+import { Sidebar } from '../sidebar'
+import { useSidebar } from '../sidebar/sidebar-context'
 import { getNavbarMoreMenuData, NavItems } from './data/navbar-more-menu-items'
 import { getNavbarSettingsMenuData } from './data/navbar-settings-menu-items'
 import { getPinnedMenuItems } from './data/pinned-menu-items'
@@ -106,7 +104,7 @@ export const SideNav: React.FC<{ routes?: RouteDefinitions }> = ({ routes }) => 
 
   return (
     <>
-      <Sidebar.Root className="z-10 cn-content-full-height">
+      <Sidebar.Root className="cn-content-full-height z-10">
         <Sidebar.Content>
           <Sidebar.Group>
             {/* 👉 Static pinned menu */}

@@ -1,21 +1,14 @@
 import { ForwardedRef, forwardRef, ReactNode, useMemo } from 'react'
 
-import {
-  Accordion,
-  Button,
-  ButtonProps,
-  GridProps,
-  IconPropsV2,
-  IconV2,
-  IconV2Color,
-  IconV2NamesType,
-  Layout,
-  Text,
-  Tooltip,
-  TooltipProps
-} from '@/components'
 import { LinkProps, useRouterContext } from '@/context'
 import { cn } from '@utils/cn'
+
+import { Accordion } from './accordion/accordion'
+import { Button, ButtonProps } from './button'
+import { IconPropsV2, IconV2, IconV2Color, IconV2NamesType } from './icon-v2/icon-v2'
+import { GridProps, Layout } from './layout'
+import { Text } from './text'
+import { Tooltip, TooltipProps } from './tooltip'
 
 type SidebarItemActionButtonPropsType = ButtonProps & {
   title?: string

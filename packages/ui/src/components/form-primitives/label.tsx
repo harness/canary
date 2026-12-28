@@ -1,9 +1,11 @@
 import { ComponentPropsWithoutRef, ElementRef, forwardRef, ReactNode } from 'react'
 
-import { IconWithTooltip, IconWithTooltipProps, Layout } from '@/components'
 import { NonEmptyReactNode } from '@/types'
 import * as LabelPrimitive from '@radix-ui/react-label'
 import { cn } from '@utils/cn'
+
+import { IconWithTooltip, IconWithTooltipProps } from '../icon-with-tooltip'
+import { Layout } from '../layout'
 
 export type LabelProps = Omit<ComponentPropsWithoutRef<typeof LabelPrimitive.Root>, 'color'> & {
   disabled?: boolean

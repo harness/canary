@@ -20,7 +20,6 @@ import {
   IconV2,
   Link,
   ListActions,
-  MarkdownViewer,
   NoData,
   SearchFiles,
   Separator,
@@ -29,6 +28,7 @@ import {
   StackedList,
   Text
 } from '@harnessio/ui/components'
+import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
 import { useTranslation } from '@harnessio/ui/context'
 
 import BranchCompareBannerList from '../components/branch-banner/branch-compare-banner-list'

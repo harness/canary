@@ -1,10 +1,12 @@
 import { PropsWithChildren, useMemo, useRef, type JSX } from 'react'
 
-import { IconV2, IconV2NamesType, StatusBadge, Text } from '@/components'
 import { cn } from '@/utils'
 import { cva } from 'class-variance-authority'
 import { AnimatePresence, motion } from 'framer-motion'
 
+import { IconV2, IconV2NamesType } from '../icon-v2/icon-v2'
+import { StatusBadge } from '../status-badge/status-badge'
+import { Text } from '../text'
 import {
   StudioCardContentProps,
   StudioCardExpandButtonProps,

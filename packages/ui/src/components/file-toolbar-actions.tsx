@@ -1,6 +1,9 @@
 import { FC } from 'react'
 
-import { ButtonGroup, ButtonGroupButtonProps, ButtonProps, IconV2, useCopyButton } from '@/components'
+import { ButtonProps } from './button'
+import { ButtonGroup, ButtonGroupButtonProps } from './button-group'
+import { useCopyButton } from './copy-button/use-copy-button'
+import { IconV2 } from './icon-v2/icon-v2'
 
 export interface FileToolbarActionsProps {
   onDownloadClick: () => void

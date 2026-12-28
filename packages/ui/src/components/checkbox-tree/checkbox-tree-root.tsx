@@ -1,9 +1,11 @@
 import { forwardRef, useState } from 'react'
 
-import { Checkbox, Layout, ScrollArea } from '@/components'
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import { cn } from '@utils/cn'
 
+import { Checkbox } from '../checkbox'
+import { Layout } from '../layout'
+import { ScrollArea } from '../scroll-area'
 import { CheckboxTreeProvider, ParentProvider, useCheckboxTreeSelection } from './checkbox-tree-context'
 import type { CheckboxTreeRootProps } from './checkbox-tree-types'
 import { toCheckboxValue } from './checkbox-tree-utils'

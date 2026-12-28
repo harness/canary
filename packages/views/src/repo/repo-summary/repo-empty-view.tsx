@@ -1,6 +1,8 @@
-import { Alert, Button, Layout, MarkdownViewer, NoData, Text } from '@harnessio/ui/components'
-import { useTranslation } from '@harnessio/ui/context'
 import { SandboxLayout } from '@views'
+
+import { Alert, Button, Layout, NoData, Text } from '@harnessio/ui/components'
+import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
+import { useTranslation } from '@harnessio/ui/context'
 
 interface RepoEmptyViewProps {
   repoName: string

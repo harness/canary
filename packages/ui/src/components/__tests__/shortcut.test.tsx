@@ -7,7 +7,7 @@ import { Shortcut } from '../shortcut'
 
 const textCalls: Array<{ className: string; variant: string; rest: Record<string, unknown> }> = []
 
-vi.mock('@/components', () => {
+vi.mock('../text', () => {
   const MockText = forwardRef<HTMLElement, any>(({ children, className, variant, ...rest }, ref) => {
     textCalls.push({ className, variant, rest })
     const { 'data-testid': dataTestId, ...otherProps } = rest

@@ -1,4 +1,5 @@
-import { InputOrientationProp, LabelProps } from '@/components'
+import { InputOrientationProp } from '../form-primitives/control-group'
+import { LabelProps } from '../form-primitives/label'
 
 export interface CommonInputsProp
   extends InputOrientationProp,

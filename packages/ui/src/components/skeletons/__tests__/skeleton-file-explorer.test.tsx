@@ -4,7 +4,7 @@ import { vi } from 'vitest'
 import { SkeletonFileExplorer, SkeletonFileExplorerProps } from '../skeloton-file-explorer'
 
 // Mock dependencies
-vi.mock('@/components', () => ({
+vi.mock('../../layout', () => ({
   Layout: {
     Vertical: ({ children, gap, className, ...props }: any) => (
       <div data-testid="layout-vertical" data-gap={gap} className={className} {...props}>
@@ -16,7 +16,10 @@ vi.mock('@/components', () => ({
         {children}
       </div>
     )
-  },
+  }
+}))
+
+vi.mock('..', () => ({
   Skeleton: {
     Icon: ({ size, ...props }: any) => <div data-testid="skeleton-icon" data-size={size} {...props} />,
     Typography: ({ style, className, ...props }: any) => (

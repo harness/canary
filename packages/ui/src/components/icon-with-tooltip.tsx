@@ -1,7 +1,9 @@
 import { PropsWithoutRef } from 'react'
 
-import { IconPropsV2, IconV2, Tooltip, TooltipProps } from '@/components'
 import { cn } from '@/utils'
+
+import { IconPropsV2, IconV2 } from './icon-v2/icon-v2'
+import { Tooltip, TooltipProps } from './tooltip'
 
 export interface IconWithTooltipProps extends Omit<TooltipProps, 'children'> {
   className?: string

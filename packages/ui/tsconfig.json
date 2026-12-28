@@ -4,6 +4,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "moduleResolution": "Bundler",
+    "module": "ESNext",
     "baseUrl": ".",
     "noEmit": true,
     "esModuleInterop": true,
@@ -19,5 +20,5 @@
     },
     "types": ["vitest/globals", "@testing-library/jest-dom"]
   },
-  "exclude": ["node_modules", "dist", "consumer-check","src/**/*.figma.ts", "src/**/*.figma.tsx"]
+  "exclude": ["node_modules", "dist", "consumer-check", "src/**/*.figma.ts", "src/**/*.figma.tsx"]
 }

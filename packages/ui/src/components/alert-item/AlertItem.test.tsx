@@ -15,7 +15,7 @@ vi.mock('../alert/AlertLink', () => ({
   )
 }))
 
-vi.mock('@/components', () => {
+vi.mock('../link', () => {
   const mockLink = ({ children, onClick, className, ...props }: any) => {
     linkCalls.push({ ...props, className })
     const { to, href, ...rest } = props
@@ -28,6 +28,12 @@ vi.mock('@/components', () => {
     )
   }
 
+  return {
+    Link: mockLink
+  }
+})
+
+vi.mock('../text', () => {
   const mockText = ({ children, truncate, variant, color, className, ...props }: any) => {
     textCalls.push({ truncate, variant, color, className, ...props })
     return (
@@ -44,14 +50,18 @@ vi.mock('@/components', () => {
     )
   }
 
+  return {
+    Text: mockText
+  }
+})
+
+vi.mock('../time-ago-card', () => {
   const mockTimeAgoCard = ({ timestamp, textProps }: any) => {
     timeAgoCalls.push({ timestamp, textProps })
     return <span data-testid="mock-time-ago">{String(timestamp)}</span>
   }
 
   return {
-    Link: mockLink,
-    Text: mockText,
     TimeAgoCard: mockTimeAgoCard
   }
 })

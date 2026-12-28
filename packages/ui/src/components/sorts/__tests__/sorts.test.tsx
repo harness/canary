@@ -15,8 +15,8 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   ignoreIconOnlyTooltip?: boolean
 }
 
-vi.mock('@/components', async importOriginal => {
-  const actual = (await importOriginal()) as typeof import('@/components')
+vi.mock('../../button', async importOriginal => {
+  const actual = (await importOriginal()) as typeof import('../../button')
   const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ({ children, onClick, className, type, disabled }, ref) => (
       <button ref={ref} className={className} type={type} disabled={disabled} data-component="button" onClick={onClick}>
@@ -26,11 +26,44 @@ vi.mock('@/components', async importOriginal => {
   )
   Button.displayName = 'MockButton'
 
+  return {
+    ...actual,
+    __esModule: true,
+    Button
+  }
+})
+
+vi.mock('../../icon-v2/icon-v2', async importOriginal => {
+  const actual = (await importOriginal()) as typeof import('../../icon-v2/icon-v2')
+
   const IconV2 = ({ name, className }: { name: string; className?: string }) => (
     <span data-testid={`icon-${name}`} data-name={name} data-class={className ?? ''}>
       {name}
     </span>
   )
+
+  return {
+    ...actual,
+    __esModule: true,
+    IconV2
+  }
+})
+
+vi.mock('../../text', async importOriginal => {
+  const actual = (await importOriginal()) as typeof import('../../text')
+
+  // Mock Text component
+  const Text = ({ children, ...props }: any) => <span {...props}>{children}</span>
+
+  return {
+    ...actual,
+    __esModule: true,
+    Text
+  }
+})
+
+vi.mock('../../dropdown-menu', async importOriginal => {
+  const actual = (await importOriginal()) as typeof import('../../dropdown-menu')
 
   const DropdownMenu = {
     Root: ({ children }: { children: React.ReactNode }) => <div data-component="dropdown-root">{children}</div>,
@@ -64,15 +97,9 @@ vi.mock('@/components', async importOriginal => {
     )
   }
 
-  // Mock Text component
-  const Text = ({ children, ...props }: any) => <span {...props}>{children}</span>
-
   return {
     ...actual,
     __esModule: true,
-    Button,
-    IconV2,
-    Text,
     DropdownMenu
   }
 })

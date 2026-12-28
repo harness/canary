@@ -51,7 +51,23 @@ vi.mock('@/context', () => {
   }
 })
 
-vi.mock('@/components', () => {
+vi.mock('../../avatar', () => {
+  return {
+    Avatar: ({ name, className }: any) => <div data-testid="avatar" data-name={name} className={className} />
+  }
+})
+
+vi.mock('../../button', () => {
+  return {
+    Button: ({ children, onClick, className, ...props }: any) => (
+      <button data-testid="button" onClick={onClick} className={className} {...props}>
+        {children}
+      </button>
+    )
+  }
+})
+
+vi.mock('../../dropdown-menu', () => {
   const DropdownMenuRoot = ({ children }: any) => <div data-testid="dropdown-root">{children}</div>
   const DropdownMenuTrigger = forwardRef<HTMLButtonElement, any>((props, ref) => (
     <button data-testid="dropdown-trigger" ref={ref} {...props} />
@@ -64,27 +80,24 @@ vi.mock('@/components', () => {
     </button>
   )
 
-  const Tooltip = ({ children, content }: any) => (
-    <div data-testid="tooltip" data-content={content}>
-      {typeof children === 'function' ? children() : children}
-    </div>
-  )
-  Tooltip.displayName = 'TooltipMock'
-
   return {
-    Avatar: ({ name, className }: any) => <div data-testid="avatar" data-name={name} className={className} />,
-    Button: ({ children, onClick, className, ...props }: any) => (
-      <button data-testid="button" onClick={onClick} className={className} {...props}>
-        {children}
-      </button>
-    ),
     DropdownMenu: {
       Root: DropdownMenuRoot,
       Trigger: DropdownMenuTrigger,
       Content: DropdownMenuContent,
       Item: DropdownMenuItem
-    },
-    IconV2: ({ name }: any) => <span data-testid="icon" data-name={name} />,
+    }
+  }
+})
+
+vi.mock('../../icon-v2/icon-v2', () => {
+  return {
+    IconV2: ({ name }: any) => <span data-testid="icon" data-name={name} />
+  }
+})
+
+vi.mock('../../layout', () => {
+  return {
     Layout: {
       Grid: ({ children, className, ...props }: any) => (
         <div data-testid="layout-grid" className={className} {...props}>
@@ -97,21 +110,58 @@ vi.mock('@/components', () => {
         </div>
       ),
       Flex: ({ children }: any) => <div data-testid="layout-flex">{children}</div>
-    },
-    LogoV2: ({ name, className }: any) => <span data-testid="logo" data-name={name} className={className} />,
+    }
+  }
+})
+
+vi.mock('../../logo-v2/logo-v2', () => {
+  return {
+    LogoV2: ({ name, className }: any) => <span data-testid="logo" data-name={name} className={className} />
+  }
+})
+
+vi.mock('../../separator', () => {
+  return {
     Separator: ({ orientation, style }: any) => (
       <div data-testid="separator" data-orientation={orientation} style={style} />
-    ),
+    )
+  }
+})
+
+vi.mock('../../status-badge/status-badge', () => {
+  return {
     StatusBadge: ({ variant, children, className, ...props }: any) => (
       <span data-testid="status-badge" data-variant={variant} className={className} {...props}>
         {children}
       </span>
-    ),
+    )
+  }
+})
+
+vi.mock('../../text', () => {
+  return {
     Text: ({ children, className, variant, color }: any) => (
       <span data-testid="text" className={className} data-variant={variant} data-color={color}>
         {children}
       </span>
-    ),
+    )
+  }
+})
+
+vi.mock('../../tooltip', () => {
+  const DropdownMenuTrigger = forwardRef<HTMLButtonElement, any>((props, ref) => (
+    <button data-testid="dropdown-trigger" ref={ref} {...props} />
+  ))
+  DropdownMenuTrigger.displayName = 'DropdownMenuTrigger'
+
+  const Tooltip = ({ children, content }: any) => (
+    <div data-testid="tooltip" data-content={content}>
+      {typeof children === 'function' ? children() : children}
+    </div>
+  )
+  Tooltip.displayName = 'TooltipMock'
+
+  return {
     Tooltip
   }
 })

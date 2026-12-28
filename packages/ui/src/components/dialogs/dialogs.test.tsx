@@ -13,14 +13,17 @@ const alertDialogContext = React.createContext<{
   loading?: boolean
 } | null>(null)
 
-vi.mock('@/components', () => ({
+vi.mock('../alert', () => ({
   Alert: {
     Root: ({ children, theme }: { children: ReactNode; theme?: string }) => (
       <div data-testid={`alert-root-${theme ?? 'default'}`}>{children}</div>
     ),
     Title: ({ children }: { children: ReactNode }) => <h4 data-testid="alert-title">{children}</h4>,
     Description: ({ children }: { children: ReactNode }) => <p data-testid="alert-description">{children}</p>
-  },
+  }
+}))
+
+vi.mock('../alert-dialog', () => ({
   AlertDialog: {
     Root: ({ children, onConfirm, onOpenChange, loading, open }: any) => (
       <alertDialogContext.Provider value={{ onConfirm, onOpenChange, loading }}>
@@ -51,7 +54,10 @@ vi.mock('@/components', () => ({
         </button>
       )
     }
-  },
+  }
+}))
+
+vi.mock('../button', () => ({
   Button: ({ children, onClick, disabled }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
     <button
       data-testid={`button-${typeof children === 'string' ? children : 'custom'}`}
@@ -60,8 +66,14 @@ vi.mock('@/components', () => ({
     >
       {children}
     </button>
-  ),
-  ButtonLayout: ({ children }: { children: ReactNode }) => <div data-testid="button-layout">{children}</div>,
+  )
+}))
+
+vi.mock('../button-layout', () => ({
+  ButtonLayout: ({ children }: { children: ReactNode }) => <div data-testid="button-layout">{children}</div>
+}))
+
+vi.mock('../dialog', () => ({
   Dialog: {
     Root: ({ children, open, onOpenChange }: any) => (
       <div data-testid="dialog-root" data-open={open} data-onchange-handler="true">
@@ -102,14 +114,26 @@ vi.mock('@/components', () => ({
         {children}
       </button>
     )
-  },
+  }
+}))
+
+vi.mock('../form-primitives/message', () => ({
   Message: ({ children, theme }: { children: ReactNode; theme?: string }) => (
     <div data-testid={`message-${theme}`}>{children}</div>
-  ),
+  )
+}))
+
+vi.mock('../form-primitives/form-primitives.types', () => ({
   MessageTheme: {
     ERROR: 'error'
-  },
-  Text: ({ children }: { children: ReactNode }) => <span data-testid="text-content">{children}</span>,
+  }
+}))
+
+vi.mock('../text', () => ({
+  Text: ({ children }: { children: ReactNode }) => <span data-testid="text-content">{children}</span>
+}))
+
+vi.mock('../inputs/text-input', () => ({
   TextInput: ({ value, onChange, label, error, disabled }: any) => (
     <label>
       <span>{label}</span>

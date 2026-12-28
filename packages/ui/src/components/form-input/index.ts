@@ -1,17 +1,13 @@
 import { ForwardedRef, ReactElement } from 'react'
 
-import {
-  Checkbox,
-  MultiSelect,
-  NumberInput,
-  Radio,
-  Select,
-  SelectProps,
-  Textarea,
-  TextInput,
-  TimeInput
-} from '@/components'
-
+import { Checkbox } from '../checkbox'
+import { Select, SelectProps } from '../form-primitives/select'
+import { Textarea } from '../form-primitives/textarea'
+import { NumberInput } from '../inputs/number-input'
+import { TextInput } from '../inputs/text-input'
+import { MultiSelect } from '../multi-select'
+import { Radio } from '../radio'
+import { TimeInput } from '../time-input'
 import { withForm, WithFormProps } from './components/form-hoc'
 
 const FormInput = {

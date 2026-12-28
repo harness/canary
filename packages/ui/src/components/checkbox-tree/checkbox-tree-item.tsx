@@ -1,8 +1,10 @@
 import { forwardRef } from 'react'
 
-import { Checkbox, Layout, Text } from '@/components'
 import { cn } from '@utils/cn'
 
+import { Checkbox } from '../checkbox'
+import { Layout } from '../layout'
+import { Text } from '../text'
 import { useCheckboxTree, useParent, useRegisterNode } from './checkbox-tree-context'
 import type { CheckboxTreeItemProps } from './checkbox-tree-types'
 import { getIndentStyle } from './checkbox-tree-utils'

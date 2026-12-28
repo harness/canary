@@ -1,8 +1,9 @@
 import { FC } from 'react'
 
-import { Layout, Skeleton } from '@/components'
 import { cn } from '@utils/cn'
 
+import { Layout } from '../layout'
+import { Skeleton } from './index'
 import { getRandomPixelWidth } from './skeleton-utils'
 
 export interface SkeletonFileExplorerProps {

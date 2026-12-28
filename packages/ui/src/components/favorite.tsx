@@ -1,7 +1,8 @@
 import { FC } from 'react'
 
-import { Toggle } from '@/components'
 import { cn } from '@/utils/cn'
+
+import { Toggle } from './toggle'
 
 interface FavoriteIconProps {
   isFavorite?: boolean

@@ -12,7 +12,7 @@ const mockSetSearchDialogOpen = vi.fn()
 // Create a context to share open state
 const DropdownContext = React.createContext<{ open: boolean; onOpenChange: (value: boolean) => void } | null>(null)
 
-vi.mock('@/components', () => ({
+vi.mock('../../dropdown-menu', () => ({
   DropdownMenu: {
     Root: ({
       children,
@@ -57,7 +57,10 @@ vi.mock('@/components', () => ({
       </button>
     ),
     NoOptions: ({ children }: { children: React.ReactNode }) => <div data-testid="dropdown-no-options">{children}</div>
-  },
+  }
+}))
+
+vi.mock('../../inputs/search-input', () => ({
   SearchInput: (() => {
     const SearchInputComponent = React.forwardRef<HTMLInputElement, any>(
       ({ id, placeholder, onFocus, onChange, className }, ref) => {

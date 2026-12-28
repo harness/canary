@@ -101,8 +101,8 @@ vi.mock('@/context', async () => {
 })
 
 // Mock ScrollArea
-vi.mock('@/components', async () => {
-  const actual = await vi.importActual('@/components')
+vi.mock('../../scroll-area', async () => {
+  const actual = await vi.importActual('../../scroll-area')
 
   const MockScrollArea = React.forwardRef<any, any>(({ children, className, classNameContent, ...props }, ref) => (
     <div ref={ref} data-testid="scroll-area" className={className} {...props}>

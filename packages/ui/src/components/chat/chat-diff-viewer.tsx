@@ -5,7 +5,7 @@ import { DiffFile, DiffModeEnum, DiffView } from '@git-diff-view/react'
 import { getDiffViewHighlighter } from '@git-diff-view/shiki'
 import { debounce } from 'lodash-es'
 
-interface ChatDiffViewerProps {
+export interface ChatDiffViewerProps {
   /** The diff to show, as a unified diff hunk string. When empty, no diff is shown. A diff that cannot be parsed shows a browser alert with the error. */
   data: string
   /** Do not set. The diff always renders in unified layout, whatever this is set to. */

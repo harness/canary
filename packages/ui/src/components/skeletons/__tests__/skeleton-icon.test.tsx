@@ -35,7 +35,7 @@ vi.mock('@utils/cn', () => ({
 }))
 
 // Avoid importing full component library
-vi.mock('@/components', () => ({
+vi.mock('../../icon-v2/icon-v2', () => ({
   iconVariants: vi.fn()
 }))
 

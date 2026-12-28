@@ -44,7 +44,7 @@ function Meter({ data = [], className }: IMeterProps) {
 
         if (tooltip) {
           return (
-            <div className="flex" key={key}>
+            <div className="flex shrink-0" key={key}>
               <Popover
                 triggerType="hover"
                 hoverDelay={150}
@@ -54,12 +54,12 @@ function Meter({ data = [], className }: IMeterProps) {
                 align="center"
                 onOpenAutoFocus={e => e.preventDefault()}
               >
-                <div className={cn('cn-meter-bar cn-meter-tooltip-bar', bgColor)} />
+                <div className={cn('cn-meter-bar cn-meter-tooltip-bar shrink-0', bgColor)} />
               </Popover>
             </div>
           )
         }
-        return <div key={key} className={cn('cn-meter-bar', bgColor)} />
+        return <div key={key} className={cn('cn-meter-bar shrink-0', bgColor)} />
       })}
     </div>
   )

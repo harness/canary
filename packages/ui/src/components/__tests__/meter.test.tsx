@@ -203,6 +203,25 @@ describe('Meter', () => {
       const bars = container.querySelectorAll('.cn-meter-bar')
       expect(bars).toHaveLength(10)
     })
+
+    test('should prevent plain and tooltip bars from shrinking to different widths', () => {
+      const data = [
+        { id: 'plain', state: MeterState.Success },
+        { id: 'tooltip', state: MeterState.Error, tooltip: { content: 'Failed' } }
+      ]
+      const { container } = render(<Meter data={data} />)
+      const meter = container.querySelector('.cn-meter')
+      const flexItems = Array.from(meter?.children ?? [])
+      const bars = container.querySelectorAll('.cn-meter-bar')
+
+      expect(flexItems).toHaveLength(10)
+      flexItems.forEach(item => {
+        expect(item).toHaveClass('shrink-0')
+      })
+      bars.forEach(bar => {
+        expect(bar).toHaveClass('shrink-0')
+      })
+    })
   })
 
   describe('Container Structure', () => {

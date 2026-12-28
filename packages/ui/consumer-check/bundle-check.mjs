@@ -80,10 +80,10 @@ await build({
         if (id === '/lazy-consumer.js') {
           return `import { ChatDiffViewer } from '@harnessio/ui/components/chat-diff-viewer'
 import { ChatPreviewWrapper } from '@harnessio/ui/components/chat-preview-wrapper'
-import { DiffViewer } from '@harnessio/ui/components/diff-viewer'
+import { DiffModeEnum, DiffViewer } from '@harnessio/ui/components/diff-viewer'
 import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
 import { MessageBubble } from '@harnessio/ui/components/message-bubble'
-console.log(ChatDiffViewer, ChatPreviewWrapper, DiffViewer, MarkdownViewer, MessageBubble)`
+console.log(ChatDiffViewer, ChatPreviewWrapper, DiffModeEnum, DiffViewer, MarkdownViewer, MessageBubble)`
         }
       }
     },
@@ -119,3 +119,52 @@ if (lazyEntry.dynamicImports.length < expectedAsyncExports.length) {
 }
 
 console.log(JSON.stringify({ lazyEntryChunks: lazyChunks.length, dynamicImports: lazyEntry.dynamicImports.length }))
+
+let diffModeBundle
+await build({
+  root: process.cwd(),
+  configFile: false,
+  logLevel: 'silent',
+  define: {
+    'process.env': JSON.stringify({}),
+    'process.env.NODE_ENV': JSON.stringify('production')
+  },
+  plugins: [
+    {
+      name: 'diff-mode-consumer-entry',
+      resolveId(id) {
+        if (id === '/diff-mode-consumer.js') return id
+      },
+      load(id) {
+        if (id === '/diff-mode-consumer.js') {
+          return `import { DiffModeEnum } from '@harnessio/ui/components/diff-mode-enum'
+console.log(DiffModeEnum.Split)`
+        }
+      }
+    },
+    {
+      name: 'capture-diff-mode-consumer-bundle',
+      generateBundle(_options, output) {
+        diffModeBundle = output
+      }
+    }
+  ],
+  build: {
+    write: false,
+    sourcemap: false,
+    rollupOptions: { input: '/diff-mode-consumer.js' }
+  }
+})
+
+const diffModeChunks = Object.values(diffModeBundle).filter(output => output.type === 'chunk')
+const diffModeEntry = diffModeChunks.find(chunk => chunk.isEntry)
+if (!diffModeEntry) throw new Error('No DiffModeEnum consumer entry chunk was emitted')
+
+const diffModeGzipBytes = gzipSync(diffModeEntry.code).length
+if (diffModeChunks.length !== 1 || diffModeGzipBytes > 5_000) {
+  throw new Error(
+    `DiffModeEnum pulled in its heavy implementation: ${diffModeChunks.length} chunks, ${diffModeGzipBytes} gzip bytes\n${diffModeEntry.moduleIds.join('\n')}`
+  )
+}
+
+console.log(JSON.stringify({ diffModeChunks: diffModeChunks.length, diffModeGzipBytes }))

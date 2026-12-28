@@ -188,6 +188,7 @@ export default defineConfig({
         'components/chat-diff-viewer': resolve(__dirname, 'src/components/chat/chat-diff-viewer.lazy.tsx'),
         'components/chat-preview-wrapper': resolve(__dirname, 'src/components/chat/chat-preview-wrapper.lazy.tsx'),
         'components/diff-viewer': resolve(__dirname, 'src/components/diff-viewer/diff-viewer.lazy.tsx'),
+        'components/diff-mode-enum': resolve(__dirname, 'src/components/diff-viewer/diff-mode-enum.ts'),
         'components/markdown-viewer': resolve(__dirname, 'src/components/markdown-viewer/index.lazy.tsx'),
         'components/message-bubble': resolve(__dirname, 'src/components/chat/message-bubble.lazy.tsx'),
         utils: resolve(__dirname, 'src/utils/index.ts'),

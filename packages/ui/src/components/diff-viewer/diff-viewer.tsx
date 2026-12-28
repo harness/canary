@@ -1,5 +1,5 @@
 import { generateDiffFile, type DiffHighlighterLang } from '@git-diff-view/file'
-import { DiffModeEnum, DiffView } from '@git-diff-view/react'
+import { DiffView } from '@git-diff-view/react'
 
 import '@git-diff-view/react/styles/diff-view-pure.css'
 
@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 
 import { useTheme } from '@/context'
 
+import { DiffModeEnum } from './diff-mode-enum'
 import { useDiffHighlighter } from './use-diff-highlighter'
 
 export interface DiffViewerProps {

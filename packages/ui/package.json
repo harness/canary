@@ -20,6 +20,10 @@
       "types": "./dist/diff-viewer.d.ts",
       "default": "./dist/components/diff-viewer.js"
     },
+    "./components/diff-mode-enum": {
+      "types": "./dist/diff-mode-enum.d.ts",
+      "default": "./dist/components/diff-mode-enum.js"
+    },
     "./components/markdown-viewer": {
       "types": "./dist/markdown-viewer.d.ts",
       "default": "./dist/components/markdown-viewer.js"

@@ -18,6 +18,7 @@ import {
 } from '@harnessio/ui/components'
 import { ChatDiffViewer } from '@harnessio/ui/components/chat-diff-viewer'
 import { ChatPreviewWrapper } from '@harnessio/ui/components/chat-preview-wrapper'
+import { DiffModeEnum as DiffModeEnumOnly } from '@harnessio/ui/components/diff-mode-enum'
 import { DiffModeEnum, DiffViewer } from '@harnessio/ui/components/diff-viewer'
 import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
 import { MessageBubble } from '@harnessio/ui/components/message-bubble'
@@ -26,6 +27,7 @@ const markdownProps: MarkdownViewerProps = { source: '# Hello' }
 const diffProps: DiffViewerProps = { oldCode: 'old', newCode: 'new', diffViewMode: DiffModeEnum.Split }
 const messageBubbleMarkdownProps: MessageBubbleMarkdownProps = { children: '**Hello**' }
 export const isMarkdown = getIsMarkdown('markdown')
+export const diffMode = DiffModeEnumOnly.Unified
 
 export const Valid = () => (
   <>

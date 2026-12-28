@@ -80,6 +80,18 @@ describe('SkeletonBase', () => {
       expect(skeleton).toHaveStyle({ width: '100px' })
     })
 
+    test.each([
+      ['480px', '480px'],
+      [240, '240px'],
+      ['50vh', '50vh'],
+      ['calc(100vh - 220px)', 'calc(100vh - 220px)']
+    ])('should reserve the configured %s height', (height, expectedHeight) => {
+      const { container } = render(<SkeletonBase data-testid="skeleton" height={height} style={{ width: '100px' }} />)
+      const skeleton = container.querySelector('[data-testid="skeleton"]')
+      expect(skeleton).toHaveStyle({ height: expectedHeight, width: '100px' })
+      expect(skeleton).not.toHaveAttribute('height')
+    })
+
     test('should accept aria attributes', () => {
       const { container } = render(<SkeletonBase data-testid="skeleton" aria-label="Loading" />)
       const skeleton = container.querySelector('[data-testid="skeleton"]')

@@ -8,6 +8,7 @@ import { SkeletonTable } from './skeleton-table'
 import { SkeletonTypography } from './skeleton-typography'
 import { SkeletonFileExplorer } from './skeloton-file-explorer'
 
+export type { SkeletonBoxProps } from './components/skeleton'
 export type { SkeletonFormProps } from './skeleton-form'
 export type { SkeletonIconProps } from './skeleton-icon'
 export type { SkeletonListProps } from './skeleton-list'

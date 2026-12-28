@@ -54,6 +54,7 @@ export const Valid = () => (
     <ChatPreviewWrapper />
     <MessageBubble.Markdown {...messageBubbleMarkdownProps} />
     <Tag value="env" theme="blue" />
+    <Skeleton.Box height="50vh" />
     <Skeleton.List linesCount={3} hasActions />
     <Drawer.Root open>
       <Drawer.Content size="xs">
@@ -69,6 +70,8 @@ export const MustFail = () => (
     <Button variant="not-a-variant">x</Button>
     {/* @ts-expect-error status names are not tag themes */}
     <Tag value="x" theme="success" />
+    {/* @ts-expect-error Skeleton.Box height accepts only a CSS string or numeric pixel value */}
+    <Skeleton.Box height />
     {/* @ts-expect-error unknown prop on Skeleton.List (was `any` before the d.ts import fix) */}
     <Skeleton.List notAProp />
     {/* @ts-expect-error wrong type for a Drawer.Body prop (was `any` before the d.ts import fix) */}

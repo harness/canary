@@ -8,5 +8,5 @@ export const DiffViewer: ComponentType<DiffViewerProps> = lazyWithLoader(
   'DiffViewer'
 )
 
-export { DiffModeEnum } from '@git-diff-view/react'
+export { DiffModeEnum } from './diff-mode-enum'
 export type { DiffViewerProps } from './diff-viewer'

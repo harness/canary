@@ -20,6 +20,11 @@
       "types": "./dist/utils.d.ts",
       "require": "./dist/utils.cjs",
       "import": "./dist/utils.js"
+    },
+    "./context": {
+      "types": "./dist/context.d.ts",
+      "require": "./dist/context.cjs",
+      "import": "./dist/context.js"
     }
   },
   "types": "./dist/index.d.ts",

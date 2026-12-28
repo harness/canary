@@ -1,7 +1,7 @@
-import { Button, Checkbox, FileToolbarActions, IconV2 } from '@harnessio/ui/components'
 import { noop } from 'lodash-es'
 
-import { YamlEditorContextProvider } from '@harnessio/yaml-editor'
+import { Button, Checkbox, FileToolbarActions, IconV2 } from '@harnessio/ui/components'
+import { YamlEditorContextProvider } from '@harnessio/yaml-editor/context'
 
 import { UnifiedPipelinePipelineConfigDrawer } from './components/unified-pipeline-pipeline-config-drawer'
 import { UnifiedPipelineStageConfigDrawer } from './components/unified-pipeline-stage-config-drawer'

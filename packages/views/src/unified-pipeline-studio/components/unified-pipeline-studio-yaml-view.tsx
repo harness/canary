@@ -6,7 +6,8 @@ import { OutlineModel } from 'monaco-editor/esm/vs/editor/contrib/documentSymbol
 import { StandaloneServices } from 'monaco-editor/esm/vs/editor/standalone/browser/standaloneServices.js'
 
 import type { Problem, ProblemSeverity } from '@harnessio/ui/components'
-import { MonacoGlobals, useYamlEditorContext, YamlEditor, type InlineAction } from '@harnessio/yaml-editor'
+import { MonacoGlobals, YamlEditor, type InlineAction } from '@harnessio/yaml-editor'
+import { useYamlEditorContext } from '@harnessio/yaml-editor/context'
 
 import { useUnifiedPipelineStudioContext } from '../context/unified-pipeline-studio-context'
 import unifiedSchema from '../schema/unified-schema.json'

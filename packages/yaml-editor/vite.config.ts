@@ -34,7 +34,8 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
-        utils: resolve(__dirname, 'src/utils.ts')
+        utils: resolve(__dirname, 'src/utils.ts'),
+        context: resolve(__dirname, 'src/context.ts')
       },
       name: 'yaml-editor',
       fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'js' : 'cjs'}`,

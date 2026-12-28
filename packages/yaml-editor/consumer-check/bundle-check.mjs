@@ -10,7 +10,8 @@ await build({
   logLevel: 'silent',
   resolve: {
     alias: {
-      '@harnessio/yaml-editor/utils': resolve(process.cwd(), 'dist/utils.js')
+      '@harnessio/yaml-editor/utils': resolve(process.cwd(), 'dist/utils.js'),
+      '@harnessio/yaml-editor/context': resolve(process.cwd(), 'dist/context.js')
     }
   },
   plugins: [
@@ -21,8 +22,9 @@ await build({
       },
       load(id) {
         if (id === '/yaml-utils-consumer.js') {
-          return `import { parseYamlSafe, SelectorType } from '@harnessio/yaml-editor/utils'
-console.log(parseYamlSafe('name: example'), SelectorType.ContainsPath)`
+          return `import { YamlEditorContextProvider, useYamlEditorContext } from '@harnessio/yaml-editor/context'
+import { parseYamlSafe, SelectorType } from '@harnessio/yaml-editor/utils'
+console.log(parseYamlSafe('name: example'), SelectorType.ContainsPath, YamlEditorContextProvider, useYamlEditorContext)`
         }
       }
     },

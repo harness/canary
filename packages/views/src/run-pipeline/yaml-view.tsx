@@ -8,7 +8,8 @@ import { UnifiedPipelineStudioProblemsPanel } from '@views/unified-pipeline-stud
 import { editor } from 'monaco-editor'
 
 import { Problem, ProblemSeverity, Resizable } from '@harnessio/ui/components'
-import { useYamlEditorContext, YamlEditor, type YamlRevision } from '@harnessio/yaml-editor'
+import { YamlEditor, type YamlRevision } from '@harnessio/yaml-editor'
+import { useYamlEditorContext } from '@harnessio/yaml-editor/context'
 
 import { monacoThemes } from '..'
 

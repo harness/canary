@@ -1,6 +1,6 @@
 import { editor } from 'monaco-editor'
 
-import { ThemeDefinition } from '@harnessio/yaml-editor'
+import type { ThemeDefinition } from '@harnessio/yaml-editor'
 
 import { lchToHex, rgbToHex } from './color-utils'
 

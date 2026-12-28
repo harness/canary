@@ -4,7 +4,7 @@ import { noop } from 'lodash-es'
 import { stringify } from 'yaml'
 
 import { AnyFormValue, IFormDefinition, InputFactory, RootFormProps } from '@harnessio/forms'
-import { YamlEditorContextProvider, YamlRevision } from '@harnessio/yaml-editor'
+import { YamlEditorContextProvider, type YamlRevision } from '@harnessio/yaml-editor'
 
 import { VisualYamlValue } from '..'
 import { PipelineInputDefinition } from './types'

@@ -13,7 +13,7 @@ import {
   VisualYamlValue,
   type InputLayout
 } from '@harnessio/views'
-import { YamlRevision } from '@harnessio/yaml-editor'
+import type { YamlRevision } from '@harnessio/yaml-editor'
 
 const inputComponentFactory = new InputFactory()
 inputComponentFactory.registerComponent(new TextFormInput())

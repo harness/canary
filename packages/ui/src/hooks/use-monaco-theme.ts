@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { getMonacoThemes } from '@utils/monaco-theme-utils'
 
-import { YamlEditorProps } from '@harnessio/yaml-editor'
+import type { YamlEditorProps } from '@harnessio/yaml-editor'
 
 type ThemeConfig = YamlEditorProps<unknown>['themeConfig']
 

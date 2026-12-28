@@ -1,6 +1,6 @@
 import { ReactElement, ReactNode } from 'react'
 
-import { Resizable } from '@harnessio/ui/components'
+import { Resizable } from '@harnessio/ui/components/resizable'
 import { cn } from '@harnessio/ui/utils'
 
 export const HEADER_HEIGHT = 55

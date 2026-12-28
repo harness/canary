@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ColumnDef, OnChangeFn, SortingState } from '@tanstack/react-table'
 import { getTheme, Themes } from '@utils/theme-utils'
 
-import { DataTable, Layout, Select, StatusBadge, Text } from '@harnessio/ui/components'
+import { Layout, Select, StatusBadge, Text } from '@harnessio/ui/components'
+import { DataTable } from '@harnessio/ui/components/data-table'
 import { SandboxLayout } from '@harnessio/views'
 
 type Person = {

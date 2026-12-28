@@ -12,22 +12,36 @@ import {
   getIsMarkdown,
   Skeleton,
   Tag,
+  type DataTableProps,
   type DiffViewerProps,
   type MarkdownViewerProps,
   type MessageBubbleMarkdownProps
 } from '@harnessio/ui/components'
 import { ChatDiffViewer } from '@harnessio/ui/components/chat-diff-viewer'
 import { ChatPreviewWrapper } from '@harnessio/ui/components/chat-preview-wrapper'
+import { DataTable } from '@harnessio/ui/components/data-table'
+import { DateRangeV2 } from '@harnessio/ui/components/date-range-v2'
 import { DiffModeEnum as DiffModeEnumOnly } from '@harnessio/ui/components/diff-mode-enum'
 import { DiffModeEnum, DiffViewer } from '@harnessio/ui/components/diff-viewer'
 import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
 import { MessageBubble } from '@harnessio/ui/components/message-bubble'
+import { Resizable } from '@harnessio/ui/components/resizable'
 
+const tableProps: DataTableProps<{ name: string }> = { data: [{ name: 'example' }], columns: [] }
 const markdownProps: MarkdownViewerProps = { source: '# Hello' }
 const diffProps: DiffViewerProps = { oldCode: 'old', newCode: 'new', diffViewMode: DiffModeEnum.Split }
 const messageBubbleMarkdownProps: MessageBubbleMarkdownProps = { children: '**Hello**' }
 export const isMarkdown = getIsMarkdown('markdown')
 export const diffMode = DiffModeEnumOnly.Unified
+export const dataTable = <DataTable {...tableProps} />
+export const dataTableColumnFilter = DataTable.ColumnFilter
+export const dateRange = DateRangeV2
+export const resizable = (
+  <Resizable.PanelGroup direction="horizontal">
+    <Resizable.Panel />
+    <Resizable.Handle />
+  </Resizable.PanelGroup>
+)
 
 export const Valid = () => (
   <>

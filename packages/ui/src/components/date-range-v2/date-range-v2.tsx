@@ -473,7 +473,7 @@ export const timezoneOptions = (browserZone: 'dynamic' | 'explicit', optionList:
   return [...pinned, ...rest]
 }
 
-interface DateRangeV2ContentProps {
+export interface DateRangeV2ContentProps {
   value?: DateRangeV2Value
   config?: DateRangeV2Props['config']
   disabled?: boolean

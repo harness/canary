@@ -24,6 +24,18 @@
       "types": "./dist/diff-mode-enum.d.ts",
       "default": "./dist/components/diff-mode-enum.js"
     },
+    "./components/data-table": {
+      "types": "./dist/data-table.d.ts",
+      "default": "./dist/components/data-table.js"
+    },
+    "./components/date-range-v2": {
+      "types": "./dist/date-range-v2.d.ts",
+      "default": "./dist/components/date-range-v2.js"
+    },
+    "./components/resizable": {
+      "types": "./dist/resizable.d.ts",
+      "default": "./dist/components/resizable.js"
+    },
     "./components/markdown-viewer": {
       "types": "./dist/markdown-viewer.d.ts",
       "default": "./dist/components/markdown-viewer.js"

@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 
 import type { ColumnDef, OnChangeFn, SortingState } from '@tanstack/react-table'
 
-import { DataTable, StatusBadge } from '@harnessio/ui/components'
+import { StatusBadge } from '@harnessio/ui/components'
+import { DataTable } from '@harnessio/ui/components/data-table'
 import { SandboxLayout } from '@harnessio/views'
 
 type Person = {

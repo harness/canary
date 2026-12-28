@@ -17,7 +17,6 @@ import {
   Alert,
   Card,
   CardSelect,
-  DataTable,
   Pagination,
   Breadcrumb,
   Link,
@@ -43,6 +42,7 @@ import {
   Text,
   NoData,
 } from "@harnessio/ui/components";
+import { DataTable } from "@harnessio/ui/components/data-table";
 import { DiffViewer } from "@harnessio/ui/components/diff-viewer";
 import { MarkdownViewer } from "@harnessio/ui/components/markdown-viewer";
 import { MessageBubble } from "@harnessio/ui/components/message-bubble";

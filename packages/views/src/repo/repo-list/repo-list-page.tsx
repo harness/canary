@@ -3,16 +3,8 @@ import { FC, useCallback, useMemo, useRef, useState } from 'react'
 import { SandboxLayout } from '@views'
 
 import { FilterGroup, FilterGroupRef } from '@harnessio/filters'
-import {
-  DataTable,
-  IconV2,
-  Layout,
-  NoData,
-  PermissionIdentifier,
-  ResourceType,
-  Spacer,
-  Text
-} from '@harnessio/ui/components'
+import { IconV2, Layout, NoData, PermissionIdentifier, ResourceType, Spacer, Text } from '@harnessio/ui/components'
+import { DataTable } from '@harnessio/ui/components/data-table'
 import { useComponents, useRouterContext, useTranslation } from '@harnessio/ui/context'
 import { useColumnFilter } from '@harnessio/ui/hooks'
 

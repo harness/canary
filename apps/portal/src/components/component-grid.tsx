@@ -32,10 +32,10 @@ import {
   CopyButton,
   Calendar,
   Card,
-  DataTable,
   DropdownMenu,
   Tooltip,
 } from "@harnessio/ui/components";
+import { DataTable } from "@harnessio/ui/components/data-table";
 import { MessageBubble } from "@harnessio/ui/components/message-bubble";
 
 class PreviewErrorBoundary extends Component<

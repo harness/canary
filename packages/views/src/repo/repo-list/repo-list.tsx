@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 
-import { DataTable, NoData, Skeleton } from '@harnessio/ui/components'
+import { NoData, Skeleton } from '@harnessio/ui/components'
+import { DataTable } from '@harnessio/ui/components/data-table'
 
 import { getRepoListColumns } from './repo-list-columns'
 import { RepoListProps } from './types'

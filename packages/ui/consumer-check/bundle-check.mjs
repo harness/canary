@@ -78,12 +78,15 @@ await build({
       },
       load(id) {
         if (id === '/lazy-consumer.js') {
-          return `import { ChatDiffViewer } from '@harnessio/ui/components/chat-diff-viewer'
+          return `import { DataTable } from '@harnessio/ui/components/data-table'
+import { DateRangeV2 } from '@harnessio/ui/components/date-range-v2'
+import { Resizable } from '@harnessio/ui/components/resizable'
+import { ChatDiffViewer } from '@harnessio/ui/components/chat-diff-viewer'
 import { ChatPreviewWrapper } from '@harnessio/ui/components/chat-preview-wrapper'
 import { DiffModeEnum, DiffViewer } from '@harnessio/ui/components/diff-viewer'
 import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
 import { MessageBubble } from '@harnessio/ui/components/message-bubble'
-console.log(ChatDiffViewer, ChatPreviewWrapper, DiffModeEnum, DiffViewer, MarkdownViewer, MessageBubble)`
+console.log(DataTable, DateRangeV2, Resizable, ChatDiffViewer, ChatPreviewWrapper, DiffModeEnum, DiffViewer, MarkdownViewer, MessageBubble)`
         }
       }
     },
@@ -106,7 +109,16 @@ const lazyEntry = lazyChunks.find(chunk => chunk.isEntry)
 if (!lazyEntry) throw new Error('No lazy consumer entry chunk was emitted')
 
 const asyncChunks = lazyChunks.filter(chunk => !chunk.isEntry)
-const expectedAsyncExports = ['ChatDiffViewer', 'ChatPreviewWrapper', 'DiffViewer', 'MarkdownViewer', 'MessageBubble']
+const expectedAsyncExports = [
+  'DataTable',
+  'DateRangeV2',
+  'Resizable',
+  'ChatDiffViewer',
+  'ChatPreviewWrapper',
+  'DiffViewer',
+  'MarkdownViewer',
+  'MessageBubble'
+]
 for (const name of expectedAsyncExports) {
   if (!asyncChunks.some(chunk => chunk.exports.includes(name))) {
     throw new Error(`${name} was not exported from an asynchronous chunk`)

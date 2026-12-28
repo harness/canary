@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 
 import type { ColumnDef, ColumnPinningState, RowPinningState } from '@tanstack/react-table'
 
-import { DataTable, Layout, Text } from '@harnessio/ui/components'
+import { Layout, Text } from '@harnessio/ui/components'
+import { DataTable } from '@harnessio/ui/components/data-table'
 import { SandboxLayout } from '@harnessio/views'
 
 type Sale = {

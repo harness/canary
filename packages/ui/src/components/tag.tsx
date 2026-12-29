@@ -119,6 +119,8 @@ type TagProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'role' | 'tabIndex'> 
   actionIcon?: IconV2NamesType
   /** Fires when the action icon is clicked. It stops propagation, so the tag's onClick doesn't also fire. */
   onActionClick?: () => void
+  /** Accessible name for the action button, required for an icon-only action to be identifiable. */
+  actionLabel?: string
   /** Classes for the left half of a split tag. */
   labelClassName?: string
   /** Classes for the right half of a split tag. */
@@ -141,6 +143,7 @@ const Tag = forwardRef<HTMLDivElement, TagProps>(
       title,
       actionIcon,
       onActionClick,
+      actionLabel,
       labelClassName,
       valueClassName,
       iconProps,
@@ -160,6 +163,7 @@ const Tag = forwardRef<HTMLDivElement, TagProps>(
             icon,
             actionIcon,
             onActionClick,
+            actionLabel,
             label: label,
             value,
             disabled,
@@ -213,6 +217,7 @@ const Tag = forwardRef<HTMLDivElement, TagProps>(
               onActionClick?.()
             }}
             ignoreIconOnlyTooltip
+            aria-label={actionLabel}
           >
             <IconV2 skipSize name={actionIcon} className={cn('cn-tag-icon', { 'text-cn-disabled': disabled })} />
           </Button>
@@ -237,6 +242,7 @@ const TagSplit = forwardRef<HTMLDivElement, TagSplitProps>(
       icon,
       actionIcon,
       onActionClick,
+      actionLabel,
       value,
       label = '',
       disabled = false,
@@ -266,6 +272,7 @@ const TagSplit = forwardRef<HTMLDivElement, TagSplitProps>(
           {...sharedProps}
           actionIcon={actionIcon}
           onActionClick={onActionClick}
+          actionLabel={actionLabel}
           value={value}
           className={cn('cn-tag-split-right', valueClassName)}
         />

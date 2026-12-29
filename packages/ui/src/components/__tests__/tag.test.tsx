@@ -121,6 +121,18 @@ describe('Tag', () => {
     expect(actionButton).toBeInTheDocument()
   })
 
+  test('should expose actionLabel as the action button accessible name', () => {
+    renderComponent({ value: 'Tag', actionIcon: 'xmark', actionLabel: 'Remove Tag' })
+
+    expect(screen.getByRole('button', { name: 'Remove Tag' })).toBeInTheDocument()
+  })
+
+  test('should forward actionLabel through split tags', () => {
+    renderComponent({ label: 'Label', value: 'Value', actionIcon: 'xmark', actionLabel: 'Remove Value' })
+
+    expect(screen.getByRole('button', { name: 'Remove Value' })).toBeInTheDocument()
+  })
+
   test('should call onActionClick when action icon is clicked', async () => {
     const handleActionClick = vi.fn()
     const { container } = renderComponent({

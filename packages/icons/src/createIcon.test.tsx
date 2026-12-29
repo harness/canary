@@ -2,7 +2,9 @@ import { createRef } from 'react'
 
 import { render, screen } from '@testing-library/react'
 
-import { SearchIcon } from '../.generated/src/index'
+import Cell2x2Icon from '../svg/cell2x2.svg?react'
+import LoadTestIcon from '../svg/load-test.svg?react'
+import SearchIcon from '../svg/search.svg?react'
 import { createIcon } from './createIcon'
 
 const TestIcon = createIcon('TestIcon', <path d="M1 1h14v14H1z" />)
@@ -46,9 +48,15 @@ describe('createIcon', () => {
     expect(ref.current?.getAttribute('fill')).toBe('currentColor')
   })
 
-  it('exports generated icons from the package entry point', () => {
+  it('compiles an SVG source into an icon component', () => {
     const { container } = render(<SearchIcon />)
     expect(SearchIcon.displayName).toBe('SearchIcon')
     expect(container.querySelector('path')).not.toBeNull()
+  })
+
+  it('preserves source naming and nested SVG elements', () => {
+    const { container } = render(<LoadTestIcon />)
+    expect(Cell2x2Icon.displayName).toBe('Cell2x2Icon')
+    expect(container.querySelector('clipPath')).not.toBeNull()
   })
 })

@@ -3,9 +3,9 @@
   "compilerOptions": {
     "noEmit": false,
     "declaration": true,
-    "sourceMap": true,
-    "outDir": "./dist",
-    "rootDir": "./.generated/src"
+    "emitDeclarationOnly": true,
+    "outDir": "./dist/src",
+    "rootDir": "./src"
   },
-  "include": ["./.generated/src/**/*"]
+  "include": ["./src/createIcon.tsx"]
 }

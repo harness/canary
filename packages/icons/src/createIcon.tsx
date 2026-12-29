@@ -1,6 +1,6 @@
 import { forwardRef, type ReactNode, type SVGProps } from 'react'
 
-export type IconProps = SVGProps<SVGSVGElement> & {
+export type IconProps = Omit<SVGProps<SVGSVGElement>, 'ref'> & {
   size?: number | string
   title?: string
 }

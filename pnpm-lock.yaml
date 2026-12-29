@@ -585,9 +585,15 @@ importers:
 
   packages/icons:
     devDependencies:
+      '@babel/core':
+        specifier: ^7.26.9
+        version: 7.26.9
       '@testing-library/react':
         specifier: ^12.1.5
         version: 12.1.5(@types/react@17.0.83)(react-dom@17.0.2(react@17.0.2))(react@17.0.2)
+      '@types/babel__core':
+        specifier: ^7.20.5
+        version: 7.20.5
       '@types/node':
         specifier: ^22.9.0
         version: 22.13.9
@@ -612,12 +618,15 @@ importers:
       react-dom:
         specifier: 17.0.2
         version: 17.0.2(react@17.0.2)
-      tsx:
-        specifier: ^4.23.1
-        version: 4.23.15
       typescript:
         specifier: ^5.9.2
         version: 5.9.2
+      vite:
+        specifier: ^6.1.1
+        version: 6.2.5(@types/node@22.13.9)(jiti@1.21.7)(terser@5.39.0)(tsx@4.23.15)(yaml@2.8.2)
+      vite-plugin-svgr:
+        specifier: ^4.3.0
+        version: 4.3.0(rollup@4.34.9)(typescript@5.9.2)(vite@6.2.5(@types/node@22.13.9)(jiti@1.21.7)(terser@5.39.0)(tsx@4.23.15)(yaml@2.8.2))
       vitest:
         specifier: ^3.0.6
         version: 3.0.7(@types/debug@4.1.12)(@types/node@22.13.9)(@vitest/ui@3.0.7)(jiti@1.21.7)(jsdom@25.0.1)(terser@5.39.0)(tsx@4.23.15)(yaml@2.8.2)
@@ -22824,6 +22833,17 @@ snapshots:
       '@svgr/core': 8.1.0(typescript@5.9.2)
       '@svgr/plugin-jsx': 8.1.0(@svgr/core@8.1.0(typescript@5.9.2))
       vite: 6.2.5(@types/node@22.13.9)(jiti@1.21.7)(terser@5.39.0)(tsx@4.23.15)(yaml@2.7.0)
+    transitivePeerDependencies:
+      - rollup
+      - supports-color
+      - typescript
+
+  vite-plugin-svgr@4.3.0(rollup@4.34.9)(typescript@5.9.2)(vite@6.2.5(@types/node@22.13.9)(jiti@1.21.7)(terser@5.39.0)(tsx@4.23.15)(yaml@2.8.2)):
+    dependencies:
+      '@rollup/pluginutils': 5.1.4(rollup@4.34.9)
+      '@svgr/core': 8.1.0(typescript@5.9.2)
+      '@svgr/plugin-jsx': 8.1.0(@svgr/core@8.1.0(typescript@5.9.2))
+      vite: 6.2.5(@types/node@22.13.9)(jiti@1.21.7)(terser@5.39.0)(tsx@4.23.15)(yaml@2.8.2)
     transitivePeerDependencies:
       - rollup
       - supports-color

@@ -1,6 +1,8 @@
-import { defineConfig } from 'vitest/config'
+import { mergeConfig } from 'vitest/config'
 
-export default defineConfig({
+import viteConfig from './vite.config'
+
+export default mergeConfig(viteConfig, {
   test: {
     environment: 'jsdom',
     globals: true

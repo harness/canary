@@ -5,8 +5,7 @@
     "declaration": true,
     "sourceMap": true,
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": "./.generated/src"
   },
-  "include": ["./src/**/*"],
-  "exclude": ["./src/**/*.test.ts", "./src/**/*.test.tsx"]
+  "include": ["./.generated/src/**/*"]
 }

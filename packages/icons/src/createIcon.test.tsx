@@ -2,8 +2,8 @@ import { createRef } from 'react'
 
 import { render, screen } from '@testing-library/react'
 
+import { SearchIcon } from '../.generated/src/index'
 import { createIcon } from './createIcon'
-import { SearchIcon } from './index'
 
 const TestIcon = createIcon('TestIcon', <path d="M1 1h14v14H1z" />)
 

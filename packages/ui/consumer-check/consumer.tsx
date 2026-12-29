@@ -8,8 +8,11 @@
 
 import {
   Button,
+  DataTable,
+  DateRangeV2,
   Drawer,
   getIsMarkdown,
+  Resizable,
   Skeleton,
   Tag,
   type DataTableProps,
@@ -19,13 +22,10 @@ import {
 } from '@harnessio/ui/components'
 import { ChatDiffViewer } from '@harnessio/ui/components/chat-diff-viewer'
 import { ChatPreviewWrapper } from '@harnessio/ui/components/chat-preview-wrapper'
-import { DataTable } from '@harnessio/ui/components/data-table'
-import { DateRangeV2 } from '@harnessio/ui/components/date-range-v2'
 import { DiffModeEnum as DiffModeEnumOnly } from '@harnessio/ui/components/diff-mode-enum'
 import { DiffModeEnum, DiffViewer } from '@harnessio/ui/components/diff-viewer'
 import { MarkdownViewer } from '@harnessio/ui/components/markdown-viewer'
 import { MessageBubble } from '@harnessio/ui/components/message-bubble'
-import { Resizable } from '@harnessio/ui/components/resizable'
 
 const tableProps: DataTableProps<{ name: string }> = { data: [{ name: 'example' }], columns: [] }
 const markdownProps: MarkdownViewerProps = { source: '# Hello' }

@@ -78,9 +78,7 @@ await build({
       },
       load(id) {
         if (id === '/lazy-consumer.js') {
-          return `import { DataTable } from '@harnessio/ui/components/data-table'
-import { DateRangeV2 } from '@harnessio/ui/components/date-range-v2'
-import { Resizable } from '@harnessio/ui/components/resizable'
+          return `import { DataTable, DateRangeV2, Resizable } from '@harnessio/ui/components'
 import { ChatDiffViewer } from '@harnessio/ui/components/chat-diff-viewer'
 import { ChatPreviewWrapper } from '@harnessio/ui/components/chat-preview-wrapper'
 import { DiffModeEnum, DiffViewer } from '@harnessio/ui/components/diff-viewer'

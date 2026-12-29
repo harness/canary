@@ -1,0 +1,55 @@
+{
+  "name": "@harnessio/icons",
+  "version": "0.0.1",
+  "description": "Tree-shakeable Harness icon components",
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "generate": "tsx scripts/build.ts",
+    "build": "pnpm generate && tsc -p tsconfig.build.json",
+    "build:ci": "pnpm build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "eslint ./src ./scripts --quiet",
+    "pretty": "prettier --check ./src ./scripts",
+    "prepublishOnly": "pnpm build",
+    "pre-commit": "lint-staged"
+  },
+  "peerDependencies": {
+    "react": ">=17.0.0 <19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^12.1.5",
+    "@types/node": "^22.9.0",
+    "@types/react": "^17.0.3",
+    "@types/react-dom": "^17.0.3",
+    "jsdom": "^25.0.1",
+    "lint-staged": "^15.2.9",
+    "prettier": "^3.3.2",
+    "react": "17.0.2",
+    "react-dom": "17.0.2",
+    "tsx": "^4.23.1",
+    "typescript": "^5.9.2",
+    "vitest": "^3.0.6"
+  },
+  "license": "Apache-2.0",
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ]
+  }
+}
